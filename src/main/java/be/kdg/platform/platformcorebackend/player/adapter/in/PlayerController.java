@@ -1,39 +1,80 @@
 package be.kdg.platform.platformcorebackend.player.adapter.in;
 
+import be.kdg.platform.platformcorebackend.player.adapter.in.mapper.PlayerMapper;
+import be.kdg.platform.platformcorebackend.player.adapter.in.response.PlayerResponse;
+import be.kdg.platform.platformcorebackend.player.port.in.player.GetAllPlayersUseCase;
+import be.kdg.platform.platformcorebackend.player.port.in.player.GetPlayerByIdUseCase;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+import java.util.UUID;
+
+/**
+ * REST controller responsible for exposing read operations
+ * for the Player bounded context.
+ *
+ * <p>This controller delegates business logic to the input ports:
+ * {@link GetAllPlayersUseCase} and {@link GetPlayerByIdUseCase},
+ * ensuring a clean hexagonal architecture structure.</p>
+ *
+ * <p>Each returned domain object is converted into a
+ * {@link PlayerResponse} DTO through the {@link PlayerMapper}
+ * to decouple internal domain logic from HTTP exposure.</p>
+ */
+@Slf4j
 @RestController
 @RequestMapping("/api/players")
+@RequiredArgsConstructor
 public class PlayerController {
 
-//    private final RegisterPlayerUseCase registerUseCase;
-//    private final GetPlayerUseCase getPlayerUseCase;
-//
-//    public PlayerController(RegisterPlayerUseCase registerUseCase,
-//                            GetPlayerUseCase getPlayerUseCase) {
-//        this.registerUseCase = registerUseCase;
-//        this.getPlayerUseCase = getPlayerUseCase;
-//    }
-//
-//    @GetMapping("/ping")
-//    public String ping() {
-//        return "player api up";
-//    }
-//
-//    @PostMapping
-//    public ResponseEntity<PlayerResponse> register(@RequestBody @Valid CreatePlayerRequest request) {
-//        var player = registerUseCase.register(request.username(), request.email());
-//        var response = new PlayerResponse(player.getId().value(), player.getUsername(), player.getEmail());
-//        return ResponseEntity
-//                .created(URI.create("/api/players/" + response.id()))
-//                .body(response);
-//    }
-//
-//    @GetMapping("/{id}")
-//    public ResponseEntity<PlayerResponse> getById(@PathVariable UUID id) {
-//        return getPlayerUseCase.getById(new PlayerId(id))
-//                .map(p -> new PlayerResponse(p.getId().value(), p.getUsername(), p.getEmail()))
-//                .map(ResponseEntity::ok)
-//                .orElse(ResponseEntity.notFound().build());
-//    }
+
+    /**
+     * UseCases
+     */
+    private final GetAllPlayersUseCase getAllPlayersUseCase;
+    private final GetPlayerByIdUseCase getPlayerByIdUseCase;
+
+    /**
+     * Mappers
+     */
+    private final PlayerMapper playerMapper;
+
+    /**
+     * Retrieves all registered players.
+     *
+     * <p>This endpoint provides a complete overview of all players stored
+     * in the system. Domain objects are mapped to {@link PlayerResponse}
+     * DTOs before being returned.</p>
+     *
+     * @return a list of {@link PlayerResponse} objects
+     */
+    @GetMapping
+    public List<PlayerResponse> getAllPlayers() {
+        log.debug("[PlayerController] GET /api/players");
+
+        return getAllPlayersUseCase.getAllPlayers().stream()
+                .map(playerMapper::toPlayerResponse)
+                .toList();
+    }
+
+    /**
+     * Retrieves a specific player by their unique UUID.
+     *
+     * <p>If the player does not exist, a {@code PlayerNotFoundException}
+     * will be thrown by the corresponding use case and handled by a global
+     * exception handler (if configured).</p>
+     *
+     * @param playerId the UUID of the player to retrieve
+     * @return the corresponding {@link PlayerResponse} object
+     */
+    @GetMapping("/{playerId}")
+    public PlayerResponse getPlayerById(@PathVariable UUID playerId) {
+        log.debug("[PlayerController] GET /api/players/{}", playerId);
+
+        return playerMapper.toPlayerResponse(
+                getPlayerByIdUseCase.getPlayerById(playerId)
+        );
+    }
 }

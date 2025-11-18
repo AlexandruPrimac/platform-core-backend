@@ -4,6 +4,5 @@ import java.util.UUID;
 
 public record PlayerResponse(
         UUID id,
-        String username,
-        String email
+        PlayerInfoResponse playerInfoResponse
 ) { }
