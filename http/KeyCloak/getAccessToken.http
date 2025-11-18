@@ -1,0 +1,11 @@
+@clientSecret =UDNHzXPdcX8qM4wr3uFrwVienuJrhtSe
+
+### Get access token from Keycloak
+POST http://localhost:8180/realms/platform-core/protocol/openid-connect/token
+Content-Type: application/x-www-form-urlencoded
+
+grant_type = password &
+client_id = backend-client &
+client_secret = {{clientSecret}} &
+username = admin &
+password = admin
