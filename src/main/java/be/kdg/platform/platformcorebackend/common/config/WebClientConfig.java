@@ -1,4 +1,4 @@
-package be.kdg.platform.platformcorebackend.security.config;
+package be.kdg.platform.platformcorebackend.common.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;

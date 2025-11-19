@@ -12,6 +12,8 @@ import be.kdg.platform.platformcorebackend.player.port.in.player.GetPlayerByIdUs
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -99,10 +101,16 @@ public class PlayerController {
      * @return a {@link PlayerResponse} representing the newly created player
      */
     @PostMapping
-    public PlayerResponse createPlayer(@RequestBody CreatePlayerRequest request) {
-        log.debug("[PlayerController] POST /api/players {}", request.playerId());
+    public PlayerResponse createPlayer(
+            @AuthenticationPrincipal Jwt jwt,
+            @RequestBody CreatePlayerRequest request
+    ) {
+        log.debug("[PlayerController] POST /api/players {}", jwt.getSubject());
 
-        CreatePlayerCommand command = createPlayerCommandMapper.toCommand(request);
+        String keycloakUserId = jwt.getSubject();
+
+        CreatePlayerCommand command = createPlayerCommandMapper.toCommand(keycloakUserId, request);
+
         Player createdPlayer = createPlayerUseCase.createPlayer(command);
 
         return playerMapper.toPlayerResponse(createdPlayer);

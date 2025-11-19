@@ -5,11 +5,15 @@ import be.kdg.platform.platformcorebackend.player.port.in.player.CreatePlayerCom
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 
-@Mapper(componentModel = "spring")
+import java.util.UUID;
+
+@Mapper(componentModel = "spring", imports = {UUID.class})
 public interface CreatePlayerCommandMapper {
 
-    @Mapping(target = "displayName", source = "name")
-    @Mapping(target = "profilePictureUrl", source = "avatarUrl")
-    CreatePlayerCommand toCommand(CreatePlayerRequest request);
-
+    @Mapping(target = "playerId", expression = "java(UUID.fromString(keycloakUserId))")
+    @Mapping(target = "displayName", source = "request.name")
+    @Mapping(target = "email", source = "request.email")
+    @Mapping(target = "profilePictureUrl", source = "request.avatarUrl")
+    @Mapping(target = "bio", source = "request.bio")
+    CreatePlayerCommand toCommand(String keycloakUserId, CreatePlayerRequest request);
 }

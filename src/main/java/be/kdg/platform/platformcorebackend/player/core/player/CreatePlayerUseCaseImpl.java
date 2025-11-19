@@ -1,5 +1,6 @@
 package be.kdg.platform.platformcorebackend.player.core.player;
 
+import be.kdg.platform.platformcorebackend.common.keycloak.KeycloakAdminClient;
 import be.kdg.platform.platformcorebackend.player.domain.aggregate.Player;
 import be.kdg.platform.platformcorebackend.player.domain.valueObjects.PlayerInfo;
 import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.PlayerId;
@@ -27,7 +28,7 @@ public class CreatePlayerUseCaseImpl implements CreatePlayerUseCase {
 
     private final CreatePlayerPort createPlayerPort;
     private final LoadPlayerPort loadPlayerPort;
-    // private final KeycloakAdminClient keycloakAdminClient; // later
+    private final KeycloakAdminClient keycloakAdminClient;
 
     @Override
     @Transactional
@@ -61,9 +62,9 @@ public class CreatePlayerUseCaseImpl implements CreatePlayerUseCase {
                 saved.getId()
         );
 
-        //Later: send Keycloak update
-        // keycloakAdminClient.addRealmRoleToUser(command.keycloakUserId(), "player");
-        // keycloakAdminClient.removeRealmRoleToUser(command.keycloakUserId(), "no_role");
+        //Keycloak update
+        keycloakAdminClient.removeRealmRoleToUser(command.playerId().toString(), "no_role");
+        keycloakAdminClient.addRealmRoleToUser(command.playerId().toString(), "player");
 
         return saved;
     }
