@@ -1,4 +1,6 @@
-@clientSecret =UDNHzXPdcX8qM4wr3uFrwVienuJrhtSe
+@clientSecret = DKAea06f2G9lo01Unx8LHYMtBlfYAVXB
+@email = tanguy.geraedts4@gmail.com
+@password = password
 
 ### Get access token from Keycloak
 POST http://localhost:8180/realms/platform-core/protocol/openid-connect/token
@@ -7,5 +9,6 @@ Content-Type: application/x-www-form-urlencoded
 grant_type = password &
 client_id = backend-client &
 client_secret = {{clientSecret}} &
-username = admin &
-password = admin
+username = {{email}} &
+password = {{password}}
+

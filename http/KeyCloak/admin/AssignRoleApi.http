@@ -1,0 +1,38 @@
+@kcUrl = http://localhost:8180
+@realm = platform-core
+@adminToken = eyJhbGciOiJSUzI1NiIsInR5cCIgOiAiSldUIiwia2lkIiA6ICJKelV0cjJDXzhPRmRXWWh1WC1WbmpBWDhKb1dsZERBLVlKMWh3MklUX3U4In0.eyJleHAiOjE3NjM1NjE4OTEsImlhdCI6MTc2MzU2MTU5MSwianRpIjoidHJydGNjOmU4MTIzNTRhLWE0ZmItNGIyOC1mOGNkLTkzNDNhNjU0OGU0NyIsImlzcyI6Imh0dHA6Ly9sb2NhbGhvc3Q6ODE4MC9yZWFsbXMvcGxhdGZvcm0tY29yZSIsImF1ZCI6WyJyZWFsbS1tYW5hZ2VtZW50IiwiYWNjb3VudCJdLCJzdWIiOiI1OTQ3YWJlNy1hMWI0LTQ5MDgtYTg5Yi01YzZmMzMzNzdhODMiLCJ0eXAiOiJCZWFyZXIiLCJhenAiOiJiYWNrZW5kLWFkbWluIiwiYWNyIjoiMSIsImFsbG93ZWQtb3JpZ2lucyI6WyIvKiJdLCJyZWFsbV9hY2Nlc3MiOnsicm9sZXMiOlsiZGVmYXVsdC1yb2xlcy1rZWVwZGlzaGVzZ29pbmciLCJub19yb2xlIiwib2ZmbGluZV9hY2Nlc3MiLCJhZG1pbiIsImRldmVsb3BlciIsInVtYV9hdXRob3JpemF0aW9uIiwicGxheWVyIl19LCJyZXNvdXJjZV9hY2Nlc3MiOnsicmVhbG0tbWFuYWdlbWVudCI6eyJyb2xlcyI6WyJ2aWV3LXJlYWxtIiwibWFuYWdlLXVzZXJzIiwidmlldy11c2VycyIsInZpZXctY2xpZW50cyIsInF1ZXJ5LWNsaWVudHMiLCJxdWVyeS1ncm91cHMiLCJxdWVyeS11c2VycyJdfSwiYWNjb3VudCI6eyJyb2xlcyI6WyJtYW5hZ2UtYWNjb3VudCIsIm1hbmFnZS1hY2NvdW50LWxpbmtzIiwidmlldy1wcm9maWxlIl19fSwic2NvcGUiOiJlbWFpbCBwcm9maWxlIiwiZW1haWxfdmVyaWZpZWQiOmZhbHNlLCJjbGllbnRIb3N0IjoiMTcyLjE5LjAuMSIsInByZWZlcnJlZF91c2VybmFtZSI6InNlcnZpY2UtYWNjb3VudC1iYWNrZW5kLWFkbWluIiwiY2xpZW50QWRkcmVzcyI6IjE3Mi4xOS4wLjEiLCJjbGllbnRfaWQiOiJiYWNrZW5kLWFkbWluIn0.nSlPlC5y3lSVWdcloOHgqYWhI5dQjEAfDMVDsWL1KxqharntqqoWxTxsgwE4r54lpTp9-z_xiCs5IwS-hQsqQT5jnwydae3ej6x0Xxy4Vymef_X5DRVh8PJerTMoI_VraZVUm7FvSWjeQwvSf7sE426qWwq0fm6xszF1rFpofHGlH7L5id6Bmw2iGBrsGRdQdjJeUtQGxryuDgZKRnU_wkuKNOM83uS7j8cbjw69SPBL8_XZ8xAhHBAGojP17of0E2_Op0Gojc94uJ1qtizr1cHlGtTnqFja4BiXhqi7TygNi5WalfoS761_otnCMUTq5kVAbrkxlG-dvn9gK_77Tg
+
+@roleName = player
+@userId = c6e32183-8086-4a18-93fa-efc19402798d
+
+### List all realm roles
+GET {{kcUrl}}/admin/realms/{{realm}}/roles
+Authorization: Bearer {{adminToken}}
+
+
+### Add player role to user
+POST {{kcUrl}}/admin/realms/{{realm}}/users/{{userId}}/role-mappings/realm
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+[
+  {
+    "id": "190a7914-3de2-4b7c-8f3f-e604f53c4337",
+    "name": "player"
+  }
+]
+
+
+### Remove player role from user
+DELETE {{kcUrl}}/admin/realms/{{realm}}/users/{{userId}}/role-mappings/realm
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+[
+  {
+    "id": "190a7914-3de2-4b7c-8f3f-e604f53c4337",
+    "name": "player"
+  }
+]
+
+

@@ -47,8 +47,7 @@ dependencies {
     testAnnotationProcessor 'org.mapstruct:mapstruct-processor:1.6.2'
 
     // Databases
-    runtimeOnly 'org.postgresql:postgresql' // Production
-    runtimeOnly 'com.h2database:h2'         // Development / Testing
+    runtimeOnly 'org.postgresql:postgresql'
 
     // Testing
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
