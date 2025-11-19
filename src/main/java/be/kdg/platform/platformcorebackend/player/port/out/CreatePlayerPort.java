@@ -6,6 +6,6 @@ import be.kdg.platform.platformcorebackend.player.domain.aggregate.Player;
  * Create Player Port
  */
 public interface CreatePlayerPort {
-    void create(Player player);
+    Player create(Player player);
 
 }

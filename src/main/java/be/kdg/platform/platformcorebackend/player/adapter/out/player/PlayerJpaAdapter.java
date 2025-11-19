@@ -35,7 +35,7 @@ public class PlayerJpaAdapter implements CreatePlayerPort, LoadPlayerPort, Updat
 
     @Override
     @Transactional
-    public void create(Player player) {
+    public Player create(Player player) {
         PlayerJpaEntity entity = toEntity(player);
 
         entity.setCreatedAt(LocalDateTime.now());
@@ -43,6 +43,8 @@ public class PlayerJpaAdapter implements CreatePlayerPort, LoadPlayerPort, Updat
 
         playerJpaRepository.save(entity);
         log.info("[PlayerBC] Stored player {" + player.getId() + "} in the database.");
+
+        return player;
     }
 
     @Override
@@ -50,6 +52,12 @@ public class PlayerJpaAdapter implements CreatePlayerPort, LoadPlayerPort, Updat
         return playerJpaRepository.findAll().stream()
                 .map(this::toDomain)
                 .toList();
+    }
+
+    @Override
+    public Optional<Player> findByDisplayNameAndDiscriminator(String displayName, String discriminator) {
+        return playerJpaRepository.findByNameAndDiscriminator(displayName, discriminator)
+                .map(this::toDomain);
     }
 
     @Override

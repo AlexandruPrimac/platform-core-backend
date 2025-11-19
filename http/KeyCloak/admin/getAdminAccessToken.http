@@ -1,0 +1,12 @@
+@kcUrl = http://localhost:8180
+@realm = platform-core
+@adminClientId = backend-admin
+@adminSecret = ong1My1T6Cfp3RuZbtZwbWXiyeRQEoqB
+
+### Get admin access token
+POST {{kcUrl}}/realms/{{realm}}/protocol/openid-connect/token
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=client_credentials&
+client_id={{adminClientId}}&
+client_secret={{adminSecret}}

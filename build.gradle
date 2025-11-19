@@ -35,6 +35,9 @@ dependencies {
     implementation 'org.springframework.modulith:spring-modulith-starter-core'
     implementation 'org.springframework.modulith:spring-modulith-core'
 
+    // Web client
+    implementation 'org.springframework.boot:spring-boot-starter-webflux'
+
     // Lombok (main + test)
     compileOnly 'org.projectlombok:lombok'
     annotationProcessor 'org.projectlombok:lombok'
@@ -47,8 +50,7 @@ dependencies {
     testAnnotationProcessor 'org.mapstruct:mapstruct-processor:1.6.2'
 
     // Databases
-    runtimeOnly 'org.postgresql:postgresql' // Production
-    runtimeOnly 'com.h2database:h2'         // Development / Testing
+    runtimeOnly 'org.postgresql:postgresql'
 
     // Testing
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
