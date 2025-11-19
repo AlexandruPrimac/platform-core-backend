@@ -1,9 +1,11 @@
 package be.kdg.platform.platformcorebackend.player.adapter.in.request;
 
-import jakarta.validation.constraints.Email;
-import jakarta.validation.constraints.NotBlank;
+import java.util.UUID;
 
 public record CreatePlayerRequest(
-        @NotBlank String username,
-        @Email String email
+        UUID playerId,
+        String name,
+        String email,
+        String avatarUrl,
+        String bio
 ) { }

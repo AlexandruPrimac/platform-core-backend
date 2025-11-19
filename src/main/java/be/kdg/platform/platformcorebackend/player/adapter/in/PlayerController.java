@@ -1,11 +1,17 @@
 package be.kdg.platform.platformcorebackend.player.adapter.in;
 
+import be.kdg.platform.platformcorebackend.player.adapter.in.mapper.CreatePlayerCommandMapper;
 import be.kdg.platform.platformcorebackend.player.adapter.in.mapper.PlayerMapper;
+import be.kdg.platform.platformcorebackend.player.adapter.in.request.CreatePlayerRequest;
 import be.kdg.platform.platformcorebackend.player.adapter.in.response.PlayerResponse;
+import be.kdg.platform.platformcorebackend.player.domain.aggregate.Player;
+import be.kdg.platform.platformcorebackend.player.port.in.player.CreatePlayerCommand;
+import be.kdg.platform.platformcorebackend.player.port.in.player.CreatePlayerUseCase;
 import be.kdg.platform.platformcorebackend.player.port.in.player.GetAllPlayersUseCase;
 import be.kdg.platform.platformcorebackend.player.port.in.player.GetPlayerByIdUseCase;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -35,11 +41,13 @@ public class PlayerController {
      */
     private final GetAllPlayersUseCase getAllPlayersUseCase;
     private final GetPlayerByIdUseCase getPlayerByIdUseCase;
+    private final CreatePlayerUseCase createPlayerUseCase;
 
     /**
      * Mappers
      */
     private final PlayerMapper playerMapper;
+    private final CreatePlayerCommandMapper createPlayerCommandMapper;
 
     /**
      * Retrieves all registered players.
@@ -76,5 +84,27 @@ public class PlayerController {
         return playerMapper.toPlayerResponse(
                 getPlayerByIdUseCase.getPlayerById(playerId)
         );
+    }
+
+    /**
+     * Handles HTTP POST requests to create a new Player.
+     *
+     * <p>This endpoint receives a {@link CreatePlayerRequest}, maps it to a
+     * {@link CreatePlayerCommand}, and delegates the business logic to the
+     * {@link CreatePlayerUseCase}. The created Player aggregate is then mapped
+     * back into a {@link PlayerResponse} for API output.</p>
+     *
+     * @param request the incoming HTTP request body containing the player's
+     *                data (ID, name, email, avatar URL, bio)
+     * @return a {@link PlayerResponse} representing the newly created player
+     */
+    @PostMapping
+    public PlayerResponse createPlayer(@RequestBody CreatePlayerRequest request) {
+        log.debug("[PlayerController] POST /api/players {}", request.playerId());
+
+        CreatePlayerCommand command = createPlayerCommandMapper.toCommand(request);
+        Player createdPlayer = createPlayerUseCase.createPlayer(command);
+
+        return playerMapper.toPlayerResponse(createdPlayer);
     }
 }

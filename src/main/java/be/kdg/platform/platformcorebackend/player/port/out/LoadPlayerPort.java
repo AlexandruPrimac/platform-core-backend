@@ -10,6 +10,7 @@ import java.util.Optional;
  * Load Player Port
  */
 public interface LoadPlayerPort {
+    Optional<Player> findByDisplayNameAndDiscriminator(String displayName, String discriminator);
     Optional<Player> findById(PlayerId playerId);
     List<Player> loadAllPlayers();
 }
