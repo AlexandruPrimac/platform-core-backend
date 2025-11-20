@@ -89,7 +89,7 @@ public class PlayerController {
     }
 
     /**
-     * Handles HTTP POST requests to create a new Player.
+     * Handles HTTP POST request to create a new Player.
      *
      * <p>This endpoint receives a {@link CreatePlayerRequest}, maps it to a
      * {@link CreatePlayerCommand}, and delegates the business logic to the
