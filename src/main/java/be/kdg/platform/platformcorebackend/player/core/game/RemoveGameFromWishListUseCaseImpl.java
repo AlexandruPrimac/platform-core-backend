@@ -13,14 +13,39 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
+/**
+ * Use case responsible for removing a game from a player's wishlist.
+ *
+ * <p>This use case performs the following steps:
+ * <ul>
+ *     <li>Loads the player's game library</li>
+ *     <li>Removes the specified game from the wishlist via domain logic</li>
+ *     <li>Persists the updated library state</li>
+ * </ul>
+ *
+ * <p>A {@link DomainException} is thrown when:
+ * <ul>
+ *     <li>The player's library cannot be found</li>
+ * </ul>
+ */
 @Slf4j
 @Service
 @RequiredArgsConstructor
 public class RemoveGameFromWishListUseCaseImpl implements RemoveGameFromWishListUseCase {
 
+    /**
+     * Ports
+     */
     private final UpdatePlayerLibraryPort updatePlayerLibraryPort;
     private final LoadPlayerLibraryPort loadPlayerLibraryPort;
 
+    /**
+     * Removes a game from the wishlist of the player provided in the command.
+     *
+     * @param command contains the player ID and game ID to remove from the wishlist
+     *
+     * @throws DomainException if the player's library cannot be found
+     */
     @Override
     @Transactional
     public void removeGameFromWishList(RemoveGameFromWishListCommand command) {

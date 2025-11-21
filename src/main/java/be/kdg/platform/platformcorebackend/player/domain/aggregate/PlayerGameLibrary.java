@@ -8,7 +8,9 @@ import lombok.Getter;
 
 import java.time.Instant;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 @Getter
 public final class PlayerGameLibrary {
@@ -43,6 +45,20 @@ public final class PlayerGameLibrary {
         }
     }
 
+    public void removeFromWishlist(GameId gameId) {
+        LibraryEntry entry = entries.get(gameId);
+        if (entry != null && !entry.isOwned()) {
+            entries.remove(gameId);
+        }
+    }
+
+    public List<GameId> getWishlist() {
+        return entries.values().stream()
+                .filter(entry -> !entry.isOwned())
+                .map(LibraryEntry::getGameId)
+                .collect(Collectors.toList());
+    }
+
     public void markFavourite(GameId gameId) {
         LibraryEntry entry = requireEntry(gameId);
         entry.markFavourite();
@@ -51,13 +67,6 @@ public final class PlayerGameLibrary {
     public void unmarkFavourite(GameId gameId) {
         LibraryEntry entry = requireEntry(gameId);
         entry.unmarkFavourite();
-    }
-
-    public void removeFromWishlist(GameId gameId) {
-        LibraryEntry entry = entries.get(gameId);
-        if (entry != null && !entry.isOwned()) {
-            entries.remove(gameId);
-        }
     }
 
     private LibraryEntry requireEntry(GameId gameId) {

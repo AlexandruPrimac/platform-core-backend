@@ -14,15 +14,42 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
+/**
+ * Use case responsible for adding a game to a player's wishlist.
+ *
+ * <p>This use case performs the following steps:
+ * <ul>
+ *     <li>Validates the game exists in the catalog</li>
+ *     <li>Loads the player's game library</li>
+ *     <li>Adds the game to the wishlist via domain logic</li>
+ *     <li>Persists the updated library</li>
+ * </ul>
+ *
+ * <p>A {@link DomainException} is thrown when:
+ * <ul>
+ *     <li>The game does not exist in the catalog</li>
+ *     <li>The player's library cannot be found</li>
+ * </ul>
+ */
 @Slf4j
 @Service
 @RequiredArgsConstructor
 public class AddGameToWishListUseCaseImpl implements AddGameToWishListUseCase {
 
+    /**
+     * Ports
+     */
     private final UpdatePlayerLibraryPort updatePlayerLibraryPort;
     private final LoadPlayerLibraryPort loadPlayerLibraryPort;
     private final LoadGameCatalogPort loadGameCatalogPort;
 
+    /**
+     * Adds a game to the wishlist of the player provided in the command.
+     *
+     * @param command contains the player ID and game ID to add to the wishlist
+     *
+     * @throws DomainException if the catalog entry or player library cannot be found
+     */
     @Override
     @Transactional
     public void addGameToWishList(AddGameToWishListCommand command) {
