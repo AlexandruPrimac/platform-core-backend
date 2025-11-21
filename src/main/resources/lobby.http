@@ -1,0 +1,60 @@
+@lobbyId = 075e7216-af14-4057-84ef-2d70305b1875
+
+### 1) Create lobby when player selects a game
+POST http://localhost:8080/api/lobbies
+Content-Type: application/json
+
+{
+  "gameId": "11111111-1111-1111-1111-111111111111",
+  "playerId": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"
+}
+
+### 2) Choose AI mode for the lobby (replace LOBBY_ID from response below)
+POST http://localhost:8080/api/lobbies/{{lobbyId}}/mode
+Content-Type: application/json
+
+{
+  "mode": "AI",
+  "playerId": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"
+}
+
+### 3) Choose MULTIPLAYER mode for the lobby (alternative to AI)
+POST http://localhost:8080/api/lobbies/{{lobbyId}}/mode
+Content-Type: application/json
+
+{
+  "mode": "MULTIPLAYER",
+  "playerId": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"
+}
+
+### 4) Second player joins the lobby (for multiplayer)
+POST http://localhost:8080/api/lobbies/{{lobbyId}}/join
+Content-Type: application/json
+
+{
+  "playerId": "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb"
+}
+
+### 5) Testing invite code
+POST http://localhost:8080/api/lobbies
+Content-Type: application/json
+
+{
+  "gameId": "11111111-1111-1111-1111-111111111111",
+  "playerId": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"
+}
+
+
+### 6) Get lobby status
+GET http://localhost:8080/api/lobbies/{{lobbyId}}
+
+### 7) Join lobby invite code
+POST http://localhost:8080/api/lobbies/join-by-code
+Content-Type: application/json
+
+{
+  "inviteCode": "8SMUMV",
+  "playerId": "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb"
+}
+
+
