@@ -1,8 +1,8 @@
 package be.kdg.platform.platformcorebackend.player.core.player;
 
 import be.kdg.platform.platformcorebackend.player.domain.aggregate.Player;
-import be.kdg.platform.platformcorebackend.player.port.in.player.GetAllPlayersUseCase;
-import be.kdg.platform.platformcorebackend.player.port.out.LoadPlayerPort;
+import be.kdg.platform.platformcorebackend.player.port.in.player.GetPlayersUseCase;
+import be.kdg.platform.platformcorebackend.player.port.out.player.LoadPlayerPort;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -13,7 +13,7 @@ import java.util.List;
 @Slf4j
 @Service
 @RequiredArgsConstructor
-public class GetAllPlayersUseCaseImpl implements GetAllPlayersUseCase {
+public class GetPlayersUseCaseImpl implements GetPlayersUseCase {
 
     private final LoadPlayerPort loadPlayerPort;
 

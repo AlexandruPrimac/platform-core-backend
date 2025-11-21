@@ -3,8 +3,8 @@ package be.kdg.platform.platformcorebackend.player.core.player;
 import be.kdg.platform.platformcorebackend.player.domain.aggregate.Player;
 import be.kdg.platform.platformcorebackend.player.domain.exceptions.PlayerNotFoundException;
 import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.PlayerId;
-import be.kdg.platform.platformcorebackend.player.port.in.player.GetPlayerByIdUseCase;
-import be.kdg.platform.platformcorebackend.player.port.out.LoadPlayerPort;
+import be.kdg.platform.platformcorebackend.player.port.in.player.GetPlayerUseCase;
+import be.kdg.platform.platformcorebackend.player.port.out.player.LoadPlayerPort;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -15,7 +15,7 @@ import java.util.UUID;
 @Slf4j
 @Service
 @RequiredArgsConstructor
-public class GetPlayerByIdUseCaseImpl implements GetPlayerByIdUseCase {
+public class GetPlayerUseCaseImpl implements GetPlayerUseCase {
 
     private final LoadPlayerPort loadPlayerPort;
 
