@@ -5,31 +5,36 @@ import be.kdg.platform.platformcorebackend.player.domain.entities.LibraryEntry;
 import be.kdg.platform.platformcorebackend.player.domain.enums.LibraryState;
 import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.GameId;
 import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.PlayerId;
+import be.kdg.platform.platformcorebackend.player.port.out.library.LoadPlayerLibraryPort;
+import be.kdg.platform.platformcorebackend.player.port.out.library.UpdatePlayerLibraryPort;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.HashMap;
 import java.util.Optional;
 
 @Repository
 @RequiredArgsConstructor
-public class PlayerGameLibraryJpaAdapter implements PlayerGameLibraryRepository {
+public class PlayerGameLibraryJpaAdapter implements LoadPlayerLibraryPort, UpdatePlayerLibraryPort {
 
     private final PlayerGameLibraryJpaRepository jpaRepository;
 
+
     @Override
-    public Optional<PlayerGameLibrary> findByPlayerId(PlayerId playerId) {
+    @Transactional(readOnly = true)
+    public Optional<PlayerGameLibrary> loadLibrary(PlayerId playerId) {
         return jpaRepository.findById(playerId.id())
                 .map(this::toDomain);
     }
 
     @Override
-    public PlayerGameLibrary save(PlayerGameLibrary library) {
+    @Transactional
+    public PlayerGameLibrary updateLibrary(PlayerGameLibrary library) {
         PlayerGameLibraryJpaEntity entity = toEntity(library);
         PlayerGameLibraryJpaEntity saved = jpaRepository.save(entity);
         return toDomain(saved);
     }
-
 
     /**
      *  Mapping: JPA → Domain

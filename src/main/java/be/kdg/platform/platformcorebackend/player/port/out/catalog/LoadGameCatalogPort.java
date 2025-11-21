@@ -1,4 +1,4 @@
-package be.kdg.platform.platformcorebackend.player.port.out;
+package be.kdg.platform.platformcorebackend.player.port.out.catalog;
 
 import be.kdg.platform.platformcorebackend.player.domain.valueObjects.GameCatalogEntry;
 import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.GameId;

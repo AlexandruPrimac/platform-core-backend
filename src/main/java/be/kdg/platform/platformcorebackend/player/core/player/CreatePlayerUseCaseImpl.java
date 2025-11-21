@@ -6,8 +6,8 @@ import be.kdg.platform.platformcorebackend.player.domain.valueObjects.PlayerInfo
 import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.PlayerId;
 import be.kdg.platform.platformcorebackend.player.port.in.player.CreatePlayerCommand;
 import be.kdg.platform.platformcorebackend.player.port.in.player.CreatePlayerUseCase;
-import be.kdg.platform.platformcorebackend.player.port.out.CreatePlayerPort;
-import be.kdg.platform.platformcorebackend.player.port.out.LoadPlayerPort;
+import be.kdg.platform.platformcorebackend.player.port.out.player.CreatePlayerPort;
+import be.kdg.platform.platformcorebackend.player.port.out.player.LoadPlayerPort;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;

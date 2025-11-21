@@ -2,7 +2,7 @@ package be.kdg.platform.platformcorebackend.player.core.player;
 
 import be.kdg.platform.platformcorebackend.player.domain.aggregate.Player;
 import be.kdg.platform.platformcorebackend.player.port.in.player.GetAllPlayersUseCase;
-import be.kdg.platform.platformcorebackend.player.port.out.LoadPlayerPort;
+import be.kdg.platform.platformcorebackend.player.port.out.player.LoadPlayerPort;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
