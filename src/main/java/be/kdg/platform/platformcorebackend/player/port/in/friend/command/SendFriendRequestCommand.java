@@ -4,5 +4,6 @@ import java.util.UUID;
 
 public record SendFriendRequestCommand(
         UUID requesterId,
-        UUID targetPlayerId
+        String targetName,
+        String targetDiscriminator
 ) { }

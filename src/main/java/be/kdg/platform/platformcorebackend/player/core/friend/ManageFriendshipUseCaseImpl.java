@@ -1,6 +1,7 @@
 package be.kdg.platform.platformcorebackend.player.core.friend;
 
 import be.kdg.platform.platformcorebackend.player.domain.aggregate.Friendship;
+import be.kdg.platform.platformcorebackend.player.domain.aggregate.Player;
 import be.kdg.platform.platformcorebackend.player.domain.enums.FriendshipStatus;
 import be.kdg.platform.platformcorebackend.player.domain.exceptions.FriendshipAlreadyExistsException;
 import be.kdg.platform.platformcorebackend.player.domain.exceptions.FriendshipNotFoundException;
@@ -41,23 +42,29 @@ public class ManageFriendshipUseCaseImpl implements ManageFriendshipUseCase {
     @Transactional
     public void sendFriendRequest(SendFriendRequestCommand command) {
         PlayerId requester = new PlayerId(command.requesterId());
-        PlayerId target = new PlayerId(command.targetPlayerId());
+
+        Player targetPlayer = loadPlayerPort.findByDisplayNameAndDiscriminator(command.targetName(), command.targetDiscriminator())
+                .orElseThrow(() -> new PlayerNotFoundException(
+                        command.targetName() + "#" + command.targetDiscriminator()
+                ));
+
+        PlayerId target = targetPlayer.getId();
+
 
         if (requester.equals(target)) {
             throw new InvalidFriendshipStateException("Cannot send a friend request to yourself.");
         }
 
-        loadPlayerPort.findById(target)
-                .orElseThrow(() -> new PlayerNotFoundException(target.toString()));
 
         if (loadFriendshipPort.findFriendshipBetween(requester, target).isPresent()) {
             throw new FriendshipAlreadyExistsException("Friendship or request already exists.");
         }
 
+
         Friendship friendship = Friendship.pending(requester, target);
         updateFriendshipPort.save(friendship);
 
-        LOGGER.info("Friend request sent from {} to {}", requester, target);
+        LOGGER.info("Friend request sent from {} to {}#{}", requester, command.targetName(), command.targetDiscriminator());
     }
 
     @Override

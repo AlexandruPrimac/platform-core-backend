@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Optional;
 
 @Service
@@ -27,16 +28,27 @@ public class FriendshipJpaAdapter implements LoadFriendshipPort, UpdateFriendshi
     }
 
     @Override
+    public List<Friendship> findByPlayerAndStatus(PlayerId playerId, FriendshipStatus status) {
+        return repository.findAllByPlayerAndStatus(playerId.id(), status.name())
+                .stream()
+                .map(this::toDomain)
+                .toList();
+    }
+
+    @Override
+    public List<Friendship> findPendingRequestsFor(PlayerId addresseeId) {
+        return repository.findPendingByAddressee(addresseeId.id())
+                .stream()
+                .map(this::toDomain)
+                .toList();
+    }
+
+    @Override
     @Transactional
     public Friendship save(Friendship friendship) {
         FriendshipJpaEntity entity = toEntity(friendship);
-
-        if (entity.getCreatedAt() == null) {
-            entity.setCreatedAt(LocalDateTime.now());
-        }
-
-        FriendshipJpaEntity saved = repository.save(entity);
-        return toDomain(saved);
+        if (entity.getCreatedAt() == null) entity.setCreatedAt(LocalDateTime.now());
+        return toDomain(repository.save(entity));
     }
 
     @Override

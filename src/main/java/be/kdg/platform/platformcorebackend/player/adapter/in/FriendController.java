@@ -1,32 +1,44 @@
 package be.kdg.platform.platformcorebackend.player.adapter.in;
 
+import be.kdg.platform.platformcorebackend.player.adapter.in.mapper.PlayerMapper;
+import be.kdg.platform.platformcorebackend.player.adapter.in.request.SendFriendRequestDto;
+import be.kdg.platform.platformcorebackend.player.adapter.in.response.FriendRequestResponse;
+import be.kdg.platform.platformcorebackend.player.adapter.in.response.PlayerResponse;
 import be.kdg.platform.platformcorebackend.player.port.in.friend.*;
-import be.kdg.platform.platformcorebackend.player.port.in.friend.command.AcceptFriendRequestCommand;
-import be.kdg.platform.platformcorebackend.player.port.in.friend.command.DeclineFriendRequestCommand;
-import be.kdg.platform.platformcorebackend.player.port.in.friend.command.RemoveFriendCommand;
-import be.kdg.platform.platformcorebackend.player.port.in.friend.command.SendFriendRequestCommand;
+import be.kdg.platform.platformcorebackend.player.port.in.friend.command.*;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/api/friends")
+@RequestMapping("/api/players/friends")
 public class FriendController {
 
     private final ManageFriendshipUseCase manageFriendshipUseCase;
+    private final GetFriendsUseCase getFriendsUseCase;
+    private final PlayerMapper playerMapper;
 
-    public FriendController(ManageFriendshipUseCase manageFriendshipUseCase) {
+    public FriendController(ManageFriendshipUseCase manageFriendshipUseCase,
+                            GetFriendsUseCase getFriendsUseCase,
+                            PlayerMapper playerMapper) {
         this.manageFriendshipUseCase = manageFriendshipUseCase;
+        this.getFriendsUseCase = getFriendsUseCase;
+        this.playerMapper = playerMapper;
     }
 
-    @PostMapping("/request/{targetId}")
+    @PostMapping("/request")
     public void sendFriendRequest(@AuthenticationPrincipal Jwt jwt,
-                                  @PathVariable UUID targetId) {
+                                  @RequestBody SendFriendRequestDto request) {
         UUID requesterId = UUID.fromString(jwt.getSubject());
         manageFriendshipUseCase.sendFriendRequest(
-                new SendFriendRequestCommand(requesterId, targetId)
+                new SendFriendRequestCommand(
+                        requesterId,
+                        request.name(),
+                        request.discriminator()
+                )
         );
     }
 
@@ -55,5 +67,21 @@ public class FriendController {
         manageFriendshipUseCase.removeFriend(
                 new RemoveFriendCommand(requesterId, friendId)
         );
+    }
+
+    @GetMapping
+    public List<PlayerResponse> getFriends(@AuthenticationPrincipal Jwt jwt) {
+        UUID playerId = UUID.fromString(jwt.getSubject());
+        return getFriendsUseCase.getFriends(playerId).stream()
+                .map(playerMapper::toPlayerResponse)
+                .toList();
+    }
+
+    @GetMapping("/requests")
+    public List<FriendRequestResponse> getPendingRequests(@AuthenticationPrincipal Jwt jwt) {
+        UUID playerId = UUID.fromString(jwt.getSubject());
+        return getFriendsUseCase.getPendingRequests(playerId).stream()
+                .map(f -> new FriendRequestResponse(f.getRequesterId().id(), f.getCreatedAt()))
+                .toList();
     }
 }
