@@ -7,7 +7,8 @@ import be.kdg.platform.platformcorebackend.player.domain.valueObjects.PlayerGame
 import be.kdg.platform.platformcorebackend.player.domain.valueObjects.PlayerGamesView;
 import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.GameId;
 import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.PlayerId;
-import be.kdg.platform.platformcorebackend.player.port.in.game.ViewPlayerGamesUseCase;
+import be.kdg.platform.platformcorebackend.player.port.in.game.GetPlayerGameUseCase;
+import be.kdg.platform.platformcorebackend.player.port.in.game.GetPlayerGamesUseCase;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
@@ -15,8 +16,6 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-
-import java.util.Optional;
 
 @Slf4j
 @RestController
@@ -27,7 +26,8 @@ public class PlayerGameLibraryController {
     /**
      * UseCases
      */
-    private final ViewPlayerGamesUseCase viewPlayerGamesUseCase;
+    private final GetPlayerGamesUseCase getPlayerGamesUseCase;
+    private final GetPlayerGameUseCase getPlayerGameUseCase;
 
     /**
      * Mappers
@@ -40,42 +40,31 @@ public class PlayerGameLibraryController {
         PlayerId id = PlayerId.from(playerId);
         log.debug("[PlayerGameLibraryController] Request to view games for player {}", id.id());
 
-        PlayerGamesView domainView = viewPlayerGamesUseCase.viewPlayerGames(id);
+        PlayerGamesView domainView = getPlayerGamesUseCase.getPlayerGames(id);
         PlayerGamesViewResponse response = playerGamesMapper.toResponse(domainView);
 
         log.debug("[PlayerGameLibraryController] Retrieved {} games for player {}", response.games().size(), id.id());
         return ResponseEntity.ok(response);
     }
 
-//    @GetMapping("/{playerId}/games/{gameId}")
-//    public ResponseEntity<PlayerGameViewResponse> getPlayerGame(
-//            @PathVariable String playerId,
-//            @PathVariable String gameId
-//    ) {
-//        PlayerId player = PlayerId.from(playerId);
-//        GameId game = GameId.from(gameId);
-//
-//        log.debug("[PlayerGameLibraryController] Request to view game {} for player {}",
-//                game.id(), player.id());
-//
-//        PlayerGamesView domainView = viewPlayerGamesUseCase.viewPlayerGames(player);
-//
-//        Optional<PlayerGameView> maybeGame = domainView.games()
-//                .stream()
-//                .filter(g -> g.gameId().equals(game))
-//                .findFirst();
-//
-//        if (maybeGame.isEmpty()) {
-//            log.debug("[PlayerGameLibraryController] Game {} not found in library for player {}",
-//                    game.id(), player.id());
-//            return ResponseEntity.notFound().build();
-//        }
-//
-//        PlayerGameViewResponse response = playerGamesMapper.toResponse(maybeGame.get());
-//
-//        log.debug("[PlayerGameLibraryController] Returning game {} for player {}",
-//                game.id(), player.id());
-//
-//        return ResponseEntity.ok(response);
-//    }
+    @GetMapping("/{playerId}/games/{gameId}")
+    public ResponseEntity<PlayerGameViewResponse> getPlayerGame(
+            @PathVariable String playerId,
+            @PathVariable String gameId
+    ) {
+        PlayerId pId = PlayerId.from(playerId);
+        GameId gId = GameId.from(gameId);
+
+        log.debug("[PlayerGameLibraryController] Request to view game {} for player {}",
+                gId.id(), pId.id());
+
+        PlayerGameView domainView = getPlayerGameUseCase.getPlayerGame(pId, gId);
+        PlayerGameViewResponse response = playerGamesMapper.toResponse(domainView);
+
+        log.debug("[PlayerGameLibraryController] Retrieved game {} ({}) for player {}",
+                gId.id(), response.name(), pId.id());
+
+        return ResponseEntity.ok(response);
+    }
+
 }

@@ -2,11 +2,11 @@ package be.kdg.platform.platformcorebackend.player.port.in.player;
 
 import be.kdg.platform.platformcorebackend.player.domain.aggregate.Player;
 
-import java.util.List;
+import java.util.UUID;
 
 /**
- * Get all Players UseCase
+ * Get Player by Id UseCase
  */
-public interface GetAllPlayersUseCase {
-    List<Player> getAllPlayers();
+public interface GetPlayerUseCase {
+    Player getPlayerById(UUID playerId);
 }

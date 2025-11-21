@@ -7,7 +7,7 @@ import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.GameId
 import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.PlayerId;
 import be.kdg.platform.platformcorebackend.player.domain.aggregate.PlayerGameLibrary;
 import be.kdg.platform.platformcorebackend.player.domain.entities.LibraryEntry;
-import be.kdg.platform.platformcorebackend.player.port.in.game.ViewPlayerGamesUseCase;
+import be.kdg.platform.platformcorebackend.player.port.in.game.GetPlayerGamesUseCase;
 import be.kdg.platform.platformcorebackend.player.port.out.catalog.LoadGameCatalogPort;
 import be.kdg.platform.platformcorebackend.player.port.out.library.LoadPlayerLibraryPort;
 import lombok.RequiredArgsConstructor;
@@ -19,13 +19,13 @@ import java.util.List;
 @Slf4j
 @Service
 @RequiredArgsConstructor
-public class ViewPlayerGamesUseCaseImpl implements ViewPlayerGamesUseCase {
+public class GetPlayerGamesUseCaseImpl implements GetPlayerGamesUseCase {
 
     private final LoadPlayerLibraryPort loadPlayerLibraryPort;
     private final LoadGameCatalogPort loadGameCatalogPort;
 
     @Override
-    public PlayerGamesView viewPlayerGames(PlayerId playerId) {
+    public PlayerGamesView getPlayerGames(PlayerId playerId) {
 
         log.debug("[ViewPlayerGamesUseCase] Loading library for player {}", playerId.id());
 
