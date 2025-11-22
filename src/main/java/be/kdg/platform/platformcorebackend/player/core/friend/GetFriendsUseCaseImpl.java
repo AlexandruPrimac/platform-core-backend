@@ -6,7 +6,7 @@ import be.kdg.platform.platformcorebackend.player.domain.enums.FriendshipStatus;
 import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.PlayerId;
 import be.kdg.platform.platformcorebackend.player.port.in.friend.GetFriendsUseCase;
 import be.kdg.platform.platformcorebackend.player.port.out.LoadFriendshipPort;
-import be.kdg.platform.platformcorebackend.player.port.out.LoadPlayerPort;
+import be.kdg.platform.platformcorebackend.player.port.out.player.LoadPlayerPort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 

@@ -14,8 +14,8 @@ import be.kdg.platform.platformcorebackend.player.port.in.friend.command.Decline
 import be.kdg.platform.platformcorebackend.player.port.in.friend.command.RemoveFriendCommand;
 import be.kdg.platform.platformcorebackend.player.port.in.friend.command.SendFriendRequestCommand;
 import be.kdg.platform.platformcorebackend.player.port.out.LoadFriendshipPort;
-import be.kdg.platform.platformcorebackend.player.port.out.LoadPlayerPort;
 import be.kdg.platform.platformcorebackend.player.port.out.UpdateFriendshipPort;
+import be.kdg.platform.platformcorebackend.player.port.out.player.LoadPlayerPort;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
