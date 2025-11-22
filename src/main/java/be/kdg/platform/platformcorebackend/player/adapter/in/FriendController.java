@@ -14,7 +14,7 @@ import java.util.List;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/api/players/friends")
+@RequestMapping("/api/players/me/friends")
 public class FriendController {
 
     private final ManageFriendshipUseCase manageFriendshipUseCase;

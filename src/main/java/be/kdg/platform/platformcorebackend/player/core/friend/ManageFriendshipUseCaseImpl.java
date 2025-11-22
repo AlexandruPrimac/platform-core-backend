@@ -45,7 +45,7 @@ public class ManageFriendshipUseCaseImpl implements ManageFriendshipUseCase {
 
         Player targetPlayer = loadPlayerPort.findByDisplayNameAndDiscriminator(command.targetName(), command.targetDiscriminator())
                 .orElseThrow(() -> new PlayerNotFoundException(
-                        command.targetName() + "#" + command.targetDiscriminator()
+                        command.targetName() + " " + command.targetDiscriminator()
                 ));
 
         PlayerId target = targetPlayer.getId();
@@ -64,7 +64,7 @@ public class ManageFriendshipUseCaseImpl implements ManageFriendshipUseCase {
         Friendship friendship = Friendship.pending(requester, target);
         updateFriendshipPort.save(friendship);
 
-        LOGGER.info("Friend request sent from {} to {}#{}", requester, command.targetName(), command.targetDiscriminator());
+        LOGGER.info("Friend request sent from {} to {} discriminator {}", requester, command.targetName(), command.targetDiscriminator());
     }
 
     @Override
