@@ -7,11 +7,10 @@ import be.kdg.platform.platformcorebackend.player.adapter.in.response.PlayerResp
 import be.kdg.platform.platformcorebackend.player.domain.aggregate.Player;
 import be.kdg.platform.platformcorebackend.player.port.in.player.CreatePlayerCommand;
 import be.kdg.platform.platformcorebackend.player.port.in.player.CreatePlayerUseCase;
-import be.kdg.platform.platformcorebackend.player.port.in.player.GetAllPlayersUseCase;
-import be.kdg.platform.platformcorebackend.player.port.in.player.GetPlayerByIdUseCase;
+import be.kdg.platform.platformcorebackend.player.port.in.player.GetPlayersUseCase;
+import be.kdg.platform.platformcorebackend.player.port.in.player.GetPlayerUseCase;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
@@ -24,7 +23,7 @@ import java.util.UUID;
  * for the Player bounded context.
  *
  * <p>This controller delegates business logic to the input ports:
- * {@link GetAllPlayersUseCase} and {@link GetPlayerByIdUseCase},
+ * {@link GetPlayersUseCase} and {@link GetPlayerUseCase},
  * ensuring a clean hexagonal architecture structure.</p>
  *
  * <p>Each returned domain object is converted into a
@@ -41,8 +40,8 @@ public class PlayerController {
     /**
      * UseCases
      */
-    private final GetAllPlayersUseCase getAllPlayersUseCase;
-    private final GetPlayerByIdUseCase getPlayerByIdUseCase;
+    private final GetPlayersUseCase getPlayersUseCase;
+    private final GetPlayerUseCase getPlayerUseCase;
     private final CreatePlayerUseCase createPlayerUseCase;
 
     /**
@@ -64,7 +63,7 @@ public class PlayerController {
     public List<PlayerResponse> getAllPlayers() {
         log.debug("[PlayerController] GET /api/players");
 
-        return getAllPlayersUseCase.getAllPlayers().stream()
+        return getPlayersUseCase.getAllPlayers().stream()
                 .map(playerMapper::toPlayerResponse)
                 .toList();
     }
@@ -84,12 +83,12 @@ public class PlayerController {
         log.debug("[PlayerController] GET /api/players/{}", playerId);
 
         return playerMapper.toPlayerResponse(
-                getPlayerByIdUseCase.getPlayerById(playerId)
+                getPlayerUseCase.getPlayerById(playerId)
         );
     }
 
     /**
-     * Handles HTTP POST requests to create a new Player.
+     * Handles HTTP POST request to create a new Player.
      *
      * <p>This endpoint receives a {@link CreatePlayerRequest}, maps it to a
      * {@link CreatePlayerCommand}, and delegates the business logic to the

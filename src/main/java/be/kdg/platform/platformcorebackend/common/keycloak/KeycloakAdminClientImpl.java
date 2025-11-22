@@ -1,8 +1,8 @@
 package be.kdg.platform.platformcorebackend.common.keycloak;
 
 import be.kdg.platform.platformcorebackend.common.config.KeycloakAdminProperties;
-import com.tngtech.archunit.thirdparty.com.google.common.net.HttpHeaders;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
@@ -20,7 +20,6 @@ public class KeycloakAdminClientImpl implements KeycloakAdminClient {
 
     private final WebClient webClient;
     private final KeycloakAdminProperties props;
-
 
     @Override
     public void addRealmRoleToUser(String keycloakUserId, String roleName) {
@@ -42,7 +41,6 @@ public class KeycloakAdminClientImpl implements KeycloakAdminClient {
                 .block();
     }
 
-
     @Override
     public void removeRealmRoleToUser(String keycloakUserId, String roleName) {
         String token = getAdminToken();
@@ -62,8 +60,6 @@ public class KeycloakAdminClientImpl implements KeycloakAdminClient {
                 .toBodilessEntity()
                 .block();
     }
-
-
 
     private String getAdminToken() {
         String tokenUrl = props.getServerUrl()
