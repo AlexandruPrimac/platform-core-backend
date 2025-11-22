@@ -1,7 +1,7 @@
-package be.kdg.platform.platformcorebackend.lobby.adapter.out.persistence;
+package be.kdg.platform.platformcorebackend.player.adapter.out.lobby;
 
-import be.kdg.platform.platformcorebackend.lobby.domain.enums.LobbyMode;
-import be.kdg.platform.platformcorebackend.lobby.domain.enums.LobbyStatus;
+import be.kdg.platform.platformcorebackend.player.domain.enums.LobbyMode;
+import be.kdg.platform.platformcorebackend.player.domain.enums.LobbyStatus;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -10,7 +10,7 @@ import java.time.Instant;
 import java.util.UUID;
 
 @Entity
-@Table(name = "lobbies", schema = "platform_core_lobby")
+@Table(name = "lobbies", schema = "platform_core_player")
 @Getter
 @Setter
 public class LobbyJpaEntity {

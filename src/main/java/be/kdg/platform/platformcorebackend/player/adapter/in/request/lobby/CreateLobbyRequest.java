@@ -1,4 +1,4 @@
-package be.kdg.platform.platformcorebackend.lobby.adapter.in.rest;
+package be.kdg.platform.platformcorebackend.player.adapter.in.request.lobby;
 
 import java.util.UUID;
 

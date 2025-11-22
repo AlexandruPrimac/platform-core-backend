@@ -1,7 +1,7 @@
-package be.kdg.platform.platformcorebackend.lobby.adapter.out.persistence;
+package be.kdg.platform.platformcorebackend.player.adapter.out.lobby;
 
-import be.kdg.platform.platformcorebackend.lobby.domain.aggregate.Lobby;
-import be.kdg.platform.platformcorebackend.lobby.port.out.LobbyRepositoryPort;
+import be.kdg.platform.platformcorebackend.player.domain.aggregate.Lobby;
+import be.kdg.platform.platformcorebackend.player.port.out.lobby.LobbyRepositoryPort;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 

@@ -1,6 +1,6 @@
-package be.kdg.platform.platformcorebackend.lobby.port.in;
+package be.kdg.platform.platformcorebackend.player.port.in.lobby;
 
-import be.kdg.platform.platformcorebackend.lobby.domain.aggregate.Lobby;
+import be.kdg.platform.platformcorebackend.player.domain.aggregate.Lobby;
 
 import java.util.UUID;
 

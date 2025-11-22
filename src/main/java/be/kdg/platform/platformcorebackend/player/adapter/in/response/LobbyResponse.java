@@ -1,7 +1,7 @@
-package be.kdg.platform.platformcorebackend.lobby.adapter.in.rest;
+package be.kdg.platform.platformcorebackend.player.adapter.in.response;
 
-import be.kdg.platform.platformcorebackend.lobby.domain.enums.LobbyMode;
-import be.kdg.platform.platformcorebackend.lobby.domain.enums.LobbyStatus;
+import be.kdg.platform.platformcorebackend.player.domain.enums.LobbyMode;
+import be.kdg.platform.platformcorebackend.player.domain.enums.LobbyStatus;
 
 import java.util.UUID;
 

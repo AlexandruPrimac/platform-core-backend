@@ -1,4 +1,4 @@
-package be.kdg.platform.platformcorebackend.lobby.adapter.out.persistence;
+package be.kdg.platform.platformcorebackend.player.adapter.out.lobby;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 

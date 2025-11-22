@@ -1,12 +1,12 @@
-package be.kdg.platform.platformcorebackend.lobby.core;
+package be.kdg.platform.platformcorebackend.player.core.lobby;
 
-import be.kdg.platform.platformcorebackend.lobby.domain.aggregate.Lobby;
-import be.kdg.platform.platformcorebackend.lobby.domain.enums.LobbyMode;
-import be.kdg.platform.platformcorebackend.lobby.port.in.ChooseLobbyModeUseCase;
-import be.kdg.platform.platformcorebackend.lobby.port.in.CreateLobbyUseCase;
-import be.kdg.platform.platformcorebackend.lobby.port.in.GetLobbyUseCase;
-import be.kdg.platform.platformcorebackend.lobby.port.in.JoinLobbyUseCase;
-import be.kdg.platform.platformcorebackend.lobby.port.out.LobbyRepositoryPort;
+import be.kdg.platform.platformcorebackend.player.domain.aggregate.Lobby;
+import be.kdg.platform.platformcorebackend.player.domain.enums.LobbyMode;
+import be.kdg.platform.platformcorebackend.player.port.in.lobby.ChooseLobbyModeUseCase;
+import be.kdg.platform.platformcorebackend.player.port.in.lobby.CreateLobbyUseCase;
+import be.kdg.platform.platformcorebackend.player.port.in.lobby.GetLobbyUseCase;
+import be.kdg.platform.platformcorebackend.player.port.in.lobby.JoinLobbyUseCase;
+import be.kdg.platform.platformcorebackend.player.port.out.lobby.LobbyRepositoryPort;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

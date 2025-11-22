@@ -1,7 +1,7 @@
-package be.kdg.platform.platformcorebackend.lobby.domain.aggregate;
+package be.kdg.platform.platformcorebackend.player.domain.aggregate;
 
-import be.kdg.platform.platformcorebackend.lobby.domain.enums.LobbyMode;
-import be.kdg.platform.platformcorebackend.lobby.domain.enums.LobbyStatus;
+import be.kdg.platform.platformcorebackend.player.domain.enums.LobbyMode;
+import be.kdg.platform.platformcorebackend.player.domain.enums.LobbyStatus;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Getter;

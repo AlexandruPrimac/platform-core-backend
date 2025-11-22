@@ -1,11 +1,16 @@
-package be.kdg.platform.platformcorebackend.lobby.adapter.in.rest;
+package be.kdg.platform.platformcorebackend.player.adapter.in;
 
-import be.kdg.platform.platformcorebackend.lobby.core.LobbyService;
-import be.kdg.platform.platformcorebackend.lobby.domain.aggregate.Lobby;
-import be.kdg.platform.platformcorebackend.lobby.port.in.ChooseLobbyModeUseCase;
-import be.kdg.platform.platformcorebackend.lobby.port.in.CreateLobbyUseCase;
-import be.kdg.platform.platformcorebackend.lobby.port.in.GetLobbyUseCase;
-import be.kdg.platform.platformcorebackend.lobby.port.in.JoinLobbyUseCase;
+import be.kdg.platform.platformcorebackend.player.adapter.in.response.LobbyResponse;
+import be.kdg.platform.platformcorebackend.player.core.lobby.LobbyService;
+import be.kdg.platform.platformcorebackend.player.domain.aggregate.Lobby;
+import be.kdg.platform.platformcorebackend.player.port.in.lobby.ChooseLobbyModeUseCase;
+import be.kdg.platform.platformcorebackend.player.port.in.lobby.CreateLobbyUseCase;
+import be.kdg.platform.platformcorebackend.player.port.in.lobby.GetLobbyUseCase;
+import be.kdg.platform.platformcorebackend.player.port.in.lobby.JoinLobbyUseCase;
+import be.kdg.platform.platformcorebackend.player.adapter.in.request.lobby.ChooseModeRequest;
+import be.kdg.platform.platformcorebackend.player.adapter.in.request.lobby.CreateLobbyRequest;
+import be.kdg.platform.platformcorebackend.player.adapter.in.request.lobby.JoinLobbyByInviteCodeRequest;
+import be.kdg.platform.platformcorebackend.player.adapter.in.request.lobby.JoinLobbyRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;

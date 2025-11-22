@@ -1,4 +1,4 @@
-package be.kdg.platform.platformcorebackend.lobby.domain.enums;
+package be.kdg.platform.platformcorebackend.player.domain.enums;
 
 public enum LobbyMode {
     UNDECIDED,
