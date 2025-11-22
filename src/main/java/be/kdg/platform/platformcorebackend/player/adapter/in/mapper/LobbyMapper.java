@@ -8,8 +8,12 @@ import org.mapstruct.Mapping;
 @Mapper(componentModel = "spring")
 public interface LobbyMapper {
 
+    @Mapping(target = "id", expression = "java(lobby.getId().id())")
     @Mapping(target = "gameId", expression = "java(lobby.getGameId().id())")
     @Mapping(target = "ownerPlayerId", expression = "java(lobby.getOwnerPlayerId().id())")
-    @Mapping(target = "opponentPlayerId", expression = "java(lobby.getOpponentPlayerId() != null ? lobby.getOpponentPlayerId().id() : null)")
+    @Mapping(
+            target = "opponentPlayerId",
+            expression = "java(lobby.getOpponentPlayerId() != null ? lobby.getOpponentPlayerId().id() : null)"
+    )
     LobbyResponse toResponse(Lobby lobby);
 }

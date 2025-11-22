@@ -13,15 +13,11 @@ import org.springframework.stereotype.Service;
 @Service
 @RequiredArgsConstructor
 public class CreateLobbyUseCaseImpl implements CreateLobbyUseCase {
-
-    private static final String CLASS_NAME = CreateLobbyUseCaseImpl.class.getSimpleName();
-
-
+    
     /**
      * Ports
      */
     private final CreateLobbyPort createLobbyPort;
-
 
     @Override
     public Lobby createLobby(GameId gameId, PlayerId playerId) {

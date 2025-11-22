@@ -1,25 +1,23 @@
 package be.kdg.platform.platformcorebackend.player.adapter.in;
 
 import be.kdg.platform.platformcorebackend.player.adapter.in.mapper.LobbyMapper;
+import be.kdg.platform.platformcorebackend.player.adapter.in.request.lobby.CreateLobbyRequest;
 import be.kdg.platform.platformcorebackend.player.adapter.in.response.lobby.LobbyResponse;
 import be.kdg.platform.platformcorebackend.player.domain.aggregate.Lobby;
 import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.GameId;
 import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.PlayerId;
 import be.kdg.platform.platformcorebackend.player.port.in.lobby.ChooseLobbyModeUseCase;
 import be.kdg.platform.platformcorebackend.player.port.in.lobby.CreateLobbyUseCase;
-import be.kdg.platform.platformcorebackend.player.port.in.lobby.GetLobbyUseCase;
-import be.kdg.platform.platformcorebackend.player.port.in.lobby.JoinLobbyUseCase;
-import be.kdg.platform.platformcorebackend.player.adapter.in.request.lobby.CreateLobbyRequest;
-
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
-import org.springframework.web.bind.annotation.*;
-
-import java.util.UUID;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 @Slf4j
 @RestController
