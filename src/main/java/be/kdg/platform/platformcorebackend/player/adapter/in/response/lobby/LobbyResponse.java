@@ -1,4 +1,4 @@
-package be.kdg.platform.platformcorebackend.player.adapter.in.response;
+package be.kdg.platform.platformcorebackend.player.adapter.in.response.lobby;
 
 import be.kdg.platform.platformcorebackend.player.domain.enums.LobbyMode;
 import be.kdg.platform.platformcorebackend.player.domain.enums.LobbyStatus;

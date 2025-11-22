@@ -20,7 +20,6 @@ import java.util.List;
 @Configuration
 @EnableWebSecurity
 @EnableMethodSecurity(prePostEnabled = true)
-@Profile("!dev")
 public class SecurityConfig {
 
     @Bean

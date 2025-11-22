@@ -1,27 +1,36 @@
 package be.kdg.platform.platformcorebackend.player.domain.aggregate;
 
+import be.kdg.platform.platformcorebackend.player.core.lobby.CreateLobbyUseCaseImpl;
 import be.kdg.platform.platformcorebackend.player.domain.enums.LobbyMode;
 import be.kdg.platform.platformcorebackend.player.domain.enums.LobbyStatus;
+import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.GameId;
+import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.PlayerId;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+
 import java.security.SecureRandom;
 
 
 import java.time.Instant;
 import java.util.UUID;
 
+@Slf4j
 @Getter
 @AllArgsConstructor
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class Lobby {
 
+    private static final String CLASS_NAME = Lobby.class.getSimpleName();
+
+
     private UUID id;
-    private UUID gameId;
-    private UUID ownerPlayerId;
+    private GameId gameId;
+    private PlayerId ownerPlayerId;
     private String inviteCode;
-    private UUID opponentPlayerId;
+    private PlayerId opponentPlayerId;
 
     private LobbyMode mode;
     private LobbyStatus status;
@@ -29,11 +38,14 @@ public class Lobby {
     private Instant createdAt;
     private Instant updatedAt;
 
-    public static Lobby createForGame(UUID gameId, UUID ownerPlayerId) {
+    public static Lobby createForGame(GameId gameId, PlayerId ownerPlayerId) {
         Instant now = Instant.now();
         String inviteCode = generateInviteCode();
 
-        return new Lobby(
+        log.debug("[{}] Creating lobby for game {} by owner {}",
+                CLASS_NAME, gameId.id(), ownerPlayerId.id());
+
+        Lobby lobby = new Lobby(
                 UUID.randomUUID(),
                 gameId,
                 ownerPlayerId,
@@ -44,7 +56,13 @@ public class Lobby {
                 now,
                 now
         );
+
+        log.debug("[{}] Successfully created lobby {} for game {} with invite code {}",
+                CLASS_NAME, lobby.getId(), gameId.id(), inviteCode);
+
+        return lobby;
     }
+
     private static String generateInviteCode() {
         String chars = "ABCDEFGHJKLMNPQRSTUVWXYZ023456789"; //no 1/I/0 to avoid confusion with L 0
         SecureRandom random = new SecureRandom();
@@ -92,7 +110,7 @@ public class Lobby {
             throw new IllegalArgumentException("Owner cannot join the lobby as opponent");
         }
 
-        this.opponentPlayerId = playerId;
+        this.opponentPlayerId = new PlayerId(playerId);
         this.status = LobbyStatus.READY_TO_START;
 
         touch();
