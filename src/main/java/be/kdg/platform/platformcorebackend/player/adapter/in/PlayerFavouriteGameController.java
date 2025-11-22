@@ -34,7 +34,7 @@ import org.springframework.web.bind.annotation.*;
  */
 @Slf4j
 @RestController
-@RequestMapping("/api/players")
+@RequestMapping("/api/players/me/favourites")
 @RequiredArgsConstructor
 public class PlayerFavouriteGameController {
 
@@ -60,7 +60,7 @@ public class PlayerFavouriteGameController {
      * @param jwt the JWT authentication token containing the player's ID
      * @return 200 OK with favourite games, or 403 Forbidden if token is invalid
      */
-    @GetMapping("/me/favourites")
+    @GetMapping()
     public ResponseEntity<PlayerGamesViewResponse> getFavourites(
             @AuthenticationPrincipal Jwt jwt
     ) {
@@ -88,7 +88,7 @@ public class PlayerFavouriteGameController {
      * @param gameId the game to mark as favourite
      * @return 204 No Content if successful, or 403 Forbidden if token is invalid
      */
-    @PostMapping("/me/favourites/{gameId}")
+    @PostMapping("/{gameId}")
     public ResponseEntity<Void> favourite(
             @AuthenticationPrincipal Jwt jwt,
             @PathVariable String gameId
@@ -118,7 +118,7 @@ public class PlayerFavouriteGameController {
      * @param gameId the game to remove from favourites
      * @return 204 No Content if successful, or 403 Forbidden if token is invalid
      */
-    @DeleteMapping("/me/favourites/{gameId}")
+    @DeleteMapping("/{gameId}")
     public ResponseEntity<Void> unfavourite(
             @AuthenticationPrincipal Jwt jwt,
             @PathVariable String gameId

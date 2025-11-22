@@ -32,7 +32,7 @@ import org.springframework.web.bind.annotation.*;
  */
 @Slf4j
 @RestController
-@RequestMapping("/api/players")
+@RequestMapping("/api/players/me/wishlist")
 @RequiredArgsConstructor
 public class PlayerWishlistController {
 
@@ -56,7 +56,7 @@ public class PlayerWishlistController {
      * @param jwt the JWT authentication token containing the player's ID
      * @return 200 OK with wishlist details, or 403 Forbidden if token is invalid
      */
-    @GetMapping("/me/wishlist")
+    @GetMapping()
     public ResponseEntity<PlayerWishlistViewResponse> getWishlist(
             @AuthenticationPrincipal Jwt jwt
     ) {
@@ -83,7 +83,7 @@ public class PlayerWishlistController {
      * @param gameId the game to add to the wishlist
      * @return 204 No Content if successful, or 403 Forbidden if token is invalid
      */
-    @PostMapping("/me/wishlist/{gameId}")
+    @PostMapping("/{gameId}")
     public ResponseEntity<Void> add(
             @AuthenticationPrincipal Jwt jwt,
             @PathVariable String gameId
@@ -113,7 +113,7 @@ public class PlayerWishlistController {
      * @param gameId the game to remove
      * @return 204 No Content if successful, or 403 Forbidden if token is invalid
      */
-    @DeleteMapping("/me/wishlist/{gameId}")
+    @DeleteMapping("/{gameId}")
     public ResponseEntity<Void> remove(
             @AuthenticationPrincipal Jwt jwt,
             @PathVariable String gameId
