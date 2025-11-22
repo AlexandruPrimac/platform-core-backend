@@ -1,11 +1,11 @@
 package be.kdg.platform.platformcorebackend.player.adapter.in;
 
+import be.kdg.platform.platformcorebackend.player.adapter.in.mapper.PlayerGamesMapper;
+import be.kdg.platform.platformcorebackend.player.adapter.in.response.PlayerGamesViewResponse;
+import be.kdg.platform.platformcorebackend.player.domain.valueObjects.PlayerGamesView;
 import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.GameId;
 import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.PlayerId;
-import be.kdg.platform.platformcorebackend.player.port.in.game.FavouriteGameCommand;
-import be.kdg.platform.platformcorebackend.player.port.in.game.FavouriteGameUseCase;
-import be.kdg.platform.platformcorebackend.player.port.in.game.UnfavouriteGameCommand;
-import be.kdg.platform.platformcorebackend.player.port.in.game.UnfavouriteGameUseCase;
+import be.kdg.platform.platformcorebackend.player.port.in.game.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
@@ -43,9 +43,41 @@ public class PlayerFavouriteGameController {
     /**
      * UseCases
      */
+    private final GetFavouriteGamesUseCase getFavouriteGamesUseCase;
     private final FavouriteGameUseCase favouriteGameUseCase;
     private final UnfavouriteGameUseCase unfavouriteGameUseCase;
 
+    /**
+     * Mappers
+     */
+    private final PlayerGamesMapper playerGamesMapper;
+
+    /**
+     * GET /api/players/me/favourites
+     *
+     * Retrieves all favourite games for the authenticated player.
+     *
+     * @param jwt the JWT authentication token containing the player's ID
+     * @return 200 OK with favourite games, or 403 Forbidden if token is invalid
+     */
+    @GetMapping("/me/favourites")
+    public ResponseEntity<PlayerGamesViewResponse> getFavourites(
+            @AuthenticationPrincipal Jwt jwt
+    ) {
+        PlayerId pid = extractPlayerIdOrForbidden(jwt);
+        if (pid == null) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        }
+
+        log.debug("[{}] Request to fetch favourite games for authenticated player {}", CLASS_NAME, pid.id());
+
+        PlayerGamesView domainView = getFavouriteGamesUseCase.getFavouriteGames(pid);
+        PlayerGamesViewResponse response = playerGamesMapper.toResponse(domainView);
+
+        log.debug("[{}] Retrieved {} favourite games for player {}", CLASS_NAME, response.games().size(), pid.id());
+
+        return ResponseEntity.ok(response);
+    }
 
     /**
      * POST /api/players/me/favorites/{gameId}
@@ -57,22 +89,22 @@ public class PlayerFavouriteGameController {
      * @return 204 No Content if successful, or 403 Forbidden if token is invalid
      */
     @PostMapping("/me/favourites/{gameId}")
-    public ResponseEntity<Void> favorite(
+    public ResponseEntity<Void> favourite(
             @AuthenticationPrincipal Jwt jwt,
             @PathVariable String gameId
     ) {
         PlayerId pid = extractPlayerIdOrForbidden(jwt);
-        if (pid == null) return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        if (pid == null) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        }
 
         GameId gid = GameId.from(gameId);
 
-        log.debug("[PlayerFavouriteGameController] Request to mark game {} as favourite for authenticated player {}",
-                gid.id(), pid.id());
+        log.debug("[{}] Request to mark game {} as favourite for authenticated player {}", CLASS_NAME, gid.id(), pid.id());
 
         favouriteGameUseCase.favouriteGame(new FavouriteGameCommand(pid, gid));
 
-        log.debug("[PlayerFavouriteGameController] Successfully marked game {} as favourite for player {}",
-                gid.id(), pid.id());
+        log.debug("[{}] Successfully marked game {} as favourite for player {}", CLASS_NAME, gid.id(), pid.id());
 
         return ResponseEntity.noContent().build();
     }
@@ -92,17 +124,17 @@ public class PlayerFavouriteGameController {
             @PathVariable String gameId
     ) {
         PlayerId pid = extractPlayerIdOrForbidden(jwt);
-        if (pid == null) return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        if (pid == null) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        }
 
         GameId gid = GameId.from(gameId);
 
-        log.debug("[PlayerFavouriteGameController] Request to unfavourite game {} for authenticated player {}",
-                gid.id(), pid.id());
+        log.debug("[{}] Request to unfavourite game {} for authenticated player {}", CLASS_NAME, gid.id(), pid.id());
 
         unfavouriteGameUseCase.unfavouriteGame(new UnfavouriteGameCommand(pid, gid));
 
-        log.debug("[PlayerFavouriteGameController] Successfully unfavoured game {} for player {}",
-                gid.id(), pid.id());
+        log.debug("[{}] Successfully unfavoured game {} for player {}", CLASS_NAME, gid.id(), pid.id());
 
         return ResponseEntity.noContent().build();
     }
@@ -119,7 +151,7 @@ public class PlayerFavouriteGameController {
         String jwtPlayerId = jwt.getSubject();
 
         if (jwtPlayerId == null) {
-            log.warn("[PlayerFavouriteGameController] Missing playerId claim in JWT");
+            log.warn("[{}] Missing playerId claim in JWT", CLASS_NAME);
             return null;
         }
 

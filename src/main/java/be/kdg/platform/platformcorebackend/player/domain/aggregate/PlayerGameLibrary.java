@@ -69,6 +69,14 @@ public final class PlayerGameLibrary {
         entry.unmarkFavourite();
     }
 
+    public List<GameId> getFavourites() {
+        return entries.values().stream()
+                .filter(LibraryEntry::isOwned)
+                .filter(LibraryEntry::isFavourite)
+                .map(LibraryEntry::getGameId)
+                .collect(Collectors.toList());
+    }
+
     private LibraryEntry requireEntry(GameId gameId) {
         LibraryEntry entry = entries.get(gameId);
         if (entry == null) {
