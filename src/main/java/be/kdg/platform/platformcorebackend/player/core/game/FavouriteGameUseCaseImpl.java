@@ -4,8 +4,8 @@ import be.kdg.platform.platformcorebackend.common.domain.exceptions.DomainExcept
 import be.kdg.platform.platformcorebackend.player.domain.aggregate.PlayerGameLibrary;
 import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.GameId;
 import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.PlayerId;
-import be.kdg.platform.platformcorebackend.player.port.in.game.FavoriteGameCommand;
-import be.kdg.platform.platformcorebackend.player.port.in.game.FavoriteGameUseCase;
+import be.kdg.platform.platformcorebackend.player.port.in.game.FavouriteGameCommand;
+import be.kdg.platform.platformcorebackend.player.port.in.game.FavouriteGameUseCase;
 import be.kdg.platform.platformcorebackend.player.port.out.library.LoadPlayerLibraryPort;
 import be.kdg.platform.platformcorebackend.player.port.out.library.UpdatePlayerLibraryPort;
 import lombok.RequiredArgsConstructor;
@@ -23,7 +23,7 @@ import org.springframework.stereotype.Service;
 @Slf4j
 @Service
 @RequiredArgsConstructor
-public class FavoriteGameUseCaseImpl implements FavoriteGameUseCase {
+public class FavouriteGameUseCaseImpl implements FavouriteGameUseCase {
 
     /**
      * Ports
@@ -44,7 +44,7 @@ public class FavoriteGameUseCaseImpl implements FavoriteGameUseCase {
      * @throws DomainException if the player does not have a game library or does not own the game
      */
     @Override
-    public void favouriteGame(FavoriteGameCommand command) {
+    public void favouriteGame(FavouriteGameCommand command) {
         PlayerId playerId = command.playerId();
         GameId gameId = command.gameId();
 
