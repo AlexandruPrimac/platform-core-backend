@@ -1,0 +1,158 @@
+###
+### Inline “environment” variables
+###
+# CHANGE localhost to 127.0.0.1 to avoid IPv6 errors
+@backend_host = 127.0.0.1:8080
+@kc_host      = 127.0.0.1:8180
+@realm        = platform-core
+
+@client_id     = backend-client
+@client_secret = k9F5b3enY13I6gydfoXo7yu1FQXcYRFt
+
+@player1_username = player1
+@player1_password = password
+@player1_email    = ishikanwaruth2000@gmail.com
+
+@player2_username = player2
+@player2_password = password
+@player2_email    = ruth.ishikanwa@student.kdg.be
+
+
+### Test admin service account
+POST http://localhost:8180/realms/platform-core/protocol/openid-connect/token
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=client_credentials&client_id=backend-admin&client_secret=3mYOlA7Vvc7Zsw88Ffmg1L30MzNI633B
+
+
+###
+### 1) Get access token for PLAYER 1
+###    Saves token as {{PLAYER1_TOKEN}}
+###
+POST http://{{kc_host}}/realms/{{realm}}/protocol/openid-connect/token
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=password&client_id={{client_id}}&client_secret={{client_secret}}&username={{player1_username}}&password={{player1_password}}
+
+> {%
+    client.global.set("PLAYER1_TOKEN", response.body.access_token);
+%}
+
+###
+### 2) Get access token for PLAYER 2
+###    Saves token as {{PLAYER2_TOKEN}}
+###
+POST http://{{kc_host}}/realms/{{realm}}/protocol/openid-connect/token
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=password&client_id={{client_id}}&client_secret={{client_secret}}&username={{player2_username}}&password={{player2_password}}
+
+> {%
+    client.global.set("PLAYER2_TOKEN", response.body.access_token);
+%}
+
+###
+### 3) Create PLAYER 1 in backend
+###    Saves id as {{PLAYER1_ID}}
+###
+POST http://{{backend_host}}/api/players
+Authorization: Bearer {{PLAYER1_TOKEN}}
+Content-Type: application/json
+
+{
+  "name":  "Player One",
+  "email": "{{player1_email}}",
+  "avatarUrl": null,
+  "bio": "Just testing as player1"
+}
+
+> {%
+    client.global.set("PLAYER1_ID", response.body.id);
+%}
+
+###
+### 4) Create PLAYER 2 in backend
+###    Saves id AND DISCRIMINATOR
+###
+POST http://{{backend_host}}/api/players
+Authorization: Bearer {{PLAYER2_TOKEN}}
+Content-Type: application/json
+
+{
+  "name":  "Player Two",
+  "email": "{{player2_email}}",
+  "avatarUrl": null,
+  "bio": "Just testing as player2"
+}
+
+> {%
+    client.global.set("PLAYER2_ID", response.body.id);
+    client.global.set("PLAYER2_DISCRIMINATOR", response.body.playerInfoResponse.discriminator);
+%}
+
+
+###
+### 5) PLAYER 1 sends friend request to PLAYER 2 (Using Name + Discriminator)
+###
+POST http://{{backend_host}}/api/players/me/friends/request
+Authorization: Bearer {{PLAYER1_TOKEN}}
+Content-Type: application/json
+
+{
+  "name": "Player Two",
+  "discriminator": "{{PLAYER2_DISCRIMINATOR}}"
+}
+
+###
+### 6) PLAYER 2 Checks pending requests (Should see Player 1)
+###
+GET http://{{backend_host}}/api/players/me/friends/requests
+Authorization: Bearer {{PLAYER2_TOKEN}}
+Content-Type: application/json
+
+> {%
+    client.test("Pending request received", function() {
+        client.assert(response.body.length > 0, "Should have at least one request");
+        client.assert(response.body[0].requesterId === client.global.get("PLAYER1_ID"), "Request should come from Player 1");
+    });
+%}
+
+###
+### 7) PLAYER 2 accepts friend request from PLAYER 1
+###
+POST http://{{backend_host}}/api/players/me/friends/accept/{{PLAYER1_ID}}
+Authorization: Bearer {{PLAYER2_TOKEN}}
+Content-Type: application/json
+
+###
+### 8) PLAYER 1 Views Friends (Should see Player 2)
+###
+GET http://{{backend_host}}/api/players/me/friends
+Authorization: Bearer {{PLAYER1_TOKEN}}
+Content-Type: application/json
+
+> {%
+    client.test("Friend list contains Player 2", function() {
+        client.assert(response.body.some(p => p.id === client.global.get("PLAYER2_ID")), "Player 2 should be in Player 1's friend list");
+    });
+%}
+
+###
+### 9) PLAYER 2 removes PLAYER 1 as friend
+###
+DELETE http://{{backend_host}}/api/players/me/friends/{{PLAYER1_ID}}
+Authorization: Bearer {{PLAYER2_TOKEN}}
+
+###
+### 10) Verify Friends list is empty for Player 1
+###
+GET http://{{backend_host}}/api/players/me/friends
+Authorization: Bearer {{PLAYER1_TOKEN}}
+Content-Type: application/json
+
+> {%
+    client.test("Friend list is empty", function() {
+        var p2Id = client.global.get("PLAYER2_ID");
+        client.assert(!response.body.some(p => p.id === p2Id), "Player 2 should be removed");
+    });
+%}
