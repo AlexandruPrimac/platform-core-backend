@@ -21,6 +21,28 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
+/**
+ * REST controller handling all lobby-related actions for authenticated players.
+ *
+ * <p>
+ * Endpoints:
+ * <ul>
+ *     <li>POST   /api/lobbies                     → Create a new lobby</li>
+ *     <li>POST   /api/lobbies/{lobbyId}/mode      → Choose or update the lobby mode</li>
+ *     <li>POST   /api/lobbies/{lobbyId}/join      → Join a lobby by ID</li>
+ *     <li>POST   /api/lobbies/join-by-code        → Join a lobby using an invite code</li>
+ *     <li>GET    /api/lobbies/{lobbyId}           → Retrieve lobby details</li>
+ * </ul>
+ *
+ * <p>
+ * All actions require a valid JWT. The playerId is extracted from the token's
+ * subject (sub claim), ensuring that clients may only act on behalf of themselves.
+ *
+ * <p>
+ * Domain rules such as ownership validation, join permissions, and mode selection
+ * constraints are enforced within the corresponding UseCases.
+ */
+
 @Slf4j
 @RestController
 @RequestMapping("/api/lobbies")
@@ -42,6 +64,14 @@ public class LobbyController {
      */
     private final LobbyMapper lobbyMapper;
 
+    /**
+     * Creates a new lobby for the authenticated player.
+     *
+     * @param request the payload containing the game ID for which the lobby should be created
+     * @param jwt the authenticated player's JWT token
+     * @return a {@link ResponseEntity} containing the created lobby response,
+     *         or 403 Forbidden if the player ID could not be extracted from the token
+     */
     @PostMapping
     public ResponseEntity<LobbyResponse> createLobby(
             @RequestBody CreateLobbyRequest request,
@@ -66,6 +96,15 @@ public class LobbyController {
         return ResponseEntity.ok(lobbyMapper.toResponse(lobby));
     }
 
+    /**
+     * Allows the authenticated lobby owner to set or change the mode of a lobby.
+     *
+     * @param lobbyId the ID of the lobby as a path parameter
+     * @param request the payload containing the desired mode
+     * @param jwt the authenticated player's JWT token
+     * @return a {@link ResponseEntity} with the updated lobby,
+     *         or 403 Forbidden if authentication fails
+     */
     @PostMapping("/{lobbyId}/mode")
     public ResponseEntity<LobbyResponse> chooseMode(
             @PathVariable String lobbyId,
@@ -91,7 +130,14 @@ public class LobbyController {
         return ResponseEntity.ok(lobbyMapper.toResponse(lobby));
     }
 
-
+    /**
+     * Allows the authenticated player to join an existing lobby by lobby ID.
+     *
+     * @param lobbyId the ID of the lobby the player wants to join
+     * @param jwt the authenticated player's JWT token
+     * @return a {@link ResponseEntity} containing the updated lobby state,
+     *         or 403 Forbidden if the token is invalid
+     */
     @PostMapping("/{lobbyId}/join")
     public ResponseEntity<LobbyResponse> joinLobby(
             @PathVariable String lobbyId,
@@ -117,6 +163,13 @@ public class LobbyController {
         return ResponseEntity.ok(lobbyMapper.toResponse(lobby));
     }
 
+    /**
+     * Retrieves the current state of the specified lobby.
+     *
+     * @param lobbyId the ID of the lobby to fetch
+     * @return a {@link ResponseEntity} with the lobby details,
+     *         or 404 Not Found if the lobby does not exist
+     */
     @GetMapping("/{lobbyId}")
     public ResponseEntity<LobbyResponse> getLobby(@PathVariable String lobbyId) {
         LobbyId lid = LobbyId.from(lobbyId);
@@ -135,6 +188,14 @@ public class LobbyController {
     }
 
 
+    /**
+     * Allows an authenticated player to join a lobby using a unique invite code.
+     *
+     * @param request the payload containing the invite code
+     * @param jwt the authenticated player's JWT token
+     * @return a {@link ResponseEntity} containing the updated lobby,
+     *         or 403 Forbidden if the player cannot be authenticated
+     */
     @PostMapping("/join-by-code")
     public ResponseEntity<LobbyResponse> joinByInviteCode(
             @RequestBody JoinLobbyByInviteCodeRequest request,
