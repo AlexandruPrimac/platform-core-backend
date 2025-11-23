@@ -3,6 +3,7 @@ package be.kdg.platform.platformcorebackend.player.adapter.in;
 import be.kdg.platform.platformcorebackend.player.adapter.in.mapper.LobbyMapper;
 import be.kdg.platform.platformcorebackend.player.adapter.in.request.lobby.ChooseModeRequest;
 import be.kdg.platform.platformcorebackend.player.adapter.in.request.lobby.CreateLobbyRequest;
+import be.kdg.platform.platformcorebackend.player.adapter.in.request.lobby.JoinLobbyByInviteCodeRequest;
 import be.kdg.platform.platformcorebackend.player.adapter.in.response.lobby.LobbyResponse;
 import be.kdg.platform.platformcorebackend.player.domain.aggregate.Lobby;
 import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.GameId;
@@ -10,6 +11,8 @@ import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.LobbyI
 import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.PlayerId;
 import be.kdg.platform.platformcorebackend.player.port.in.lobby.ChooseLobbyModeUseCase;
 import be.kdg.platform.platformcorebackend.player.port.in.lobby.CreateLobbyUseCase;
+import be.kdg.platform.platformcorebackend.player.port.in.lobby.GetLobbyUseCase;
+import be.kdg.platform.platformcorebackend.player.port.in.lobby.JoinLobbyUseCase;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
@@ -17,8 +20,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.UUID;
 
 @Slf4j
 @RestController
@@ -33,8 +34,8 @@ public class LobbyController {
      */
     private final CreateLobbyUseCase createLobbyUseCase;
     private final ChooseLobbyModeUseCase chooseLobbyModeUseCase;
-//    private final JoinLobbyUseCase joinLobbyUseCase;
-//    private final GetLobbyUseCase getLobbyUseCase;
+    private final JoinLobbyUseCase joinLobbyUseCase;
+    private final GetLobbyUseCase getLobbyUseCase;
 
     /**
      * Mappers
@@ -91,28 +92,72 @@ public class LobbyController {
     }
 
 
-//    @PostMapping("/{lobbyId}/join")
-//    public ResponseEntity<LobbyResponse> joinLobby(
-//            @PathVariable UUID lobbyId,
-//            @RequestBody JoinLobbyRequest request
-//    ) {
-//        Lobby lobby = joinLobbyUseCase.joinLobby(lobbyId, request.playerId());
-//        return ResponseEntity.ok(toResponse(lobby));
-//    }
-//
-//    @GetMapping("/{lobbyId}")
-//    public ResponseEntity<LobbyResponse> getLobby(@PathVariable UUID lobbyId) {
-//        return getLobbyUseCase.getLobby(lobbyId)
-//                .map(l -> ResponseEntity.ok(toResponse(l)))
-//                .orElse(ResponseEntity.notFound().build());
-//    }
-//
-//
-//    @PostMapping("/join-by-code")
-//    public ResponseEntity<LobbyResponse> joinByInviteCode(@RequestBody JoinLobbyByInviteCodeRequest request) {
-//        Lobby lobby = lobbyService.joinLobbyByInviteCode(request.inviteCode(), request.playerId());
-//        return ResponseEntity.ok(toResponse(lobby));
-//    }
+    @PostMapping("/{lobbyId}/join")
+    public ResponseEntity<LobbyResponse> joinLobby(
+            @PathVariable String lobbyId,
+            @AuthenticationPrincipal Jwt jwt
+    ) {
+        PlayerId pid = extractPlayerIdOrForbidden(jwt);
+
+        if (pid == null) {
+            log.warn("[{}] Forbidden request: missing or invalid player ID in JWT", CLASS_NAME);
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        }
+
+        LobbyId lid = LobbyId.from(lobbyId);
+
+        log.debug("[{}] Player {} is attempting to join lobby {}",
+                CLASS_NAME, pid.id(), lid.id());
+
+        Lobby lobby = joinLobbyUseCase.joinLobby(lid, pid);
+
+        log.debug("[{}] Player {} successfully joined lobby {}",
+                CLASS_NAME, pid.id(), lid.id());
+
+        return ResponseEntity.ok(lobbyMapper.toResponse(lobby));
+    }
+
+    @GetMapping("/{lobbyId}")
+    public ResponseEntity<LobbyResponse> getLobby(@PathVariable String lobbyId) {
+        LobbyId lid = LobbyId.from(lobbyId);
+
+        log.debug("[{}] Request to fetch lobby {}", CLASS_NAME, lid.id());
+
+        return getLobbyUseCase.getLobby(lid)
+                .map(lobby -> {
+                    log.debug("[{}] Successfully retrieved lobby {}", CLASS_NAME, lid.id());
+                    return ResponseEntity.ok(lobbyMapper.toResponse(lobby));
+                })
+                .orElseGet(() -> {
+                    log.warn("[{}] Lobby not found: {}", CLASS_NAME, lid.id());
+                    return ResponseEntity.notFound().build();
+                });
+    }
+
+
+    @PostMapping("/join-by-code")
+    public ResponseEntity<LobbyResponse> joinByInviteCode(
+            @RequestBody JoinLobbyByInviteCodeRequest request,
+            @AuthenticationPrincipal Jwt jwt
+    ) {
+        PlayerId pid = extractPlayerIdOrForbidden(jwt);
+        if (pid == null) {
+            log.warn("[{}] Forbidden request: missing or invalid player ID in JWT", CLASS_NAME);
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        }
+
+        String inviteCode = request.inviteCode();
+
+        log.debug("[{}] Player {} attempting to join lobby via invite code '{}'",
+                CLASS_NAME, pid.id(), inviteCode);
+
+        Lobby lobby = joinLobbyUseCase.joinLobbyByInviteCode(inviteCode, pid);
+
+        log.debug("[{}] Player {} successfully joined lobby {} via invite code '{}'",
+                CLASS_NAME, pid.id(), lobby.getId().id(), inviteCode);
+
+        return ResponseEntity.ok(lobbyMapper.toResponse(lobby));
+    }
 
 
     /**
