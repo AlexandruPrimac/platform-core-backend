@@ -47,4 +47,10 @@ public class GetFriendsUseCaseImpl implements GetFriendsUseCase {
     public List<Friendship> getPendingRequests(UUID playerId) {
         return loadFriendshipPort.findPendingRequestsFor(new PlayerId(playerId));
     }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<Friendship> getSentRequests(UUID playerId) {
+        return loadFriendshipPort.findPendingRequestsFrom(new PlayerId(playerId));
+    }
 }

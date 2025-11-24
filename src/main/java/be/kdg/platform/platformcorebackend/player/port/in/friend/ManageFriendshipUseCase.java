@@ -1,9 +1,6 @@
 package be.kdg.platform.platformcorebackend.player.port.in.friend;
 
-import be.kdg.platform.platformcorebackend.player.port.in.friend.command.AcceptFriendRequestCommand;
-import be.kdg.platform.platformcorebackend.player.port.in.friend.command.DeclineFriendRequestCommand;
-import be.kdg.platform.platformcorebackend.player.port.in.friend.command.RemoveFriendCommand;
-import be.kdg.platform.platformcorebackend.player.port.in.friend.command.SendFriendRequestCommand;
+import be.kdg.platform.platformcorebackend.player.port.in.friend.command.*;
 
 public interface ManageFriendshipUseCase {
 
@@ -14,4 +11,7 @@ public interface ManageFriendshipUseCase {
     void declineFriendRequest(DeclineFriendRequestCommand command);
 
     void removeFriend(RemoveFriendCommand command);
+
+    void cancelFriendRequest(CancelFriendRequestCommand command);
+
 }
