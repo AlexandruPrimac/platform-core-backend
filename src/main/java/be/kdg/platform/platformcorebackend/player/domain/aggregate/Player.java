@@ -17,7 +17,7 @@ public class Player {
     //To-Do
     //List of games
     //List of friends
-    //list of requests
+    //list of request
     //private final List<DomainEvent> domainEvents = new ArrayList<>();
 
 

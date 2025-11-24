@@ -3,9 +3,9 @@ package be.kdg.platform.platformcorebackend.player.adapter.out.player;
 import be.kdg.platform.platformcorebackend.player.domain.aggregate.Player;
 import be.kdg.platform.platformcorebackend.player.domain.valueObjects.PlayerInfo;
 import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.PlayerId;
-import be.kdg.platform.platformcorebackend.player.port.out.CreatePlayerPort;
-import be.kdg.platform.platformcorebackend.player.port.out.LoadPlayerPort;
-import be.kdg.platform.platformcorebackend.player.port.out.UpdatePlayerPort;
+import be.kdg.platform.platformcorebackend.player.port.out.player.CreatePlayerPort;
+import be.kdg.platform.platformcorebackend.player.port.out.player.LoadPlayerPort;
+import be.kdg.platform.platformcorebackend.player.port.out.player.UpdatePlayerPort;
 import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
 
