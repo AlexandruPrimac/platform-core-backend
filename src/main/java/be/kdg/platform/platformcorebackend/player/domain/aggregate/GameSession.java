@@ -29,7 +29,7 @@ public class GameSession {
     private Instant startedAt;
     private Instant finishedAt;
 
-    private String callbackUrl;
+    private final String callbackUrl;
     private GameSessionResult result;
 
     private GameSession(
