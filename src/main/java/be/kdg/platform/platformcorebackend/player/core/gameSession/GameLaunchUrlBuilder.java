@@ -1,7 +1,6 @@
 package be.kdg.platform.platformcorebackend.player.core.gameSession;
 
 import be.kdg.platform.platformcorebackend.player.domain.aggregate.GameSession;
-import be.kdg.platform.platformcorebackend.player.domain.valueObjects.GameSessionPlayer;
 import be.kdg.platform.platformcorebackend.player.port.out.catalog.LoadGameCatalogPort;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
@@ -16,17 +15,13 @@ import java.nio.charset.StandardCharsets;
 @RequiredArgsConstructor
 public class GameLaunchUrlBuilder {
 
-    private static final String DEFAULT_GAME_HOST = "http://localhost:9001/play";
-
     private final LoadGameCatalogPort loadGameCatalogPort;
     private final GameSessionTokenGenerator tokenGenerator;
     private final ObjectMapper objectMapper = new ObjectMapper();
 
     public String buildLaunchUrl(GameSession session) {
 
-        // Lookup base URL (currently using DEFAULT instead of catalog)
-        //String baseUrl = loadGameCatalogPort....
-        String baseUrl = DEFAULT_GAME_HOST;
+        String baseUrl = loadGameCatalogPort.findHostUrlById(session.getGameId());
 
         // Generate token for SSO
         String token = tokenGenerator.generateToken(session);
