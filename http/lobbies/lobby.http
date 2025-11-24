@@ -1,0 +1,63 @@
+@accessToken = eyJhbGciOiJSUzI1NiIsInR5cCIgOiAiSldUIiwia2lkIiA6ICJKelV0cjJDXzhPRmRXWWh1WC1WbmpBWDhKb1dsZERBLVlKMWh3MklUX3U4In0.eyJleHAiOjE3NjM5MDI3OTksImlhdCI6MTc2MzkwMjQ5OSwianRpIjoib25ydHJvOjdjMDVmMzUyLTA5NjEtMjU2MC05ODJlLWU2ZTQxOWU4OWI5NCIsImlzcyI6Imh0dHA6Ly9sb2NhbGhvc3Q6ODE4MC9yZWFsbXMvcGxhdGZvcm0tY29yZSIsImF1ZCI6ImFjY291bnQiLCJzdWIiOiJjNmUzMjE4My04MDg2LTRhMTgtOTNmYS1lZmMxOTQwMjc5OGQiLCJ0eXAiOiJCZWFyZXIiLCJhenAiOiJiYWNrZW5kLWNsaWVudCIsInNpZCI6IjZkMTNmYjdhLWJjYTctNGVmYy04OWZhLTQwYTE3ZDQzMDQyZCIsImFjciI6IjEiLCJhbGxvd2VkLW9yaWdpbnMiOlsiaHR0cDovL2xvY2FsaG9zdDo4MDgwIl0sInJlYWxtX2FjY2VzcyI6eyJyb2xlcyI6WyJkZWZhdWx0LXJvbGVzLWtlZXBkaXNoZXNnb2luZyIsIm5vX3JvbGUiLCJvZmZsaW5lX2FjY2VzcyIsInVtYV9hdXRob3JpemF0aW9uIiwicGxheWVyIl19LCJyZXNvdXJjZV9hY2Nlc3MiOnsiYWNjb3VudCI6eyJyb2xlcyI6WyJtYW5hZ2UtYWNjb3VudCIsIm1hbmFnZS1hY2NvdW50LWxpbmtzIiwidmlldy1wcm9maWxlIl19fSwic2NvcGUiOiJlbWFpbCBwcm9maWxlIiwiZW1haWxfdmVyaWZpZWQiOnRydWUsIm5hbWUiOiJUYW5ndXkgR2VyYWVkdHMiLCJwcmVmZXJyZWRfdXNlcm5hbWUiOiJ0YW5ndXkuZ2VyYWVkdHM0QGdtYWlsLmNvbSIsImdpdmVuX25hbWUiOiJUYW5ndXkiLCJmYW1pbHlfbmFtZSI6IkdlcmFlZHRzIiwiZW1haWwiOiJ0YW5ndXkuZ2VyYWVkdHM0QGdtYWlsLmNvbSJ9.2sTh7lXMUWo1lCssDq4gxejMMX2TgCfhI1umSDA25cym160gQXeIFwwyydTvugHADrv9PMogWC9GUgzvYpJ2wljj1HxTty1VBLVgVXsyIAI4G6QyTJt_pOcBNKaOYfmdxf63Ao705kmC3AXkSwoc0eqyNXZoQqoX-FU8DBkjqqi-XUCcEN0wikzMpoV9EB4Uvb8T4IDOD2ansfncBWGkpC3p8BfO9y9J4bZcmrl2noMBzWKulrCK9ASQGBh4La3TMPmyGVegQLYtyP8SJDVQ5e5qJvvdQ9getuo9EgYNc3um6p7SbVI6k55dpQibTEWqX0EeH6mCDR1HzVPaCQbhPw
+#@accessToken =
+@accessToken2 = eyJhbGciOiJSUzI1NiIsInR5cCIgOiAiSldUIiwia2lkIiA6ICJKelV0cjJDXzhPRmRXWWh1WC1WbmpBWDhKb1dsZERBLVlKMWh3MklUX3U4In0.eyJleHAiOjE3NjM5MDI3MDYsImlhdCI6MTc2MzkwMjQwNiwianRpIjoib25ydHJvOjkyNTdhMmMxLTdlNTQtNzZhNy02MDFmLTYzNDdkNGQzNDgwMCIsImlzcyI6Imh0dHA6Ly9sb2NhbGhvc3Q6ODE4MC9yZWFsbXMvcGxhdGZvcm0tY29yZSIsImF1ZCI6ImFjY291bnQiLCJzdWIiOiJhZmE3OWI4My1lZWNkLTRhMTctOWE2ZS1jYWQxYzBlZDJlOTgiLCJ0eXAiOiJCZWFyZXIiLCJhenAiOiJiYWNrZW5kLWNsaWVudCIsInNpZCI6IjYyZDU3NTEwLTRmMmEtNGNlYy04MDFlLTc4YmNlNTI3ZDQyNyIsImFjciI6IjEiLCJhbGxvd2VkLW9yaWdpbnMiOlsiaHR0cDovL2xvY2FsaG9zdDo4MDgwIl0sInJlYWxtX2FjY2VzcyI6eyJyb2xlcyI6WyJkZWZhdWx0LXJvbGVzLWtlZXBkaXNoZXNnb2luZyIsIm5vX3JvbGUiLCJvZmZsaW5lX2FjY2VzcyIsInVtYV9hdXRob3JpemF0aW9uIl19LCJyZXNvdXJjZV9hY2Nlc3MiOnsiYWNjb3VudCI6eyJyb2xlcyI6WyJtYW5hZ2UtYWNjb3VudCIsIm1hbmFnZS1hY2NvdW50LWxpbmtzIiwidmlldy1wcm9maWxlIl19fSwic2NvcGUiOiJlbWFpbCBwcm9maWxlIiwiZW1haWxfdmVyaWZpZWQiOnRydWUsIm5hbWUiOiJBbm5pamEgVmFwZSIsInByZWZlcnJlZF91c2VybmFtZSI6ImFubmlqYUBleGFtcGxlLmNvbSIsImdpdmVuX25hbWUiOiJBbm5pamEiLCJmYW1pbHlfbmFtZSI6IlZhcGUiLCJlbWFpbCI6ImFubmlqYUBleGFtcGxlLmNvbSJ9.PG0TP82bbdkOy6jOtGZwgdwcAdL6ERClrBBdY8FbVzj_PnQNE4jE2fyz0Yebq3Nk_mTNuVRw_pQ9tUrYrCU2CIt0W8AbbyWDxyvMTu0g55r53H4sb3DIOFAE8KGESmggmNKqEEq_oBpGy1pMWtXcupSQvqsvnt7Nbxbt9hPIb-A-PsLz4zBGXmUcqPZkR7wigbhhNal1E_pkQuWkQeZb5EA8CjxKz93xhhbxr0kJLsCdaCtyuSoonOF8cRbkAmxeRDG59R3nh_zHb6S5ynhuCRpNWs-qcEzUmdmBm4OZLG9x7rRlVQvLkoRL7QHg3lZ68g8FrO7pU6wsYRocYljvYA
+#@accessToken2 =
+@lobbyId = dc6c0b18-ef5e-4b69-b395-ac2f607ab03c
+
+### 1) Create lobby when player selects a game
+POST http://localhost:8080/api/lobbies
+Content-Type: application/json
+Authorization: Bearer {{accessToken}}
+
+{
+  "gameId": "11111111-1111-1111-1111-111111111111"
+}
+
+### 2) Choose AI mode for the lobby (replace LOBBY_ID from response below)
+POST http://localhost:8080/api/lobbies/{{lobbyId}}/mode
+Content-Type: application/json
+Authorization: Bearer {{accessToken}}
+
+{
+  "mode": "AI"
+}
+
+### 3) Choose MULTIPLAYER mode for the lobby (alternative to AI)
+POST http://localhost:8080/api/lobbies/{{lobbyId}}/mode
+Content-Type: application/json
+Authorization: Bearer {{accessToken}}
+
+{
+  "mode": "MULTIPLAYER"
+}
+
+### 4) Second player joins the lobby (for multiplayer)
+POST http://localhost:8080/api/lobbies/{{lobbyId}}/join
+Content-Type: application/json
+Authorization: Bearer {{accessToken2}}
+
+
+### 5) Testing invite code
+POST http://localhost:8080/api/lobbies
+Content-Type: application/json
+Authorization: Bearer {{accessToken}}
+
+{
+  "gameId": "11111111-1111-1111-1111-111111111111"
+}
+
+
+### 6) Get lobby status
+GET http://localhost:8080/api/lobbies/{{lobbyId}}
+Authorization: Bearer {{accessToken}}
+
+### 7) Join lobby invite code
+POST http://localhost:8080/api/lobbies/join-by-code
+Content-Type: application/json
+Authorization: Bearer {{accessToken2}}
+
+{
+  "inviteCode": "NPARDG"
+}
+
+
