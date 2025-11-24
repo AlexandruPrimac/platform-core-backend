@@ -10,6 +10,7 @@ import be.kdg.platform.platformcorebackend.player.port.in.player.CreatePlayerUse
 import be.kdg.platform.platformcorebackend.player.port.in.player.GetPlayersUseCase;
 import be.kdg.platform.platformcorebackend.player.port.in.player.GetPlayerUseCase;
 import lombok.RequiredArgsConstructor;
+import be.kdg.platform.platformcorebackend.player.port.in.player.SearchPlayersUseCase;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -43,6 +44,7 @@ public class PlayerController {
     private final GetPlayersUseCase getPlayersUseCase;
     private final GetPlayerUseCase getPlayerUseCase;
     private final CreatePlayerUseCase createPlayerUseCase;
+    private final SearchPlayersUseCase searchPlayersUseCase;
 
     /**
      * Mappers
@@ -113,5 +115,13 @@ public class PlayerController {
         Player createdPlayer = createPlayerUseCase.createPlayer(command);
 
         return playerMapper.toPlayerResponse(createdPlayer);
+    }
+
+    @GetMapping("/search")
+    public List<PlayerResponse> searchPlayers(@RequestParam String query) {
+        log.debug("[PlayerController] GET /api/players/search?query={}", query);
+        return searchPlayersUseCase.searchPlayers(query).stream()
+                .map(playerMapper::toPlayerResponse)
+                .toList();
     }
 }
