@@ -1,6 +1,7 @@
 package be.kdg.platform.platformcorebackend.player.domain.aggregate;
 
 import be.kdg.platform.platformcorebackend.player.domain.enums.FriendshipStatus;
+import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.FriendshipId;
 import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.PlayerId;
 
 import java.time.LocalDateTime;
@@ -8,13 +9,13 @@ import java.util.Objects;
 
 public class Friendship {
 
-    private final Long id;
+    private final FriendshipId id;
     private final PlayerId requesterId;
     private final PlayerId addresseeId;
     private FriendshipStatus status;
     private final LocalDateTime createdAt;
 
-    public Friendship(Long id,
+    public Friendship(FriendshipId id,
                       PlayerId requesterId,
                       PlayerId addresseeId,
                       FriendshipStatus status,
@@ -37,8 +38,7 @@ public class Friendship {
         }
         this.status = FriendshipStatus.ACCEPTED;
     }
-
-    public Long getId() {
+    public FriendshipId getId() {
         return id;
     }
 

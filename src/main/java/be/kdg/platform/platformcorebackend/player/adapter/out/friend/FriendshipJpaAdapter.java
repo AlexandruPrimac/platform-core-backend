@@ -2,6 +2,7 @@ package be.kdg.platform.platformcorebackend.player.adapter.out.friend;
 
 import be.kdg.platform.platformcorebackend.player.domain.aggregate.Friendship;
 import be.kdg.platform.platformcorebackend.player.domain.enums.FriendshipStatus;
+import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.FriendshipId;
 import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.PlayerId;
 import be.kdg.platform.platformcorebackend.player.port.out.LoadFriendshipPort;
 import be.kdg.platform.platformcorebackend.player.port.out.UpdateFriendshipPort;
@@ -55,7 +56,7 @@ public class FriendshipJpaAdapter implements LoadFriendshipPort, UpdateFriendshi
     @Transactional
     public void delete(Friendship friendship) {
         if (friendship.getId() != null) {
-            repository.deleteById(friendship.getId());
+            repository.deleteById(friendship.getId().id());
         }
     }
 
@@ -67,7 +68,7 @@ public class FriendshipJpaAdapter implements LoadFriendshipPort, UpdateFriendshi
             try {
                 var field = FriendshipJpaEntity.class.getDeclaredField("id");
                 field.setAccessible(true);
-                field.set(entity, friendship.getId());
+                field.set(entity, friendship.getId().id());
             } catch (ReflectiveOperationException ignored) {
             }
         }
@@ -82,7 +83,7 @@ public class FriendshipJpaAdapter implements LoadFriendshipPort, UpdateFriendshi
 
     private Friendship toDomain(FriendshipJpaEntity entity) {
         return new Friendship(
-                entity.getId(),
+                new FriendshipId(entity.getId()),
                 new PlayerId(entity.getRequesterId()),
                 new PlayerId(entity.getAddresseeId()),
                 FriendshipStatus.valueOf(entity.getStatus()),
