@@ -1,11 +1,15 @@
 package be.kdg.platform.platformcorebackend.player.core.gameSession;
 
-
 import be.kdg.platform.platformcorebackend.player.domain.aggregate.GameSession;
+import be.kdg.platform.platformcorebackend.player.domain.valueObjects.GameSessionPlayer;
 import be.kdg.platform.platformcorebackend.player.port.out.catalog.LoadGameCatalogPort;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
+
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 
 @Slf4j
 @Component
@@ -14,37 +18,42 @@ public class GameLaunchUrlBuilder {
 
     private static final String DEFAULT_GAME_HOST = "http://localhost:9001/play";
 
-
     private final LoadGameCatalogPort loadGameCatalogPort;
     private final GameSessionTokenGenerator tokenGenerator;
+    private final ObjectMapper objectMapper = new ObjectMapper();
 
     public String buildLaunchUrl(GameSession session) {
 
-        // 1. Lookup game config
-        var gameEntry = loadGameCatalogPort.findById(session.getGameId())
-                .orElseThrow(() -> new IllegalStateException(
-                        "GameLaunchUrlBuilder: GameId %s not found in catalog".formatted(session.getGameId().id())
-                ));
-
-        // 2. The game host / base launch URL comes from the catalog!
-        //String baseUrl = gameEntry.launchUrlTemplate();
+        // Lookup base URL (currently using DEFAULT instead of catalog)
+        //String baseUrl = loadGameCatalogPort....
         String baseUrl = DEFAULT_GAME_HOST;
 
-        // 3. Generate SSO token
+        // Generate token for SSO
         String token = tokenGenerator.generateToken(session);
 
-        // 4. Build the final launch URL
-        String finalUrl =
-                baseUrl +
-                        "?matchId=" + session.getGameMatchId().id() +
-                        "&token=" + token +
-                        "&callback=" + session.getCallbackUrl();
+        // Encode players to JSON → URL encode
+        String playersJson;
+        try {
+            playersJson = objectMapper.writeValueAsString(session.getPlayers());
+        } catch (Exception e) {
+            throw new RuntimeException("Could not serialize players to JSON", e);
+        }
 
-        log.debug("GameLaunchUrlBuilder: Launch URL built: {}", finalUrl);
+        String encodedPlayers = URLEncoder.encode(playersJson, StandardCharsets.UTF_8);
+
+        // Encode callback URL
+        String encodedCallback = URLEncoder.encode(session.getCallbackUrl(), StandardCharsets.UTF_8);
+
+        // Build final URL
+        String finalUrl = baseUrl +
+                "?matchId=" + session.getGameMatchId().id() +
+                "&gameId=" + session.getGameId().id() +
+                "&mode=" + session.getGameSessionMode().name() +
+                "&players=" + encodedPlayers +
+                "&callback=" + encodedCallback +
+                "&token=" + token;
+
+        log.debug("GameLaunchUrlBuilder: Launch URL built → {}", finalUrl);
         return finalUrl;
     }
 }
-
-
-
-

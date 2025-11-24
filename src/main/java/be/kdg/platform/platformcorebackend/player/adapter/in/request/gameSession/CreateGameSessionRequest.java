@@ -6,6 +6,5 @@ public record CreateGameSessionRequest(
         String  gameId,
         String  player1Id,
         String  player2Id,
-        GameSessionMode mode,
-        String callbackUrl
+        GameSessionMode mode
 ) {}

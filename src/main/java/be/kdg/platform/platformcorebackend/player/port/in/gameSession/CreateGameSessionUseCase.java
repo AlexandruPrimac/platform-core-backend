@@ -1,7 +1,8 @@
 package be.kdg.platform.platformcorebackend.player.port.in.gameSession;
 
-import be.kdg.platform.platformcorebackend.player.domain.aggregate.GameSession;
+
+import be.kdg.platform.platformcorebackend.player.domain.valueObjects.CreateGameSessionResult;
 
 public interface CreateGameSessionUseCase {
-    GameSession CreateGameSession(CreateGameSessionCommand command);
+    CreateGameSessionResult CreateGameSession(CreateGameSessionCommand command);
 }

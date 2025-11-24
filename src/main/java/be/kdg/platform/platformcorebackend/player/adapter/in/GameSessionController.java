@@ -3,7 +3,7 @@ package be.kdg.platform.platformcorebackend.player.adapter.in;
 import be.kdg.platform.platformcorebackend.player.adapter.in.mapper.GameSessionMapper;
 import be.kdg.platform.platformcorebackend.player.adapter.in.request.gameSession.CreateGameSessionRequest;
 import be.kdg.platform.platformcorebackend.player.adapter.in.response.CreateGameSessionResponse.CreateGameSessionResponse;
-import be.kdg.platform.platformcorebackend.player.domain.aggregate.GameSession;
+import be.kdg.platform.platformcorebackend.player.domain.valueObjects.CreateGameSessionResult;
 import be.kdg.platform.platformcorebackend.player.port.in.gameSession.CreateGameSessionUseCase;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -30,10 +30,9 @@ public class GameSessionController {
 
         var command = mapper.toCommand(request);
 
-        GameSession session = createGameSessionUseCase.CreateGameSession(command);
-        String launchUrl = "http://localhost:9001/play";
+        CreateGameSessionResult session = createGameSessionUseCase.CreateGameSession(command);
 
-        CreateGameSessionResponse response = mapper.toResponse(session, launchUrl);
+        CreateGameSessionResponse response = mapper.toResponse(session.session(), session.launchUrl());
 
         log.debug("[{}] GameSession {} created. Returning launch URL.",
                 CLASS_NAME,
