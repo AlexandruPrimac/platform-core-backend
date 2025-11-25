@@ -39,6 +39,9 @@ dependencies {
     // Web client
     implementation 'org.springframework.boot:spring-boot-starter-webflux'
 
+    // Web Socket
+    implementation 'org.springframework.boot:spring-boot-starter-websocket'
+
     // Lombok (main + test)
     compileOnly 'org.projectlombok:lombok'
     annotationProcessor 'org.projectlombok:lombok'
@@ -64,6 +67,22 @@ dependencies {
     //RabbitMQ
     implementation "org.springframework.boot:spring-boot-starter-amqp"
     implementation "org.jetbrains.kotlin:kotlin-stdlib-jdk8"
+
+    //Testcontainers
+    testImplementation 'org.testcontainers:testcontainers:1.19.3'
+    testImplementation 'org.testcontainers:postgresql:1.19.3'
+    testImplementation 'org.testcontainers:junit-jupiter:1.19.3'
+
+    //Instancio for test data generation
+    testImplementation 'org.instancio:instancio-junit:4.0.0'
+
+    //AssertJ
+    testImplementation 'org.assertj:assertj-core:3.24.2'
+
+    //Mockito
+    testImplementation 'org.mockito:mockito-core'
+    testImplementation 'org.mockito:mockito-junit-jupiter'
+
 }
 
 dependencyManagement {

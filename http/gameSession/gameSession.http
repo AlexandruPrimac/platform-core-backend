@@ -1,0 +1,32 @@
+@accessToken = eyJhbGciOiJSUzI1NiIsInR5cCIgOiAiSldUIiwia2lkIiA6ICJIZFUzUng2Y2FoaHQ4OHNpV3puZU9vUUtiZ2FybU5FQU1XdGVQM3NLOGxvIn0.eyJleHAiOjE3NjM5OTU5NzIsImlhdCI6MTc2Mzk5NTY3MiwianRpIjoib25ydHJvOjQ2Y2ZiOTA4LTg0OTEtZWRmOC1mNjkxLTQyN2M1YjNlZmU3YSIsImlzcyI6Imh0dHA6Ly9sb2NhbGhvc3Q6ODE4MC9yZWFsbXMvcGxhdGZvcm0tY29yZSIsImF1ZCI6ImFjY291bnQiLCJzdWIiOiJlYjliYTBmYy03Y2U4LTRmOGYtOTdkNC00NjJiNjU5YzBkMWQiLCJ0eXAiOiJCZWFyZXIiLCJhenAiOiJiYWNrZW5kLWNsaWVudCIsInNpZCI6IjZkOTQ2YmExLWE2MDUtNGIyYi04Y2VhLTNjOTVkMjIyMmJmZCIsImFjciI6IjEiLCJhbGxvd2VkLW9yaWdpbnMiOlsiaHR0cDovL2xvY2FsaG9zdDo4MDgwIl0sInJlYWxtX2FjY2VzcyI6eyJyb2xlcyI6WyJkZWZhdWx0LXJvbGVzLWtlZXBkaXNoZXNnb2luZyIsIm5vX3JvbGUiLCJvZmZsaW5lX2FjY2VzcyIsInVtYV9hdXRob3JpemF0aW9uIiwicGxheWVyIl19LCJyZXNvdXJjZV9hY2Nlc3MiOnsiYWNjb3VudCI6eyJyb2xlcyI6WyJtYW5hZ2UtYWNjb3VudCIsIm1hbmFnZS1hY2NvdW50LWxpbmtzIiwidmlldy1wcm9maWxlIl19fSwic2NvcGUiOiJlbWFpbCBwcm9maWxlIiwiZW1haWxfdmVyaWZpZWQiOnRydWUsIm5hbWUiOiJUYW5ndXkgR2VyYWVkdHMiLCJwcmVmZXJyZWRfdXNlcm5hbWUiOiJ0YW5ndXkuZ2VyYWVkdHM0QGdtYWlsLmNvbSIsImdpdmVuX25hbWUiOiJUYW5ndXkiLCJmYW1pbHlfbmFtZSI6IkdlcmFlZHRzIiwiZW1haWwiOiJ0YW5ndXkuZ2VyYWVkdHM0QGdtYWlsLmNvbSJ9.qpCYbwsQbNSRzbyHVhonzwl9HYoCA65kv35zcLJts9gT0PRitz05qyxpWFBAiH8rapBhG0SZHL7q4yuYQndvJCOaGHrlWL423No7OcgW-bsm691rDpjD-xvQUn7vwxHZn---DxJiwDdzRlMAJPHlRX4pHTbQNwQB0IlOFswxhs2n2baRrnBc-Y5u_ZBSylwdjTZpKtIWD3fvMbwSXNaDe9YD-18gLVA7UmlqlkjbWrAOHDYjPKUdBc6DOZthuZ_3iWawztoHee4PerJB6YqIyNvLLbHww235WZFooPSJzq5LBt0NEOhIsKsbv5oZRqYETvWpFR9xOmkmiOw_rjkDrg
+@playerId = eb9ba0fc-7ce8-4f8f-97d4-462b659c0d1d
+@playerId2 = 11111111-1111-1111-1111-111111111111
+@gameId = 11111111-1111-1111-1111-111111111111
+
+POST http://localhost:8080/api/game-sessions
+Content-Type: application/json
+Authorization: Bearer {{accessToken}}
+
+{
+  "gameId": "{{gameId}}",
+  "player1Id": "{{playerId}}",
+  "player2Id": "{{playerId2}}",
+  "mode": "MULTIPLAYER"
+}
+
+
+###
+@gameSession = 1116ee22-deef-46dd-9a66-4fcd595c04d2
+
+### Test Game Session Finish Callback
+POST http://localhost:8080/api/game-sessions/{{gameSession}}/finish
+Content-Type: application/json
+
+{
+  "winnerPlayerId": "eb9ba0fc-7ce8-4f8f-97d4-462b659c0d1d",
+  "stats": {
+    "moves": 10,
+    "durationSeconds": 45,
+    "randomValue": 0.99
+  }
+}

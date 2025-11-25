@@ -37,12 +37,23 @@ public class GameCatalogJpaAdapter implements LoadGameCatalogPort {
                 .toList();
     }
 
+    @Override
+    public String findHostUrlById(GameId id) {
+        return jpaRepository.findById(id.id())
+                .map(GameCatalogJpaEntity::getHostUrl)
+                .orElseThrow(() -> new IllegalStateException(
+                        "Host URL not found for GameId: " + id.id()
+                ));
+    }
+
+
     private GameCatalogEntry toDomain(GameCatalogJpaEntity jpa) {
         return new GameCatalogEntry(
                 new GameId(jpa.getGameId()),
                 jpa.getName(),
                 jpa.getDescription(),
                 jpa.getIconUrl(),
+                jpa.getHostUrl(),
                 jpa.getPrice(),
                 jpa.getGenre()
         );
