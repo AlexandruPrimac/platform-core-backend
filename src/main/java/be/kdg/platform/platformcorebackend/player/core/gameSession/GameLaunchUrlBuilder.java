@@ -41,7 +41,7 @@ public class GameLaunchUrlBuilder {
 
         // Build final URL
         String finalUrl = baseUrl +
-                "?matchId=" + session.getGameMatchId().id() +
+                "?sessionId=" + session.getGameMatchId().id() +
                 "&gameId=" + session.getGameId().id() +
                 "&mode=" + session.getGameSessionMode().name() +
                 "&players=" + encodedPlayers +

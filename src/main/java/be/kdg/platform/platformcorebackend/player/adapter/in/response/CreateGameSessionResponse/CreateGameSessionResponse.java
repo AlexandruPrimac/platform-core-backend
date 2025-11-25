@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.UUID;
 
 public record CreateGameSessionResponse(
-        UUID matchId,
+        UUID sessionId,
         UUID gameId,
         GameSessionMode mode,
         List<PlayerInfoResponse> players,

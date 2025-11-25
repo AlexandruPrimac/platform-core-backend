@@ -1,7 +1,7 @@
 package be.kdg.platform.platformcorebackend.player.domain.enums;
 
 public enum GameMessageType {
-    GAME_REGISTERED,
+    GAME_SETUP,
     GAME_STARTED,
     MOVE_PLAYED,
     GAME_ENDED,

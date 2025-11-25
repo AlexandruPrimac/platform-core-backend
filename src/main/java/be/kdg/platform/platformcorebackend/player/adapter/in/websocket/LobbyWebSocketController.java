@@ -4,9 +4,15 @@ import be.kdg.platform.platformcorebackend.player.adapter.out.lobby.LobbySocketP
 import be.kdg.platform.platformcorebackend.player.domain.aggregate.Lobby;
 import be.kdg.platform.platformcorebackend.player.domain.enums.LobbyMode;
 import be.kdg.platform.platformcorebackend.player.adapter.out.lobby.dto.LobbyEvent;
+import be.kdg.platform.platformcorebackend.player.domain.enums.LobbyStatus;
+import be.kdg.platform.platformcorebackend.player.domain.enums.gameSession.GameSessionMode;
+import be.kdg.platform.platformcorebackend.player.domain.valueObjects.CreateGameSessionResult;
 import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.LobbyId;
 import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.PlayerId;
+import be.kdg.platform.platformcorebackend.player.port.in.gameSession.CreateGameSessionCommand;
+import be.kdg.platform.platformcorebackend.player.port.in.gameSession.CreateGameSessionUseCase;
 import be.kdg.platform.platformcorebackend.player.port.in.lobby.ChooseLobbyModeUseCase;
+import be.kdg.platform.platformcorebackend.player.port.in.lobby.GetLobbyUseCase;
 import be.kdg.platform.platformcorebackend.player.port.in.lobby.JoinLobbyUseCase;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -15,6 +21,7 @@ import org.springframework.messaging.handler.annotation.MessageMapping;
 import org.springframework.stereotype.Controller;
 
 import java.security.Principal;
+import java.util.UUID;
 
 /**
  * Handles inbound WebSocket commands for lobbies.
@@ -54,6 +61,8 @@ public class LobbyWebSocketController {
     private final ChooseLobbyModeUseCase chooseLobbyModeUseCase;
     private final JoinLobbyUseCase joinLobbyUseCase;
     private final LobbySocketPublisher lobbySocketPublisher;
+    private final GetLobbyUseCase getLobbyUseCase;
+    private final CreateGameSessionUseCase createGameSessionUseCase;
 
     /**
      * Entry-point for all lobby-related WebSocket commands.
@@ -199,12 +208,84 @@ public class LobbyWebSocketController {
      * @param requesterId the unique identifier of the player requesting to start the game
      */
     private void handleStartGame(LobbyId lobbyId, PlayerId requesterId) {
-        log.info("[{}] START_GAME received for lobby {} by player {} (TODO: hook into CreateGameSessionUseCase)",
+        log.info("[{}] START_GAME received for lobby {} by player {}",
                 CLASS_NAME, lobbyId.id(), requesterId.id());
 
-        // 1. Load lobby via GetLobbyUseCase
-        // 2. Ensure requesterId is owner
-        // 3. Create game session (AI vs MULTIPLAYER logic based on lobby.getMode())
-        // 4. Delete lobby
+        try {
+            // 1. Load lobby
+            Lobby lobby = getLobbyUseCase.getLobby(lobbyId)
+                    .orElseThrow(() -> new IllegalStateException(
+                            "Lobby not found for id: " + lobbyId.id()
+                    ));
+
+            // 2. Ensure requester is the owner
+            if (!lobby.getOwnerPlayerId().equals(requesterId)) {
+                log.warn("[{}] Player {} is not owner of lobby {}. Ignoring START_GAME.",
+                        CLASS_NAME, requesterId.id(), lobbyId.id());
+                return;
+            }
+
+            // 3. Derive mode for GameSession
+            GameSessionMode sessionMode = GameSessionMode.valueOf(lobby.getMode().name());
+
+            // 4. Build CreateGameSessionCommand
+            String gameId = lobby.getGameId().id().toString();
+            String ownerId = lobby.getOwnerPlayerId().id().toString();
+            String opponentId = lobby.getOpponentPlayerId() != null
+                    ? lobby.getOpponentPlayerId().id().toString()
+                    : null;
+
+            var command = new CreateGameSessionCommand(
+                    UUID.fromString(gameId),
+                    UUID.fromString(ownerId),
+                    UUID.fromString(opponentId),
+                    sessionMode
+            );
+
+            // 5. Create game session
+            CreateGameSessionResult result = createGameSessionUseCase.CreateGameSession(command);
+            var session = result.session();
+
+            // 6. Extract player URLs (P1 / P2) from GameSession
+            String redirectForOwner = null;
+            String redirectForOpponent = null;
+
+            if (session.getPlayers() != null) {
+                for (var p : session.getPlayers()) {
+                    // PlayerInfoResponse equivalent in domain
+                    if (p.playerId().id().equals(lobby.getOwnerPlayerId().id())) {
+                        redirectForOwner = p.playerUrl();
+                    } else if (lobby.getOpponentPlayerId() != null &&
+                            p.playerId().id().equals(lobby.getOpponentPlayerId().id())) {
+                        redirectForOpponent = p.playerUrl();
+                    }
+                }
+            }
+
+            // 7. Build LobbyEvent with STARTED + redirect URLs
+            LobbyEvent event = new LobbyEvent(
+                    lobby.getId().id().toString(),
+                    LobbyStatus.STARTED,            // mark lobby as started
+                    lobby.getMode(),
+                    lobby.getOwnerPlayerId().id(),
+                    lobby.getOpponentPlayerId() != null ? lobby.getOpponentPlayerId().id() : null,
+                    redirectForOwner,
+                    redirectForOpponent
+            );
+
+            // 8. Publish to /topic/lobbies/{lobbyId}
+            lobbySocketPublisher.publish(event);
+
+            log.info("[{}] Game started from lobby {}. Owner -> {}, Opponent -> {}",
+                    CLASS_NAME, lobbyId.id(), redirectForOwner, redirectForOpponent);
+
+        } catch (IllegalStateException e) {
+            log.warn("[{}] Failed to start game for lobby {}: {}",
+                    CLASS_NAME, lobbyId.id(), e.getMessage());
+        } catch (Exception e) {
+            log.error("[{}] Unexpected error starting game for lobby {}: {}",
+                    CLASS_NAME, lobbyId.id(), e.getMessage(), e);
+        }
     }
+
 }

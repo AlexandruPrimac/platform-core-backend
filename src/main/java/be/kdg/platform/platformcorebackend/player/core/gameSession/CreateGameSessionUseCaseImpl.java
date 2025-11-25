@@ -30,39 +30,72 @@ public class CreateGameSessionUseCaseImpl implements CreateGameSessionUseCase {
 
     private final CreateGameSessionPort createGameSessionPort;
     private final UpdateGameSessionPort updateGameSessionPort;
+
     private final GameLaunchUrlBuilder gameLaunchUrlBuilder;
+    private final PlayerGameUrlBuilder playerGameUrlBuilder;
 
     @Override
     public CreateGameSessionResult CreateGameSession(CreateGameSessionCommand command) {
         log.debug("[{}] Creating GameSession for gameId={}", CLASS_NAME, command.gameId());
 
         UUID matchId = UUID.randomUUID();
+        GameMatchId gameMatchId = new GameMatchId(matchId);
+        GameId gameId = new GameId(command.gameId());
+
+
+        /*
+            BC -> Python Set Up a game
+
+                - PlayerName
+                - PlayerName2
+                - PlayerId
+                - PlayerId2
+                - UUID
+
+         */
+
         List<GameSessionPlayer> players = new ArrayList<>();
 
-        //Assign Player 1
+        // --- Player 1 ---
+        PlayerId player1Id = new PlayerId(command.player1Id());
+        String player1Url = playerGameUrlBuilder.buildLaunchUrl(
+                gameId,
+                gameMatchId,
+                GameSessionSide.P1,
+                player1Id
+        );
+
         players.add(new GameSessionPlayer(
-                new PlayerId(command.player1Id()),
+                player1Id,
                 GameSessionPlayerType.HUMAN,
-                GameSessionSide.P1
+                GameSessionSide.P1,
+                player1Url
         ));
 
-
-        //Assign Player 2
+        // --- Player 2 (multiplayer only) ---
         if (command.mode() == GameSessionMode.MULTIPLAYER) {
-            // Real human opponent
+            PlayerId player2Id = new PlayerId(command.player2Id());
+            String player2Url = playerGameUrlBuilder.buildLaunchUrl(
+                    gameId,
+                    gameMatchId,
+                    GameSessionSide.P2,
+                    player2Id
+            );
+
             players.add(new GameSessionPlayer(
-                    new PlayerId(command.player2Id()),
+                    player2Id,
                     GameSessionPlayerType.HUMAN,
-                    GameSessionSide.P2
+                    GameSessionSide.P2,
+                    player2Url
             ));
         }
-        //To-do Assign AI
+        // TODO: Assign AI for singleplayer vs AI if needed
 
         String callbackUrl = "http://localhost:8080/api/game-sessions/" + matchId + "/finish";
 
         GameSession session = GameSession.create(
-                new GameMatchId(matchId),
-                new GameId(command.gameId()),
+                gameMatchId,
+                gameId,
                 players,
                 command.mode(),
                 callbackUrl
@@ -74,7 +107,8 @@ public class CreateGameSessionUseCaseImpl implements CreateGameSessionUseCase {
 
         updateGameSessionPort.update(session);
 
-        String launchUrl = gameLaunchUrlBuilder.buildLaunchUrl(session);
+        //String launchUrl = gameLaunchUrlBuilder.buildLaunchUrl(session);
+        String launchUrl = "http://localhost:4000/games";
 
         log.debug("[{}] GameSession {} created → Launch URL: {}", CLASS_NAME, matchId, launchUrl);
         return new CreateGameSessionResult(session, launchUrl);

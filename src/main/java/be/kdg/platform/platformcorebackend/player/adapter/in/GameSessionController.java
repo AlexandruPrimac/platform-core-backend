@@ -36,7 +36,7 @@ public class GameSessionController {
 
         log.debug("[{}] GameSession {} created. Returning launch URL.",
                 CLASS_NAME,
-                response.matchId());
+                response.sessionId());
 
         return ResponseEntity.ok(response);
     }

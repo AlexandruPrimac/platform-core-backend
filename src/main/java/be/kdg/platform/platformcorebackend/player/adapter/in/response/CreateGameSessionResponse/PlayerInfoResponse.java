@@ -8,5 +8,6 @@ import java.util.UUID;
 public record PlayerInfoResponse(
         UUID playerId,
         GameSessionPlayerType type,
-        GameSessionSide side
+        GameSessionSide side,
+        String playerUrl
 ) {}

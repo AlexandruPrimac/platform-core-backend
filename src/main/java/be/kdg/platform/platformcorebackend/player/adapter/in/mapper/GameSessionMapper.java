@@ -25,7 +25,7 @@ public interface GameSessionMapper {
     CreateGameSessionCommand toCommand(CreateGameSessionRequest req);
 
     // Domain Aggregate → API Response
-    @Mapping(target = "matchId", expression = "java(gameSession.getGameMatchId().id())")
+    @Mapping(target = "sessionId", expression = "java(gameSession.getGameMatchId().id())")
     @Mapping(target = "gameId", expression = "java(gameSession.getGameId().id())")
     @Mapping(target = "mode", source = "gameSession.gameSessionMode")
     @Mapping(target = "callbackUrl", source = "gameSession.callbackUrl")
@@ -40,7 +40,8 @@ public interface GameSessionMapper {
                 .map(p -> new PlayerInfoResponse(
                         p.playerId().id(),
                         p.type(),
-                        p.side()
+                        p.side(),
+                        p.toString()
                 ))
                 .toList();
     }
