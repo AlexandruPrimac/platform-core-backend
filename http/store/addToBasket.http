@@ -2,11 +2,17 @@
 
 ### Create a new basket
 POST http://localhost:8080/api/store
+Accept: application/json
+Content-Type: application/json\
+
+### Get Basket
+GET http://localhost:8080/api/store/9028bdc4-42a6-4872-9960-cfab148418f7
 Content-Type: application/json
 
 
 ### Add item to basket
 POST http://localhost:8080/api/store/9028bdc4-42a6-4872-9960-cfab148418f7/items
+Accept: application/json
 Content-Type: application/json
 
 {
@@ -15,8 +21,13 @@ Content-Type: application/json
 
 ### Add another item to basket
 POST http://localhost:8080/api/store/9028bdc4-42a6-4872-9960-cfab148418f7/items
+Accept: application/json
 Content-Type: application/json
 
 {
   "gameId": "55555555-5555-5555-5555-555555555555"
 }
+
+### Remove item from basket
+DELETE http://localhost:8080/api/store/9028bdc4-42a6-4872-9960-cfab148418f7/items/55555555-5555-5555-5555-555555555555
+Content-Type: application/json
