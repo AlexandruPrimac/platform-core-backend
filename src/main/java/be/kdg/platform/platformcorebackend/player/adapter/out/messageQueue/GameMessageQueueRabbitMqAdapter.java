@@ -1,7 +1,7 @@
-package be.kdg.platform.platformcorebackend.gameRegistry.adapter.out;
+package be.kdg.platform.platformcorebackend.player.adapter.out.messageQueue;
 
-import be.kdg.platform.platformcorebackend.gameRegistry.domain.aggregate.GameMessageQueueConfiguration;
-import be.kdg.platform.platformcorebackend.gameRegistry.port.out.ConfigureGameMessagingInfrastructurePort;
+import be.kdg.platform.platformcorebackend.player.domain.aggregate.GameMessageQueueConfiguration;
+import be.kdg.platform.platformcorebackend.player.port.out.messageQueue.ConfigureGameMessagingInfrastructurePort;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.amqp.AmqpException;

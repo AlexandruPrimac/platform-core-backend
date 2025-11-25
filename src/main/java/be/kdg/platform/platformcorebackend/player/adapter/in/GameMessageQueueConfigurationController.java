@@ -1,13 +1,13 @@
-package be.kdg.platform.platformcorebackend.gameRegistry.adapter.in;
+package be.kdg.platform.platformcorebackend.player.adapter.in;
 
-import be.kdg.platform.platformcorebackend.gameRegistry.adapter.in.mapper.GameMessageQueueConfigurationMapper;
-import be.kdg.platform.platformcorebackend.gameRegistry.adapter.in.request.ConfigureGameMessageChannelsRequest;
-import be.kdg.platform.platformcorebackend.gameRegistry.adapter.in.response.GameMessageQueueConfigurationResponse;
-import be.kdg.platform.platformcorebackend.gameRegistry.domain.aggregate.GameMessageQueueConfiguration;
-import be.kdg.platform.platformcorebackend.gameRegistry.port.in.ConfigureGameMessageChannelsCommand;
-import be.kdg.platform.platformcorebackend.gameRegistry.port.in.ConfigureGameMessageChannelsUseCase;
-import be.kdg.platform.platformcorebackend.gameRegistry.port.in.GetGameMessageChannelsUseCase;
-import be.kdg.platform.platformcorebackend.gameRegistry.port.in.ResetGameMessageChannelsUseCase;
+import be.kdg.platform.platformcorebackend.player.adapter.in.mapper.GameMessageQueueConfigurationMapper;
+import be.kdg.platform.platformcorebackend.player.adapter.in.request.ConfigureGameMessageChannelsRequest;
+import be.kdg.platform.platformcorebackend.player.adapter.in.response.GameMessageQueueConfigurationResponse;
+import be.kdg.platform.platformcorebackend.player.domain.aggregate.GameMessageQueueConfiguration;
+import be.kdg.platform.platformcorebackend.player.port.in.messageQueue.ConfigureGameMessageChannelsCommand;
+import be.kdg.platform.platformcorebackend.player.port.in.messageQueue.ConfigureGameMessageChannelsUseCase;
+import be.kdg.platform.platformcorebackend.player.port.in.messageQueue.GetGameMessageChannelsUseCase;
+import be.kdg.platform.platformcorebackend.player.port.in.messageQueue.ResetGameMessageChannelsUseCase;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

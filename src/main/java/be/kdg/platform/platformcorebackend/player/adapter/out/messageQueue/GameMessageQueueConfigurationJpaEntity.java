@@ -1,4 +1,4 @@
-package be.kdg.platform.platformcorebackend.gameRegistry.adapter.out;
+package be.kdg.platform.platformcorebackend.player.adapter.out.messageQueue;
 
 import jakarta.persistence.*;
 import lombok.Getter;

@@ -1,4 +1,4 @@
-package be.kdg.platform.platformcorebackend.gameRegistry.domain.exceptions;
+package be.kdg.platform.platformcorebackend.common.domain.exceptions;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -26,7 +26,6 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(IllegalStateException.class)
     public ResponseEntity<Map<String, String>> handleIllegalState(IllegalStateException ex) {
-        // Used for things like RabbitMQ queue declaration/deletion failures
         return ResponseEntity.badRequest().body(Map.of("error", ex.getMessage()));
     }
 }

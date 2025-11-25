@@ -1,4 +1,4 @@
-package be.kdg.platform.platformcorebackend.gameRegistry.port.in;
+package be.kdg.platform.platformcorebackend.player.port.in.messageQueue;
 
 import java.util.UUID;
 
