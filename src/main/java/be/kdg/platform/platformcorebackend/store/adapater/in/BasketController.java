@@ -2,12 +2,11 @@ package be.kdg.platform.platformcorebackend.store.adapater.in;
 
 import be.kdg.platform.platformcorebackend.store.adapater.in.mapper.BasketMapper;
 import be.kdg.platform.platformcorebackend.store.adapater.in.request.BasketResponse;
-import be.kdg.platform.platformcorebackend.store.adapater.in.request.RemoveFromBasketRequest;
 import be.kdg.platform.platformcorebackend.store.adapater.in.response.AddToBasketRequest;
 import be.kdg.platform.platformcorebackend.store.domain.aggregate.Basket;
 import be.kdg.platform.platformcorebackend.store.domain.valueObjects.ids.BasketId;
 import be.kdg.platform.platformcorebackend.store.domain.valueObjects.ids.GameId;
-import be.kdg.platform.platformcorebackend.store.port.in.*;
+import be.kdg.platform.platformcorebackend.store.port.in.basket.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;

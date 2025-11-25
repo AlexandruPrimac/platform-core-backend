@@ -1,4 +1,4 @@
-package be.kdg.platform.platformcorebackend.store.port.in;
+package be.kdg.platform.platformcorebackend.store.port.in.basket;
 
 import be.kdg.platform.platformcorebackend.store.domain.aggregate.Basket;
 

@@ -1,8 +1,8 @@
-package be.kdg.platform.platformcorebackend.store.core;
+package be.kdg.platform.platformcorebackend.store.core.basket;
 
 import be.kdg.platform.platformcorebackend.store.domain.aggregate.Basket;
 import be.kdg.platform.platformcorebackend.store.domain.valueObjects.ids.BasketId;
-import be.kdg.platform.platformcorebackend.store.port.in.CreateBasketUseCase;
+import be.kdg.platform.platformcorebackend.store.port.in.basket.CreateBasketUseCase;
 import be.kdg.platform.platformcorebackend.store.port.out.basket.CreateBasketPort;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

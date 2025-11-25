@@ -1,10 +1,10 @@
-package be.kdg.platform.platformcorebackend.store.core;
+package be.kdg.platform.platformcorebackend.store.core.basket;
 
 import be.kdg.platform.platformcorebackend.store.domain.aggregate.Basket;
 import be.kdg.platform.platformcorebackend.store.domain.entities.BasketItem;
 import be.kdg.platform.platformcorebackend.store.domain.valueObjects.StoreCatalogEntry;
-import be.kdg.platform.platformcorebackend.store.port.in.AddToBasketCommand;
-import be.kdg.platform.platformcorebackend.store.port.in.AddToBasketUseCase;
+import be.kdg.platform.platformcorebackend.store.port.in.basket.AddToBasketCommand;
+import be.kdg.platform.platformcorebackend.store.port.in.basket.AddToBasketUseCase;
 import be.kdg.platform.platformcorebackend.store.port.out.basket.LoadBasketPort;
 import be.kdg.platform.platformcorebackend.store.port.out.basket.UpdateBasketPort;
 import be.kdg.platform.platformcorebackend.store.port.out.catalog.LoadStoreCatalogPort;

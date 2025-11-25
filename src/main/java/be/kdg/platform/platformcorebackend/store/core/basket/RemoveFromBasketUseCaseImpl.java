@@ -1,8 +1,8 @@
-package be.kdg.platform.platformcorebackend.store.core;
+package be.kdg.platform.platformcorebackend.store.core.basket;
 
 import be.kdg.platform.platformcorebackend.store.domain.aggregate.Basket;
-import be.kdg.platform.platformcorebackend.store.port.in.RemoveFromBasketCommand;
-import be.kdg.platform.platformcorebackend.store.port.in.RemoveFromBasketUseCase;
+import be.kdg.platform.platformcorebackend.store.port.in.basket.RemoveFromBasketCommand;
+import be.kdg.platform.platformcorebackend.store.port.in.basket.RemoveFromBasketUseCase;
 import be.kdg.platform.platformcorebackend.store.port.out.basket.LoadBasketPort;
 import be.kdg.platform.platformcorebackend.store.port.out.basket.UpdateBasketPort;
 import lombok.RequiredArgsConstructor;

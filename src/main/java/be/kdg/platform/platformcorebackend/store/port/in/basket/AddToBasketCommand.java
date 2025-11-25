@@ -1,9 +1,9 @@
-package be.kdg.platform.platformcorebackend.store.port.in;
+package be.kdg.platform.platformcorebackend.store.port.in.basket;
 
 import be.kdg.platform.platformcorebackend.store.domain.valueObjects.ids.BasketId;
 import be.kdg.platform.platformcorebackend.store.domain.valueObjects.ids.GameId;
 
-public record RemoveFromBasketCommand(
+public record AddToBasketCommand(
         BasketId basketId,
         GameId gameId
 ) {
