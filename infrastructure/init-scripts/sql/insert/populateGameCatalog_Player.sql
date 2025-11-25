@@ -1,5 +1,5 @@
 INSERT INTO platform_core_player.game_catalog
-(game_id, name, description, icon_url, price, genre)
+(game_id, name, description, icon_url, price, genre, host_url)
 VALUES
 -- 1. Connect Four
 ('11111111-1111-1111-1111-111111111111',
@@ -7,7 +7,8 @@ VALUES
  'Classic two-player connection board game. Drop pieces into a 7x6 board and get four in a row.',
  'https://example.com/icons/connect_four.png',
  2.99,
- 'Strategy'),
+ 'Strategy',
+ 'http://localhost:9001/play'),
 
 -- 2. Tic Tac Toe
 ('22222222-2222-2222-2222-222222222222',
@@ -15,7 +16,8 @@ VALUES
  'Simple but timeless 3x3 turn-based strategy game.',
  'https://example.com/icons/tictactoe.png',
  0.00,
- 'Casual'),
+ 'Casual',
+ 'http://localhost:9001/play'),
 
 -- 3. Chess
 ('33333333-3333-3333-3333-333333333333',
@@ -23,7 +25,8 @@ VALUES
  'Classic 2-player turn-based strategy game with deep tactics and centuries of history.',
  'https://example.com/icons/chess.png',
  4.99,
- 'Strategy'),
+ 'Strategy',
+ 'http://localhost:9001/play'),
 
 -- 4. Checkers
 ('44444444-4444-4444-4444-444444444444',
@@ -31,7 +34,8 @@ VALUES
  'Light strategy game where pieces move diagonally across an 8x8 board.',
  'https://example.com/icons/checkers.png',
  1.99,
- 'Casual'),
+ 'Casual',
+ 'http://localhost:9001/play'),
 
 -- 5. Reversi / Othello
 ('55555555-5555-5555-5555-555555555555',
@@ -39,4 +43,5 @@ VALUES
  'Outflank your opponent and flip disks in this classic abstract strategy game.',
  'https://example.com/icons/reversi.png',
  3.49,
- 'Abstract Strategy');
+ 'Abstract Strategy',
+ 'http://localhost:9001/play');
