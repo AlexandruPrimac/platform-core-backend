@@ -7,8 +7,6 @@ import java.math.BigDecimal;
 
 public record AddToBasketCommand(
         BasketId basketId,
-        GameId gameId,
-        String name,
-        BigDecimal price
+        GameId gameId
 ) {
 }

@@ -24,8 +24,7 @@ public class BasketJpaEntity {
     @Enumerated(EnumType.STRING)
     private BasketStatus status;
 
-    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
-    @JoinColumn(name = "basket_id")
+    @OneToMany(mappedBy = "basket", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<BasketItemJpaEntity> items = new ArrayList<>();
 
     private BigDecimal totalPrice;

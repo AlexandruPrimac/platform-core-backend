@@ -9,6 +9,7 @@ import be.kdg.platform.platformcorebackend.store.domain.valueObjects.ids.GameId;
 import be.kdg.platform.platformcorebackend.store.port.out.basket.CreateBasketPort;
 import be.kdg.platform.platformcorebackend.store.port.out.basket.LoadBasketPort;
 import be.kdg.platform.platformcorebackend.store.port.out.basket.UpdateBasketPort;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -21,6 +22,7 @@ public class BasketJpaAdapter implements CreateBasketPort, LoadBasketPort, Updat
 
 
     @Override
+    @Transactional
     public Basket load(BasketId id) {
         return basketJpaRepository.findById(id.id())
                 .map(this::toDomain)
@@ -28,7 +30,13 @@ public class BasketJpaAdapter implements CreateBasketPort, LoadBasketPort, Updat
     }
 
     @Override
+    @Transactional
     public void update(Basket basket) {
+        basketJpaRepository.save(toJpa(basket));
+    }
+
+    @Override
+    public void create(Basket basket) {
         basketJpaRepository.save(toJpa(basket));
     }
 
@@ -36,7 +44,7 @@ public class BasketJpaAdapter implements CreateBasketPort, LoadBasketPort, Updat
     private Basket toDomain(BasketJpaEntity entity) {
         Basket basket = new Basket(new BasketId(entity.getId()));
         entity.getItems().forEach(i ->
-                basket.addItem(new BasketItem(GameId.from(String.valueOf(i.getGameId())), i.getName(), i.getPrice()))
+                basket.addItem(new BasketItem(GameId.from(String.valueOf(i.getGame())), i.getName(), i.getPrice()))
         );
         return basket;
     }

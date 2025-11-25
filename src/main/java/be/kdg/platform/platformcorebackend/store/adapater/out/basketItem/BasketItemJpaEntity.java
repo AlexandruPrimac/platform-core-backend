@@ -1,6 +1,7 @@
 package be.kdg.platform.platformcorebackend.store.adapater.out.basketItem;
 
 import be.kdg.platform.platformcorebackend.store.adapater.out.basket.BasketJpaEntity;
+import be.kdg.platform.platformcorebackend.store.adapater.out.catalog.StoreCatalogJpaEntity;
 import be.kdg.platform.platformcorebackend.store.domain.entities.BasketItem;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -20,8 +21,10 @@ public class BasketItemJpaEntity {
     @GeneratedValue
     private UUID id;
 
-    @Column(nullable = false)
-    private UUID gameId;
+    // Link to the game catalog
+    @ManyToOne(fetch = FetchType.EAGER, optional = false)
+    @JoinColumn(name = "game_id", nullable = false)
+    private StoreCatalogJpaEntity game;
 
     @Column(nullable = false)
     private String name;
@@ -36,19 +39,22 @@ public class BasketItemJpaEntity {
     // JPA no-args constructor
     protected BasketItemJpaEntity() {}
 
-    // 4-arg constructor
-    public BasketItemJpaEntity(UUID gameId, String name, BigDecimal price, BasketJpaEntity basket) {
-        this.gameId = gameId;
-        this.name = name;
-        this.price = price;
+    // Constructor from catalog + basket
+    public BasketItemJpaEntity(StoreCatalogJpaEntity game, BasketJpaEntity basket) {
+        this.game = game;
         this.basket = basket;
+        this.name = game.getName();       // copy name from catalog
+        this.price = game.getPrice();     // copy price from catalog
     }
 
     // Optional: convenience constructor from domain
-    public BasketItemJpaEntity(BasketItem item, BasketJpaEntity basket) {
-        this.gameId = item.getGameId().id();
-        this.name = item.getName();
-        this.price = item.getPrice();
+    public BasketItemJpaEntity(BasketItem item, StoreCatalogJpaEntity game, BasketJpaEntity basket) {
+        this.game = game;
         this.basket = basket;
+        this.name = game.getName();
+        this.price = game.getPrice();
+    }
+
+    public BasketItemJpaEntity(BasketItem i, BasketJpaEntity entity) {
     }
 }
