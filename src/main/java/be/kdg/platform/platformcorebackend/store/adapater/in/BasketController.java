@@ -27,6 +27,7 @@ public class BasketController {
     private final CreateBasketUseCase createBasketUseCase;
     private final GetBasketUseCase getBasketUseCase;
     private final RemoveFromBasketUseCase removeFromBasketUseCase;
+    private final ClearBasketUseCase clearBasketUseCase;
 
     @GetMapping("/{basketId}")
     public BasketResponse getBasket(@PathVariable UUID basketId) {
@@ -47,6 +48,13 @@ public class BasketController {
         removeFromBasketUseCase.handle(new RemoveFromBasketCommand(
                 BasketId.from(basketId.toString()),
                 GameId.from(gameId)
+        ));
+    }
+
+    @DeleteMapping("/{basketId}/items")
+    public void clearBasket(@PathVariable UUID basketId) {
+        clearBasketUseCase.handle(new ClearBasketCommand(
+                BasketId.from(basketId.toString())
         ));
     }
 

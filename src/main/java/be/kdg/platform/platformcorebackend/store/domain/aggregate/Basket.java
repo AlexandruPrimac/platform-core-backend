@@ -45,6 +45,13 @@ public class Basket {
         recalculateTotal();
     }
 
+    /** Clear basket */
+    public void clearAllItems() {
+        checkBasketOpen();
+        items.clear();
+        recalculateTotal();
+    }
+
     /** Recalculate total price based on current items */
     public void recalculateTotal() {
         this.totalPrice = TotalPrice.fromItems(items);
