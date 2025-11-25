@@ -46,7 +46,7 @@ public class Basket {
     }
 
     /** Recalculate total price based on current items */
-    private void recalculateTotal() {
+    public void recalculateTotal() {
         this.totalPrice = TotalPrice.fromItems(items);
     }
 

@@ -14,11 +14,9 @@ Content-Type: application/json
 }
 
 ### Add another item to basket
-POST http://localhost:8080/api/store/75007474-32ba-47cb-9a75-b168f1ba13b8/items
+POST http://localhost:8080/api/store/9028bdc4-42a6-4872-9960-cfab148418f7/items
 Content-Type: application/json
 
 {
-  "gameId": "55555555-5555-5555-5555-555555555552",
-  "name": "Chess25",
-  "price": 8.99
+  "gameId": "55555555-5555-5555-5555-555555555555"
 }

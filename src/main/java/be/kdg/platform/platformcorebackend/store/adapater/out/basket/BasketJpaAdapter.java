@@ -1,6 +1,8 @@
 package be.kdg.platform.platformcorebackend.store.adapater.out.basket;
 
 import be.kdg.platform.platformcorebackend.store.adapater.out.basketItem.BasketItemJpaEntity;
+import be.kdg.platform.platformcorebackend.store.adapater.out.catalog.StoreCatalogJpaEntity;
+import be.kdg.platform.platformcorebackend.store.adapater.out.catalog.StoreCatalogJpaRepository;
 import be.kdg.platform.platformcorebackend.store.domain.aggregate.Basket;
 import be.kdg.platform.platformcorebackend.store.domain.entities.BasketItem;
 import be.kdg.platform.platformcorebackend.store.domain.exceptions.BasketNotFoundException;
@@ -19,6 +21,7 @@ import org.springframework.stereotype.Service;
 public class BasketJpaAdapter implements CreateBasketPort, LoadBasketPort, UpdateBasketPort {
 
     private final BasketJpaRepository basketJpaRepository;
+    private final StoreCatalogJpaRepository catalogRepository;
 
 
     @Override
@@ -43,22 +46,35 @@ public class BasketJpaAdapter implements CreateBasketPort, LoadBasketPort, Updat
     // Convert JPA entity -> domain aggregate
     private Basket toDomain(BasketJpaEntity entity) {
         Basket basket = new Basket(new BasketId(entity.getId()));
-        entity.getItems().forEach(i ->
-                basket.addItem(new BasketItem(GameId.from(String.valueOf(i.getGame())), i.getName(), i.getPrice()))
-        );
+        entity.getItems().forEach(i -> {
+            BasketItem item = new BasketItem(
+                    new GameId(i.getGame().getGameId()),
+                    i.getName(),
+                    i.getPrice()
+            );
+            basket.addItem(item);
+        });
+        basket.recalculateTotal();
         return basket;
     }
 
 
-    // Convert domain aggregate -> JPA entity
     private BasketJpaEntity toJpa(Basket basket) {
         BasketJpaEntity entity = new BasketJpaEntity();
         entity.setId(basket.getId().id());
         entity.setStatus(basket.getStatus());
         entity.setTotalPrice(basket.getTotalPrice().amount());
-        basket.getItems().forEach(i ->
-                entity.getItems().add(new BasketItemJpaEntity(i, entity))
-        );
+
+        basket.getItems().forEach(item -> {
+            // fetch the catalog entity for the item
+            StoreCatalogJpaEntity gameEntity = catalogRepository.findById(item.getGameId().id())
+                    .orElseThrow(() -> new RuntimeException("Game not found: " + item.getGameId()));
+
+            // create BasketItemJpaEntity with reference to catalog
+            entity.getItems().add(new BasketItemJpaEntity(item, gameEntity, entity));
+        });
+
         return entity;
     }
+
 }
