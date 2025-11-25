@@ -1,6 +1,6 @@
 DO $$
 DECLARE
-player_uuid UUID := 'eb9ba0fc-7ce8-4f8f-97d4-462b659c0d1d';
+player_uuid UUID := '424c83eb-30d8-41fe-a755-b8e995894044';
 -- player_uuid UUID := 'c6e32183-8086-4a18-93fa-efc19402798d';
 BEGIN
 
