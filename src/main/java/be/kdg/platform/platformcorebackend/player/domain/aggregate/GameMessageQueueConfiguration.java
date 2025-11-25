@@ -1,6 +1,6 @@
-package be.kdg.platform.platformcorebackend.gameRegistry.domain.aggregate;
+package be.kdg.platform.platformcorebackend.player.domain.aggregate;
 
-import be.kdg.platform.platformcorebackend.gameRegistry.domain.valueObjects.ids.GameId;
+import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.GameId;
 import lombok.Getter;
 
 import java.util.Objects;

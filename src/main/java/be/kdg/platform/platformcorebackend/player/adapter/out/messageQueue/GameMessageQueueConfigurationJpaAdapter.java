@@ -1,10 +1,10 @@
-package be.kdg.platform.platformcorebackend.gameRegistry.adapter.out;
+package be.kdg.platform.platformcorebackend.player.adapter.out.messageQueue;
 
-import be.kdg.platform.platformcorebackend.gameRegistry.domain.aggregate.GameMessageQueueConfiguration;
-import be.kdg.platform.platformcorebackend.gameRegistry.port.out.DeleteGameMessageQueueConfigurationPort;
-import be.kdg.platform.platformcorebackend.gameRegistry.port.out.LoadGameMessageQueueConfigurationPort;
-import be.kdg.platform.platformcorebackend.gameRegistry.port.out.SaveGameMessageQueueConfigurationPort;
-import be.kdg.platform.platformcorebackend.gameRegistry.domain.valueObjects.ids.GameId;
+import be.kdg.platform.platformcorebackend.player.domain.aggregate.GameMessageQueueConfiguration;
+import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.GameId;
+import be.kdg.platform.platformcorebackend.player.port.out.messageQueue.DeleteGameMessageQueueConfigurationPort;
+import be.kdg.platform.platformcorebackend.player.port.out.messageQueue.LoadGameMessageQueueConfigurationPort;
+import be.kdg.platform.platformcorebackend.player.port.out.messageQueue.SaveGameMessageQueueConfigurationPort;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 

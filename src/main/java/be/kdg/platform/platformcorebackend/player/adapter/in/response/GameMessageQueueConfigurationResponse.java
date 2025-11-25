@@ -1,4 +1,4 @@
-package be.kdg.platform.platformcorebackend.gameRegistry.adapter.in.response;
+package be.kdg.platform.platformcorebackend.player.adapter.in.response;
 
 import java.util.UUID;
 

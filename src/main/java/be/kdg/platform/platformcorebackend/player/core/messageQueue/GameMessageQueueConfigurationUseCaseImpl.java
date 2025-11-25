@@ -1,15 +1,15 @@
-package be.kdg.platform.platformcorebackend.gameRegistry.core;
+package be.kdg.platform.platformcorebackend.player.core.messageQueue;
 
-import be.kdg.platform.platformcorebackend.gameRegistry.domain.aggregate.GameMessageQueueConfiguration;
-import be.kdg.platform.platformcorebackend.gameRegistry.domain.valueObjects.ids.GameId;
-import be.kdg.platform.platformcorebackend.gameRegistry.port.in.ConfigureGameMessageChannelsCommand;
-import be.kdg.platform.platformcorebackend.gameRegistry.port.in.ConfigureGameMessageChannelsUseCase;
-import be.kdg.platform.platformcorebackend.gameRegistry.port.in.GetGameMessageChannelsUseCase;
-import be.kdg.platform.platformcorebackend.gameRegistry.port.in.ResetGameMessageChannelsUseCase;
-import be.kdg.platform.platformcorebackend.gameRegistry.port.out.ConfigureGameMessagingInfrastructurePort;
-import be.kdg.platform.platformcorebackend.gameRegistry.port.out.DeleteGameMessageQueueConfigurationPort;
-import be.kdg.platform.platformcorebackend.gameRegistry.port.out.LoadGameMessageQueueConfigurationPort;
-import be.kdg.platform.platformcorebackend.gameRegistry.port.out.SaveGameMessageQueueConfigurationPort;
+import be.kdg.platform.platformcorebackend.player.domain.aggregate.GameMessageQueueConfiguration;
+import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.GameId;
+import be.kdg.platform.platformcorebackend.player.port.in.messageQueue.ConfigureGameMessageChannelsCommand;
+import be.kdg.platform.platformcorebackend.player.port.in.messageQueue.ConfigureGameMessageChannelsUseCase;
+import be.kdg.platform.platformcorebackend.player.port.in.messageQueue.GetGameMessageChannelsUseCase;
+import be.kdg.platform.platformcorebackend.player.port.in.messageQueue.ResetGameMessageChannelsUseCase;
+import be.kdg.platform.platformcorebackend.player.port.out.messageQueue.ConfigureGameMessagingInfrastructurePort;
+import be.kdg.platform.platformcorebackend.player.port.out.messageQueue.DeleteGameMessageQueueConfigurationPort;
+import be.kdg.platform.platformcorebackend.player.port.out.messageQueue.LoadGameMessageQueueConfigurationPort;
+import be.kdg.platform.platformcorebackend.player.port.out.messageQueue.SaveGameMessageQueueConfigurationPort;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;

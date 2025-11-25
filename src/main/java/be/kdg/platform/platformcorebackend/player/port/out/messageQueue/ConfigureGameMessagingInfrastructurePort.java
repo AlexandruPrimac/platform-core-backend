@@ -1,6 +1,6 @@
-package be.kdg.platform.platformcorebackend.gameRegistry.port.out;
+package be.kdg.platform.platformcorebackend.player.port.out.messageQueue;
 
-import be.kdg.platform.platformcorebackend.gameRegistry.domain.aggregate.GameMessageQueueConfiguration;
+import be.kdg.platform.platformcorebackend.player.domain.aggregate.GameMessageQueueConfiguration;
 
 public interface ConfigureGameMessagingInfrastructurePort {
 

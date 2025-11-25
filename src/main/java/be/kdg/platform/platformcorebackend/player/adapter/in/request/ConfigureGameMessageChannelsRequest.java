@@ -1,4 +1,4 @@
-package be.kdg.platform.platformcorebackend.gameRegistry.adapter.in.request;
+package be.kdg.platform.platformcorebackend.player.adapter.in.request;
 
 import jakarta.validation.constraints.NotBlank;
 
