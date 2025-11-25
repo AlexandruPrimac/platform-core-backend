@@ -1,0 +1,18 @@
+package be.kdg.platform.platformcorebackend.store.domain.valueObjects;
+
+import be.kdg.platform.platformcorebackend.store.domain.entities.BasketItem;
+
+import java.math.BigDecimal;
+import java.util.List;
+
+public record TotalPrice(BigDecimal amount) {
+
+    public static TotalPrice fromItems(List<BasketItem> items) {
+        return new TotalPrice(
+                items.stream()
+                        .map(BasketItem::getPrice)
+                        .reduce(BigDecimal.ZERO, BigDecimal::add)
+        );
+    }
+}
+
