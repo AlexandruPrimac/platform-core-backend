@@ -1,7 +1,7 @@
 package be.kdg.platform.platformcorebackend.player.port.in.messageQueue;
 
-import be.kdg.platform.platformcorebackend.player.domain.aggregate.GameMessageQueueConfiguration;
+import be.kdg.platform.platformcorebackend.player.domain.valueObjects.GameCatalogEntry;
 
 public interface ConfigureGameMessageChannelsUseCase {
-    GameMessageQueueConfiguration configureChannels(ConfigureGameMessageChannelsCommand command);
+    GameCatalogEntry configureChannels(ConfigureGameMessageChannelsCommand command);
 }

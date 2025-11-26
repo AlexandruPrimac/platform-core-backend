@@ -4,9 +4,15 @@ import be.kdg.platform.platformcorebackend.player.adapter.out.lobby.LobbySocketP
 import be.kdg.platform.platformcorebackend.player.domain.aggregate.Lobby;
 import be.kdg.platform.platformcorebackend.player.domain.enums.LobbyMode;
 import be.kdg.platform.platformcorebackend.player.adapter.out.lobby.dto.LobbyEvent;
+import be.kdg.platform.platformcorebackend.player.domain.enums.LobbyStatus;
+import be.kdg.platform.platformcorebackend.player.domain.enums.gameSession.GameSessionMode;
+import be.kdg.platform.platformcorebackend.player.domain.valueObjects.CreateGameSessionResult;
 import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.LobbyId;
 import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.PlayerId;
+import be.kdg.platform.platformcorebackend.player.port.in.gameSession.CreateGameSessionCommand;
+import be.kdg.platform.platformcorebackend.player.port.in.gameSession.CreateGameSessionUseCase;
 import be.kdg.platform.platformcorebackend.player.port.in.lobby.ChooseLobbyModeUseCase;
+import be.kdg.platform.platformcorebackend.player.port.in.lobby.GetLobbyUseCase;
 import be.kdg.platform.platformcorebackend.player.port.in.lobby.JoinLobbyUseCase;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -15,6 +21,7 @@ import org.springframework.messaging.handler.annotation.MessageMapping;
 import org.springframework.stereotype.Controller;
 
 import java.security.Principal;
+import java.util.UUID;
 
 /**
  * Handles inbound WebSocket commands for lobbies.
@@ -54,6 +61,8 @@ public class LobbyWebSocketController {
     private final ChooseLobbyModeUseCase chooseLobbyModeUseCase;
     private final JoinLobbyUseCase joinLobbyUseCase;
     private final LobbySocketPublisher lobbySocketPublisher;
+    private final GetLobbyUseCase getLobbyUseCase;
+    private final CreateGameSessionUseCase createGameSessionUseCase;
 
     /**
      * Entry-point for all lobby-related WebSocket commands.
@@ -119,6 +128,7 @@ public class LobbyWebSocketController {
 
             LobbyEvent event = new LobbyEvent(
                     lobby.getId().id().toString(),
+                    null,
                     lobby.getStatus(),
                     lobby.getMode(),
                     lobby.getOwnerPlayerId().id(),
@@ -171,6 +181,7 @@ public class LobbyWebSocketController {
 
         LobbyEvent event = new LobbyEvent(
                 lobby.getId().id().toString(),
+                null,
                 lobby.getStatus(),
                 lobby.getMode(),
                 lobby.getOwnerPlayerId().id(),
@@ -199,12 +210,28 @@ public class LobbyWebSocketController {
      * @param requesterId the unique identifier of the player requesting to start the game
      */
     private void handleStartGame(LobbyId lobbyId, PlayerId requesterId) {
-        log.info("[{}] START_GAME received for lobby {} by player {} (TODO: hook into CreateGameSessionUseCase)",
+        log.info("[{}] START_GAME received for lobby {} by player {}",
                 CLASS_NAME, lobbyId.id(), requesterId.id());
 
-        // 1. Load lobby via GetLobbyUseCase
-        // 2. Ensure requesterId is owner
-        // 3. Create game session (AI vs MULTIPLAYER logic based on lobby.getMode())
-        // 4. Delete lobby
+        try {
+            CreateGameSessionCommand command = new CreateGameSessionCommand(
+                    lobbyId.id(),
+                    requesterId.id()
+            );
+
+            CreateGameSessionResult result = createGameSessionUseCase.CreateGameSession(command);
+
+            lobbySocketPublisher.publish(result.lobbyEvent());
+
+            log.info("[{}] Game started from lobby {}", CLASS_NAME, lobbyId.id());
+
+        } catch (IllegalStateException e) {
+            log.warn("[{}] Failed to start game for lobby {}: {}",
+                    CLASS_NAME, lobbyId.id(), e.getMessage());
+        } catch (Exception e) {
+            log.error("[{}] Unexpected error starting game for lobby {}: {}",
+                    CLASS_NAME, lobbyId.id(), e.getMessage(), e);
+        }
     }
+
 }

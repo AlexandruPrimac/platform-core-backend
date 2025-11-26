@@ -2,7 +2,7 @@ package be.kdg.platform.platformcorebackend.player.adapter.in.mapper;
 
 import be.kdg.platform.platformcorebackend.player.adapter.in.request.ConfigureGameMessageChannelsRequest;
 import be.kdg.platform.platformcorebackend.player.adapter.in.response.GameMessageQueueConfigurationResponse;
-import be.kdg.platform.platformcorebackend.player.domain.aggregate.GameMessageQueueConfiguration;
+import be.kdg.platform.platformcorebackend.player.domain.valueObjects.GameCatalogEntry;
 import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.GameId;
 import be.kdg.platform.platformcorebackend.player.port.in.messageQueue.ConfigureGameMessageChannelsCommand;
 import org.mapstruct.Mapper;
@@ -28,7 +28,12 @@ public interface GameMessageQueueConfigurationMapper {
         return value.id();
     }
 
-    // MapStruct will generate this implementation automatically:
-    // gameId -> gameId, inboundChannel -> inboundChannel, outboundChannel -> outboundChannel
-    GameMessageQueueConfigurationResponse toResponse(GameMessageQueueConfiguration configuration);
+    // Map GameCatalogEntry to response (only extract queue config fields)
+    default GameMessageQueueConfigurationResponse toResponse(GameCatalogEntry catalog) {
+        return new GameMessageQueueConfigurationResponse(
+                catalog.id().id(),
+                catalog.inboundChannel(),
+                catalog.outboundChannel()
+        );
+    }
 }

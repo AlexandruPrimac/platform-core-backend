@@ -1,13 +1,13 @@
 package be.kdg.platform.platformcorebackend.player.port.out.messageQueue;
 
-import be.kdg.platform.platformcorebackend.player.domain.aggregate.GameMessageQueueConfiguration;
+import java.util.UUID;
 
 public interface ConfigureGameMessagingInfrastructurePort {
 
     /**
      * Declare the queues/topics/etc. in the message broker for this game.
      */
-    void declareQueues(GameMessageQueueConfiguration configuration);
+    void declareQueues(UUID gameId, String inboundChannel, String outboundChannel);
 
     /**
      * Remove previously declared queues/topics/etc. for this game.

@@ -1,18 +1,29 @@
 package be.kdg.platform.platformcorebackend.common.config;
 
 import org.springframework.amqp.core.AmqpAdmin;
+import org.springframework.amqp.core.Queue;
 import org.springframework.amqp.rabbit.annotation.EnableRabbit;
 import org.springframework.amqp.rabbit.connection.ConnectionFactory;
 import org.springframework.amqp.rabbit.core.RabbitAdmin;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.amqp.support.converter.Jackson2JsonMessageConverter;
 import org.springframework.amqp.support.converter.MessageConverter;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 @Configuration
 @EnableRabbit
 public class RabbitMqConfig {
+
+    @Value("${platform.messaging.internal-game.inbound-queue}")
+    private String internalGameInboundQueue;
+
+    @Value("${platform.messaging.external-game.inbound-queue}")
+    private String externalGameInboundQueue;
+
+    @Value("${game.queues.platform-inbound}")
+    private String platformInboundQueue;
 
     @Bean
     public AmqpAdmin amqpAdmin(ConnectionFactory connectionFactory) {
@@ -30,5 +41,30 @@ public class RabbitMqConfig {
         RabbitTemplate template = new RabbitTemplate(connectionFactory);
         template.setMessageConverter(jacksonMessageConverter);
         return template;
+    }
+
+    /**
+     * Queue for receiving messages from internal games.
+     */
+    @Bean
+    public Queue internalGameInboundQueue() {
+        return new Queue(internalGameInboundQueue, true);
+    }
+
+    /**
+     * Queue for receiving messages from external games (via ACL).
+     */
+    @Bean
+    public Queue externalGameInboundQueue() {
+        return new Queue(externalGameInboundQueue, true);
+    }
+
+    /**
+     * Queue for receiving messages from Python game services.
+     * Python sends GAME_READY, GAME_ENDED, GAME_ERROR messages here.
+     */
+    @Bean
+    public Queue platformInboundQueue() {
+        return new Queue(platformInboundQueue, true);
     }
 }

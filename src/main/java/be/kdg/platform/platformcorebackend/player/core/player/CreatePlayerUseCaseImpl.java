@@ -6,6 +6,7 @@ import be.kdg.platform.platformcorebackend.player.domain.valueObjects.PlayerInfo
 import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.PlayerId;
 import be.kdg.platform.platformcorebackend.player.port.in.player.CreatePlayerCommand;
 import be.kdg.platform.platformcorebackend.player.port.in.player.CreatePlayerUseCase;
+import be.kdg.platform.platformcorebackend.player.port.out.library.CreatePlayerLibraryPort;
 import be.kdg.platform.platformcorebackend.player.port.out.player.CreatePlayerPort;
 import be.kdg.platform.platformcorebackend.player.port.out.player.LoadPlayerPort;
 import lombok.RequiredArgsConstructor;
@@ -27,6 +28,7 @@ public class CreatePlayerUseCaseImpl implements CreatePlayerUseCase {
     private final SecureRandom random = new SecureRandom();
 
     private final CreatePlayerPort createPlayerPort;
+    private final CreatePlayerLibraryPort createPlayerLibraryPort;
     private final LoadPlayerPort loadPlayerPort;
     private final KeycloakAdminClient keycloakAdminClient;
 
@@ -61,6 +63,9 @@ public class CreatePlayerUseCaseImpl implements CreatePlayerUseCase {
                 email,
                 saved.getId()
         );
+
+        //Create player library
+        createPlayerLibraryPort.createLibrary(playerId);
 
         //Keycloak update
         keycloakAdminClient.removeRealmRoleToUser(command.playerId().toString(), "no_role");

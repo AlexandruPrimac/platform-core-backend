@@ -48,6 +48,7 @@ public class LobbyRepositoryAdapter implements CreateLobbyPort, UpdateLobbyPort,
 
     private LobbyJpaEntity toEntity(Lobby lobby) {
         LobbyJpaEntity e = new LobbyJpaEntity();
+
         e.setId(lobby.getId().id());
         e.setGameId(lobby.getGameId().id());
         e.setOwnerPlayerId(lobby.getOwnerPlayerId().id());
