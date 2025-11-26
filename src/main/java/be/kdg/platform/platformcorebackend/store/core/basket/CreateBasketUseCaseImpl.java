@@ -17,8 +17,10 @@ public class CreateBasketUseCaseImpl implements CreateBasketUseCase {
 
     @Override
     public Basket handle() {
+        log.info("Creating a basket");
         Basket basket = new Basket(BasketId.create());
         createBasketPort.create(basket);
+        log.info("Basket created");
         return basket;
     }
 }

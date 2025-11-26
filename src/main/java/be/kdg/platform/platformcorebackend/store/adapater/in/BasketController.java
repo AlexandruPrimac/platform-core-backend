@@ -84,6 +84,8 @@ public class BasketController {
         log.info("Request for creating a basket by " + jwt.getClaimAsString(StandardClaimNames.EMAIL));
 
         Basket basket = createBasketUseCase.handle();
+
+        log.info("Request for creating a basket by " + jwt.getClaimAsString(StandardClaimNames.EMAIL));
         return BasketMapper.INSTANCE.toResponse(basket);
     }
 }

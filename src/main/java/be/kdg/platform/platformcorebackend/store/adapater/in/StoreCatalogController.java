@@ -2,7 +2,6 @@ package be.kdg.platform.platformcorebackend.store.adapater.in;
 
 import be.kdg.platform.platformcorebackend.store.adapater.in.mapper.StoreCatalogMapper;
 import be.kdg.platform.platformcorebackend.store.adapater.in.response.StoreCatalogResponse;
-import be.kdg.platform.platformcorebackend.store.adapater.out.catalog.StoreCatalogJpaEntity;
 import be.kdg.platform.platformcorebackend.store.domain.valueObjects.StoreCatalogEntry;
 import be.kdg.platform.platformcorebackend.store.domain.valueObjects.ids.GameId;
 import be.kdg.platform.platformcorebackend.store.port.in.gamesCatalog.GetAllGamesUseCase;
