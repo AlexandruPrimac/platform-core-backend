@@ -6,7 +6,7 @@ VALUES
  'Connect Four',
  'Classic 7x6 drop‑piece connection game',
  'Players drop discs in a column; first to connect 4 in a row wins.',
- 'https://upload.wikimedia.org/wikipedia/commons/4/49/Connect_4_game_logo.png',
+ 'https://m.media-amazon.com/images/I/81fEiLrmZ8L._AC_UF894,1000_QL80_.jpg',
  2.99, 'Strategy'),
 
 -- Tic Tac Toe
@@ -14,7 +14,7 @@ VALUES
  'Tic Tac Toe',
  'Simple 3x3 grid game, Xs and Os',
  'Players alternate placing X or O. Get three in a row to win.',
- 'https://freesvg.org/storage/svg/tic-tac-toe.svg', -- public-domain SVG :contentReference[oaicite:0]{index=0}
+ 'https://play-lh.googleusercontent.com/zPxLgj5nvl20ahJV7aFC6S5mD8kii5CEEDj25j1P9CYAfXL9sdDuO-8eES0r4DhJHrU', -- public-domain SVG :contentReference[oaicite:0]{index=0}
  0.00, 'Puzzle'),
 
 -- Chess
@@ -22,7 +22,7 @@ VALUES
  'Chess',
  'Strategic board game between two armies of pieces',
  'Each piece moves in a specific way; checkmate the opponent’s king to win.',
- 'https://commons.wikimedia.org/wiki/Special:FilePath/Chess_all44.png', -- small chess board icon :contentReference[oaicite:1]{index=1}
+ 'https://cdn-icons-png.flaticon.com/512/8936/8936577.png', -- small chess board icon :contentReference[oaicite:1]{index=1}
  4.99, 'Strategy'),
 
 -- Checkers
@@ -30,7 +30,7 @@ VALUES
  'Checkers',
  'Board game with diagonal moves and jumps',
  'Pieces move diagonally, capture by jumping over opponent; last to move wins.',
- 'https://upload.wikimedia.org/wikipedia/commons/2/2f/CheckersStandard.jpg', -- wiki image for standard checkers :contentReference[oaicite:2]{index=2}
+ 'https://cdn-icons-png.flaticon.com/512/2004/2004327.png', -- wiki image for standard checkers :contentReference[oaicite:2]{index=2}
  1.99, 'Strategy'),
 
 -- Reversi (Othello)
@@ -38,7 +38,7 @@ VALUES
  'Reversi',
  'Abstract strategy game on 8×8 board with flipping discs',
  'Players place discs to flank opponent pieces; flanked discs are flipped.',
- 'https://upload.wikimedia.org/wikipedia/commons/6/6f/Reversi_board.svg', -- example board svg from commons
+ 'https://static.vecteezy.com/system/resources/previews/054/531/005/non_2x/reversi-board-game-icon-vector.jpg', -- example board svg from commons
  3.49, 'Strategy'),
 
 -- Classic Snake
@@ -46,7 +46,7 @@ VALUES
  'Classic Snake',
  'Snake grows as it eats; avoid walls and its own tail',
  'Use arrow keys to move the snake. Eat food and grow; avoid collision.',
- 'https://cdn-icons-png.flaticon.com/512/616/616554.png', -- snake icon from Flaticon
+ 'https://content-media-cdn.codefinity.com/projects/71497621-f3c8-4433-a697-402ebc3e36cc/snake.png', -- snake icon from Flaticon
  0.99, 'Arcade'),
 
 -- Uno Duo (assuming “Uno Duo” means a 2‑player Uno variant)
@@ -54,6 +54,6 @@ VALUES
  'Uno Duo',
  'Card game where players match colors or numbers',
  'Players draw or play cards matching the top card by color or number. First to empty hand wins.',
- 'https://upload.wikimedia.org/wikipedia/commons/5/5f/Uno_cards.jpg', -- a sample Uno cards image
+ 'https://play-lh.googleusercontent.com/Sl2REZ14enu88DFQ8SiBK-RTflO1Eww5jxIAvQcwgxtG1eJ1XT3aS4tRsOGflLS8IL0', -- a sample Uno cards image
  2.49, 'Card');
 
