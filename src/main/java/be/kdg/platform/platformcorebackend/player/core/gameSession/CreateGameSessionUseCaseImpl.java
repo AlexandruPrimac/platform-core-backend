@@ -1,9 +1,12 @@
 package be.kdg.platform.platformcorebackend.player.core.gameSession;
 
+import be.kdg.platform.platformcorebackend.player.adapter.out.lobby.dto.LobbyEvent;
 import be.kdg.platform.platformcorebackend.player.domain.aggregate.GameMessage;
 import be.kdg.platform.platformcorebackend.player.domain.aggregate.GameSession;
+import be.kdg.platform.platformcorebackend.player.domain.aggregate.Lobby;
 import be.kdg.platform.platformcorebackend.player.domain.aggregate.Player;
 import be.kdg.platform.platformcorebackend.player.domain.enums.GameMessageType;
+import be.kdg.platform.platformcorebackend.player.domain.enums.LobbyStatus;
 import be.kdg.platform.platformcorebackend.player.domain.enums.gameSession.GameSessionMode;
 import be.kdg.platform.platformcorebackend.player.domain.enums.gameSession.GameSessionPlayerType;
 import be.kdg.platform.platformcorebackend.player.domain.enums.gameSession.GameSessionSide;
@@ -11,11 +14,13 @@ import be.kdg.platform.platformcorebackend.player.domain.valueObjects.CreateGame
 import be.kdg.platform.platformcorebackend.player.domain.valueObjects.GameSessionPlayer;
 import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.GameId;
 import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.GameMatchId;
+import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.LobbyId;
 import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.PlayerId;
 import be.kdg.platform.platformcorebackend.player.port.in.gameSession.CreateGameSessionCommand;
 import be.kdg.platform.platformcorebackend.player.port.in.gameSession.CreateGameSessionUseCase;
 import be.kdg.platform.platformcorebackend.player.port.out.gameSession.CreateGameSessionPort;
 import be.kdg.platform.platformcorebackend.player.port.out.gameSession.UpdateGameSessionPort;
+import be.kdg.platform.platformcorebackend.player.port.out.lobby.LoadLobbyPort;
 import be.kdg.platform.platformcorebackend.player.port.out.player.LoadPlayerPort;
 import be.kdg.platform.platformcorebackend.player.core.messageQueue.GameMessagePublisher;
 import lombok.RequiredArgsConstructor;
@@ -46,47 +51,105 @@ public class CreateGameSessionUseCaseImpl implements CreateGameSessionUseCase {
     private final UpdateGameSessionPort updateGameSessionPort;
     private final GameMessagePublisher gameMessagePublisher;
     private final LoadPlayerPort loadPlayerPort;
+    private final LoadLobbyPort loadLobbyPort;
 
     @Override
     public CreateGameSessionResult CreateGameSession(CreateGameSessionCommand command) {
-        log.info("[{}] Creating GameSession for gameId={}, mode={}",
-                CLASS_NAME, command.gameId(), command.mode());
+        log.info("[{}] Creating GameSession for lobbyId={}",
+                CLASS_NAME, command.lobbyId());
 
-        // 1. Generate unique match ID
+        // 1. Load lobby to get game and player information
+        Lobby lobby = loadLobbyPort.loadById(command.lobbyId())
+                .orElseThrow(() -> new IllegalStateException("Lobby not found: " + command.lobbyId()));
+
+        // 2. Validate lobby state
+        if (lobby.getStatus() != LobbyStatus.READY_TO_START) {
+            throw new IllegalStateException("Lobby is not ready to start game");
+        }
+
+        // 3. Get owner and opponent
+        PlayerId ownerId = lobby.getOwnerPlayerId();
+        PlayerId opponentId = lobby.getOpponentPlayerId();
+
+        // 4. Verify requester is the owner
+        PlayerId requesterId = new PlayerId(command.requesterId());
+        if (!requesterId.equals(ownerId)) {
+            throw new IllegalStateException("Only lobby owner can start the game");
+        }
+
+        // 5. Get game ID from lobby
+        GameId gameId = lobby.getGameId();
+
+        // 6. Generate unique match ID
         UUID matchId = UUID.randomUUID();
         GameMatchId gameMatchId = new GameMatchId(matchId);
-        GameId gameId = new GameId(command.gameId());
 
-        // 2. Build players list (without URLs yet - Python will provide them)
-        List<GameSessionPlayer> players = buildPlayers(command, gameId, gameMatchId);
+        // 7. Determine game mode from lobby
+        GameSessionMode mode = determineGameMode(lobby);
 
-        // 3. Create session entity
+        // 8. Build players list (without URLs yet - Python will provide them)
+        List<GameSessionPlayer> players = buildPlayers(ownerId, opponentId, mode);
+
+        // 9. Create session entity
         String callback = "localhost:5173/game-summary/" + UUID.randomUUID();
-
 
         GameSession session = GameSession.create(
                 gameMatchId,
                 gameId,
                 players,
-                command.mode(),
+                mode,
                 callback
         );
 
-        // 4. Persist session with PENDING status
+        // 10. Persist session with PENDING status
         createGameSessionPort.create(session);
 
-        // 5. Mark as started (status: PENDING → IN_PROGRESS)
+        // 11. Mark as started (status: PENDING → IN_PROGRESS)
         session.start();
         updateGameSessionPort.update(session);
 
-        // 6. Send GAME_SETUP message to Python via RabbitMQ
-        sendGameSetupMessage(session, command);
+        // 12. Send GAME_SETUP message to Python via RabbitMQ
+        sendGameSetupMessage(session, mode);
 
-        // 7. Return result (frontend will wait for GAME_READY event)
+        // 13. Build redirect URLs for both players
+        String redirectForOwner = String.format("/game/%s/player/%s",
+                gameMatchId.id(),
+                ownerId.id());
+        String redirectForOpponent = String.format("/game/%s/player/%s",
+                gameMatchId.id(),
+                opponentId.id());
+
+        // 14. Create GAME_STARTED event
+        LobbyEvent event = new LobbyEvent(
+                command.lobbyId().toString(),
+                gameMatchId.id().toString(),
+                LobbyStatus.STARTED,
+                lobby.getMode(),
+                ownerId.id(),
+                opponentId.id(),
+                redirectForOwner,
+                redirectForOpponent
+        );
+
         log.info("[{}] GameSession {} created. Waiting for Python to initialize game...",
                 CLASS_NAME, matchId);
+        log.info("[{}] Redirect URLs - Owner: {}, Opponent: {}",
+                CLASS_NAME, redirectForOwner, redirectForOpponent);
 
-        return new CreateGameSessionResult(session, null);
+        return new CreateGameSessionResult(session, event);
+    }
+
+    /**
+     * Determine game mode from lobby configuration.
+     */
+    private GameSessionMode determineGameMode(Lobby lobby) {
+        return switch (lobby.getMode()) {
+            case MULTIPLAYER -> GameSessionMode.MULTIPLAYER;
+            case AI -> GameSessionMode.AI;
+            case UNDECIDED -> throw new IllegalStateException(
+                    "Cannot start game: Lobby mode is still undecided"
+            );
+        };
     }
 
     /**
@@ -94,32 +157,29 @@ public class CreateGameSessionUseCaseImpl implements CreateGameSessionUseCase {
      * Note: playerUrl will be null initially - Python will provide actual URLs.
      */
     private List<GameSessionPlayer> buildPlayers(
-            CreateGameSessionCommand command,
-            GameId gameId,
-            GameMatchId gameMatchId
+            PlayerId ownerId,
+            PlayerId opponentId,
+            GameSessionMode mode
     ) {
         List<GameSessionPlayer> players = new ArrayList<>();
 
-        // Player 1 (always present)
-        PlayerId player1Id = new PlayerId(command.player1Id());
+        // Player 1 (owner)
         players.add(new GameSessionPlayer(
-                player1Id,
+                ownerId,
                 GameSessionPlayerType.HUMAN,
                 GameSessionSide.P1,
                 null  // URL will be set when Python responds with GAME_READY
         ));
 
-        // Player 2 (for multiplayer mode)
-        if (command.mode() == GameSessionMode.MULTIPLAYER) {
-            PlayerId player2Id = new PlayerId(command.player2Id());
+        // Player 2 (opponent or AI)
+        if (mode == GameSessionMode.MULTIPLAYER) {
             players.add(new GameSessionPlayer(
-                    player2Id,
+                    opponentId,
                     GameSessionPlayerType.HUMAN,
                     GameSessionSide.P2,
-                    null  // URL will be set when Python responds with GAME_READY
+                    null
             ));
-        } else if (command.mode() == GameSessionMode.AI) {
-            // AI player placeholder
+        } else if (mode == GameSessionMode.AI) {
             players.add(new GameSessionPlayer(
                     null,  // No playerId for AI
                     GameSessionPlayerType.AI,
@@ -133,13 +193,8 @@ public class CreateGameSessionUseCaseImpl implements CreateGameSessionUseCase {
 
     /**
      * Send GAME_SETUP message to Python game via RabbitMQ.
-     *
-     * Python will:
-     * 1. Create game instance
-     * 2. Generate player URLs
-     * 3. Send GAME_READY message back
      */
-    private void sendGameSetupMessage(GameSession session, CreateGameSessionCommand command) {
+    private void sendGameSetupMessage(GameSession session, GameSessionMode mode) {
         try {
             // Build player payload with names and details
             List<Map<String, Object>> playerPayload = buildPlayerPayload(session.getPlayers());
@@ -147,9 +202,9 @@ public class CreateGameSessionUseCaseImpl implements CreateGameSessionUseCase {
             // Build complete message payload
             Map<String, Object> payload = new HashMap<>();
             payload.put("matchId", session.getGameMatchId().id().toString());
-            payload.put("mode", command.mode().toString());
+            payload.put("mode", mode.toString());
             payload.put("players", playerPayload);
-            payload.put("gameConfig", buildGameConfig(command));
+            payload.put("gameConfig", buildGameConfig(mode));
 
             // Create GameMessage
             GameMessage message = GameMessage.builder()
@@ -178,6 +233,18 @@ public class CreateGameSessionUseCaseImpl implements CreateGameSessionUseCase {
         }
     }
 
+    /**
+     * Build game-specific configuration.
+     */
+    private Map<String, Object> buildGameConfig(GameSessionMode mode) {
+        Map<String, Object> config = new HashMap<>();
+
+        if (mode == GameSessionMode.AI) {
+            config.put("difficulty", "MEDIUM");
+        }
+
+        return config;
+    }
     /**
      * Build player payload for RabbitMQ message.
      * Includes player ID, name, side, and type.
@@ -210,22 +277,4 @@ public class CreateGameSessionUseCaseImpl implements CreateGameSessionUseCase {
                 .toList();
     }
 
-    /**
-     * Build game-specific configuration.
-     * Can include difficulty, time limits, etc.
-     */
-    private Map<String, Object> buildGameConfig(CreateGameSessionCommand command) {
-        Map<String, Object> config = new HashMap<>();
-
-        // Add any game-specific config here
-        if (command.mode() == GameSessionMode.AI) {
-            config.put("difficulty", "MEDIUM");  // Could be from command
-        }
-
-        // Could add time limits, board size, etc.
-        // config.put("timeLimit", 600);
-        // config.put("boardSize", "3x3");
-
-        return config;
-    }
 }

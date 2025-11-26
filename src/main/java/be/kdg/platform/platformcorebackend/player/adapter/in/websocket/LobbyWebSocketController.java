@@ -214,74 +214,16 @@ public class LobbyWebSocketController {
                 CLASS_NAME, lobbyId.id(), requesterId.id());
 
         try {
-            // 1. Load lobby
-            Lobby lobby = getLobbyUseCase.getLobby(lobbyId)
-                    .orElseThrow(() -> new IllegalStateException(
-                            "Lobby not found for id: " + lobbyId.id()
-                    ));
-
-            // 2. Ensure requester is the owner
-            if (!lobby.getOwnerPlayerId().equals(requesterId)) {
-                log.warn("[{}] Player {} is not owner of lobby {}. Ignoring START_GAME.",
-                        CLASS_NAME, requesterId.id(), lobbyId.id());
-                return;
-            }
-
-            // 3. Derive mode for GameSession
-            GameSessionMode sessionMode = GameSessionMode.valueOf(lobby.getMode().name());
-
-            // 4. Build CreateGameSessionCommand
-            String gameId = lobby.getGameId().id().toString();
-            String ownerId = lobby.getOwnerPlayerId().id().toString();
-            String opponentId = lobby.getOpponentPlayerId() != null
-                    ? lobby.getOpponentPlayerId().id().toString()
-                    : null;
-
-
-            var command = new CreateGameSessionCommand(
-                    UUID.fromString(gameId),
-                    UUID.fromString(ownerId),
-                    UUID.fromString(opponentId),
-                    sessionMode
+            CreateGameSessionCommand command = new CreateGameSessionCommand(
+                    lobbyId.id(),
+                    requesterId.id()
             );
 
-            // 5. Create game session
             CreateGameSessionResult result = createGameSessionUseCase.CreateGameSession(command);
-            var session = result.session();
 
-            // 6. Extract player URLs (P1 / P2) from GameSession
-            String redirectForOwner = null;
-            String redirectForOpponent = null;
+            lobbySocketPublisher.publish(result.lobbyEvent());
 
-            if (session.getPlayers() != null) {
-                for (var p : session.getPlayers()) {
-                    // PlayerInfoResponse equivalent in domain
-                    if (p.playerId().id().equals(lobby.getOwnerPlayerId().id())) {
-                        redirectForOwner = p.playerUrl();
-                    } else if (lobby.getOpponentPlayerId() != null &&
-                            p.playerId().id().equals(lobby.getOpponentPlayerId().id())) {
-                        redirectForOpponent = p.playerUrl();
-                    }
-                }
-            }
-
-            // 7. Build LobbyEvent with STARTED + redirect URLs
-            LobbyEvent event = new LobbyEvent(
-                    lobby.getId().id().toString(),
-                    session.getGameMatchId().toString(),
-                    LobbyStatus.STARTED,
-                    lobby.getMode(),
-                    lobby.getOwnerPlayerId().id(),
-                    lobby.getOpponentPlayerId() != null ? lobby.getOpponentPlayerId().id() : null,
-                    redirectForOwner,
-                    redirectForOpponent
-            );
-
-            // 8. Publish to /topic/lobbies/{lobbyId}
-            lobbySocketPublisher.publish(event);
-
-            log.info("[{}] Game started from lobby {}. Owner -> {}, Opponent -> {}",
-                    CLASS_NAME, lobbyId.id(), redirectForOwner, redirectForOpponent);
+            log.info("[{}] Game started from lobby {}", CLASS_NAME, lobbyId.id());
 
         } catch (IllegalStateException e) {
             log.warn("[{}] Failed to start game for lobby {}: {}",
