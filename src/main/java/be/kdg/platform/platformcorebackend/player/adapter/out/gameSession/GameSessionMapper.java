@@ -31,6 +31,7 @@ public class GameSessionMapper {
         jpa.setFinishedAt(domain.getFinishedAt());
 
         jpa.setCallbackUrl(domain.getCallbackUrl());
+        jpa.setErrorMessage(domain.getErrorMessage());
 
         try {
             jpa.setPlayersJson(objectMapper.writeValueAsString(domain.getPlayers()));
@@ -82,13 +83,22 @@ public class GameSessionMapper {
                 jpa.getCallbackUrl()
         );
 
-
+        // Restore session state
         if (jpa.getState() == GameSessionState.STARTED) {
             session.start();
-        }
-
-        if (jpa.getState() == GameSessionState.FINISHED && result != null) {
-            session.finish(String.valueOf(result.winnerPlayerId().id()), result.stats());
+        } else if (jpa.getState() == GameSessionState.GAME_READY) {
+            session.start();
+            session.markAsReady();
+        } else if (jpa.getState() == GameSessionState.FINISHED && result != null) {
+            session.start();
+            // Note: outcome is stored in stats, extract it or default to "COMPLETED"
+            String outcome = result.stats() != null && result.stats().containsKey("outcome")
+                ? (String) result.stats().get("outcome")
+                : "COMPLETED";
+            session.finish(outcome, result.winnerPlayerId(), result.stats());
+        } else if (jpa.getState() == GameSessionState.FAILED) {
+            session.start();
+            session.fail(jpa.getErrorMessage() != null ? jpa.getErrorMessage() : "Unknown error");
         }
 
         return session;

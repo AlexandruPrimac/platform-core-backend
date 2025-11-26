@@ -8,10 +8,7 @@ import lombok.Setter;
 import java.util.UUID;
 
 @Entity
-@Table(
-        name = "game_message_queue_configuration",
-        schema = "platform_core_game_registry"
-)
+@Table(name = "game_message_queue_configuration", schema = "platform_core_player")
 @Getter
 @Setter
 @NoArgsConstructor
@@ -21,7 +18,7 @@ public class GameMessageQueueConfigurationJpaEntity {
     @GeneratedValue
     private UUID id;
 
-    @Column(nullable = false, unique = true)
+    @Column(nullable = false)
     private UUID gameId;
 
     @Column(nullable = false)

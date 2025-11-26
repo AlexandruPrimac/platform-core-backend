@@ -8,6 +8,7 @@ public record CreateGameSessionCommand(
         UUID gameId,
         UUID player1Id,
         UUID player2Id,
-        GameSessionMode mode
+        GameSessionMode mode,
+        String callback
 ) {}
 

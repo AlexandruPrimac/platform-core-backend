@@ -44,6 +44,9 @@ public class GameSessionJpaEntity {
     @Column(name = "callback_url")
     private String callbackUrl;
 
+    @Column(name = "error_message")
+    private String errorMessage;
+
     @JdbcTypeCode(SqlTypes.JSON)
     @Column(columnDefinition = "jsonb")
     private String playersJson;

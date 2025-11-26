@@ -128,6 +128,7 @@ public class LobbyWebSocketController {
 
             LobbyEvent event = new LobbyEvent(
                     lobby.getId().id().toString(),
+                    null,
                     lobby.getStatus(),
                     lobby.getMode(),
                     lobby.getOwnerPlayerId().id(),
@@ -180,6 +181,7 @@ public class LobbyWebSocketController {
 
         LobbyEvent event = new LobbyEvent(
                 lobby.getId().id().toString(),
+                null,
                 lobby.getStatus(),
                 lobby.getMode(),
                 lobby.getOwnerPlayerId().id(),
@@ -235,11 +237,14 @@ public class LobbyWebSocketController {
                     ? lobby.getOpponentPlayerId().id().toString()
                     : null;
 
+            String callback = "";
+
             var command = new CreateGameSessionCommand(
                     UUID.fromString(gameId),
                     UUID.fromString(ownerId),
                     UUID.fromString(opponentId),
-                    sessionMode
+                    sessionMode,
+                    callback
             );
 
             // 5. Create game session
@@ -265,7 +270,8 @@ public class LobbyWebSocketController {
             // 7. Build LobbyEvent with STARTED + redirect URLs
             LobbyEvent event = new LobbyEvent(
                     lobby.getId().id().toString(),
-                    LobbyStatus.STARTED,            // mark lobby as started
+                    session.getGameMatchId().toString(),
+                    LobbyStatus.STARTED,
                     lobby.getMode(),
                     lobby.getOwnerPlayerId().id(),
                     lobby.getOpponentPlayerId() != null ? lobby.getOpponentPlayerId().id() : null,

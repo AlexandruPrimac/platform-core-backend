@@ -15,6 +15,7 @@ import java.util.UUID;
  */
 public record LobbyEvent(
         String lobbyId,
+        String matchId,
         LobbyStatus status,
         LobbyMode lobbyMode,
         UUID ownerPlayerId,

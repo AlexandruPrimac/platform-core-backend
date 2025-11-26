@@ -82,6 +82,7 @@ public class JoinLobbyUseCaseImpl implements JoinLobbyUseCase {
         // After updating DB → publish WebSocket event
         LobbyEvent event = new LobbyEvent(
                 updatedLobby.getId().id().toString(),
+                null,
                 updatedLobby.getStatus(),
                 updatedLobby.getMode(),
                 updatedLobby.getOwnerPlayerId().id(),
@@ -128,6 +129,7 @@ public class JoinLobbyUseCaseImpl implements JoinLobbyUseCase {
         // After updating DB → publish WebSocket event
         LobbyEvent event = new LobbyEvent(
                 updatedLobby.getId().id().toString(),
+                null,
                 updatedLobby.getStatus(),
                 updatedLobby.getMode(),
                 updatedLobby.getOwnerPlayerId().id(),
