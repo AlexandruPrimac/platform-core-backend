@@ -1,5 +1,5 @@
 INSERT INTO platform_core_player.game_catalog
-(game_id, name, description, icon_url, price, genre, host_url)
+(game_id, name, description, icon_url, price, genre, host_url, inbound_channel, outbound_channel)
 VALUES
 -- 1. Connect Four
 ('11111111-1111-1111-1111-111111111111',
@@ -8,7 +8,9 @@ VALUES
  'https://example.com/icons/connect_four.png',
  2.99,
  'Strategy',
- 'http://localhost:9001/play'),
+ 'http://localhost:9001/play',
+ 'platform.inbound',
+ 'game.11111111-1111-1111-1111-111111111111.inbound'),
 
 -- 2. Tic Tac Toe
 ('22222222-2222-2222-2222-222222222222',
@@ -17,7 +19,9 @@ VALUES
  'https://example.com/icons/tictactoe.png',
  0.00,
  'Casual',
- 'http://localhost:9001/play'),
+ 'http://localhost:9001/play',
+ 'platform.inbound',
+ 'game.22222222-2222-2222-2222-222222222222.inbound'),
 
 -- 3. Chess
 ('33333333-3333-3333-3333-333333333333',
@@ -26,7 +30,9 @@ VALUES
  'https://example.com/icons/chess.png',
  4.99,
  'Strategy',
- 'http://localhost:9001/play'),
+ 'http://localhost:9001/play',
+ 'platform.inbound',
+ 'game.33333333-3333-3333-3333-333333333333.inbound'),
 
 -- 4. Checkers
 ('44444444-4444-4444-4444-444444444444',
@@ -35,7 +41,9 @@ VALUES
  'https://example.com/icons/checkers.png',
  1.99,
  'Casual',
- 'http://localhost:9001/play'),
+ 'http://localhost:9001/play',
+ 'platform.inbound',
+ 'game.44444444-4444-4444-4444-444444444444.inbound'),
 
 -- 5. Reversi / Othello
 ('55555555-5555-5555-5555-555555555555',
@@ -44,4 +52,6 @@ VALUES
  'https://example.com/icons/reversi.png',
  3.49,
  'Abstract Strategy',
- 'http://localhost:9001/play');
+ 'http://localhost:9001/play',
+ 'platform.inbound',
+ 'game.55555555-5555-5555-5555-555555555555.inbound');

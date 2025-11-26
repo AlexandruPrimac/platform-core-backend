@@ -4,6 +4,7 @@ import be.kdg.platform.platformcorebackend.player.domain.valueObjects.GameCatalo
 import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.GameId;
 import be.kdg.platform.platformcorebackend.player.port.out.catalog.LoadGameCatalogPort;
 import lombok.RequiredArgsConstructor;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -13,9 +14,12 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public class GameCatalogJpaAdapter implements LoadGameCatalogPort {
 
+    public static final String CLASS_NAME = GameCatalogJpaAdapter.class.getName();
+
     private final GameCatalogJpaRepository jpaRepository;
 
     @Override
+    @Cacheable(value = "gameCatalog", key = "'all'")
     public List<GameCatalogEntry> findAll() {
         return jpaRepository.findAll()
                 .stream()
@@ -24,12 +28,14 @@ public class GameCatalogJpaAdapter implements LoadGameCatalogPort {
     }
 
     @Override
+    @Cacheable(value = "gameCatalog", key = "#id.id()")
     public Optional<GameCatalogEntry> findById(GameId id) {
         return jpaRepository.findById(id.id())
                 .map(this::toDomain);
     }
 
     @Override
+    @Cacheable(value = "gameCatalogSearch", key = "#partialName")
     public List<GameCatalogEntry> findByNameContainingIgnoreCase(String partialName) {
         return jpaRepository.findByNameContainingIgnoreCase(partialName)
                 .stream()
@@ -38,6 +44,7 @@ public class GameCatalogJpaAdapter implements LoadGameCatalogPort {
     }
 
     @Override
+    @Cacheable(value = "gameCatalogHostUrl", key = "#id.id()")
     public String findHostUrlById(GameId id) {
         return jpaRepository.findById(id.id())
                 .map(GameCatalogJpaEntity::getHostUrl)
@@ -55,7 +62,9 @@ public class GameCatalogJpaAdapter implements LoadGameCatalogPort {
                 jpa.getIconUrl(),
                 jpa.getHostUrl(),
                 jpa.getPrice(),
-                jpa.getGenre()
+                jpa.getGenre(),
+                jpa.getInboundChannel(),
+                jpa.getOutboundChannel()
         );
     }
 }

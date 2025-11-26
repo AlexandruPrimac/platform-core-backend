@@ -2,7 +2,6 @@ package be.kdg.platform.platformcorebackend.player.adapter.out.lobby;
 
 import be.kdg.platform.platformcorebackend.player.domain.aggregate.Lobby;
 import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.GameId;
-import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.GameMatchId;
 import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.LobbyId;
 import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.PlayerId;
 import be.kdg.platform.platformcorebackend.player.port.out.lobby.CreateLobbyPort;

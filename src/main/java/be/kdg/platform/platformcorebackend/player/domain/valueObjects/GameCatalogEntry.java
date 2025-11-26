@@ -12,7 +12,9 @@ public record GameCatalogEntry(
         String iconUrl,
         String hostUrl,
         BigDecimal price,
-        String genre
+        String genre,
+        String inboundChannel,
+        String outboundChannel
 ) {
     public GameCatalogEntry {
         Objects.requireNonNull(id, "game id cannot be null");

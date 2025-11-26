@@ -1,14 +1,9 @@
 DO $$
 DECLARE
-player_uuid UUID := '424c83eb-30d8-41fe-a755-b8e995894044';
-player_uuid2 UUID := '09d77891-8d23-4e11-ac8b-072b3d4f4655';
+player_uuid UUID := 'b9a82b4e-f3da-43c7-baf6-86534dfcc0d4';
+player_uuid2 UUID := '60d66f29-5016-4e8c-b868-6eb68e4fe77a';
 -- player_uuid UUID := 'c6e32183-8086-4a18-93fa-efc19402798d';
 BEGIN
-
-INSERT INTO platform_core_player.player_game_library (player_id)
-VALUES
-    (player_uuid),
-    (player_uuid2);
 
 INSERT INTO platform_core_player.player_game_library_entry
 (player_id, game_id, state, favourite, purchased_at)

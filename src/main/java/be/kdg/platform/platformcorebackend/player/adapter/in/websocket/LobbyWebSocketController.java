@@ -237,14 +237,12 @@ public class LobbyWebSocketController {
                     ? lobby.getOpponentPlayerId().id().toString()
                     : null;
 
-            String callback = "";
 
             var command = new CreateGameSessionCommand(
                     UUID.fromString(gameId),
                     UUID.fromString(ownerId),
                     UUID.fromString(opponentId),
-                    sessionMode,
-                    callback
+                    sessionMode
             );
 
             // 5. Create game session
