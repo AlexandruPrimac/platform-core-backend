@@ -1,6 +1,6 @@
 package be.kdg.platform.platformcorebackend.store.adapater.in.mapper;
 
-import be.kdg.platform.platformcorebackend.store.adapater.in.response.StoreCatalogResponse;
+import be.kdg.platform.platformcorebackend.store.adapater.in.response.storeCatalog.StoreCatalogResponse;
 import be.kdg.platform.platformcorebackend.store.domain.valueObjects.StoreCatalogEntry;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;

@@ -1,4 +1,4 @@
-package be.kdg.platform.platformcorebackend.store.adapater.in.response;
+package be.kdg.platform.platformcorebackend.store.adapater.in.response.storeCatalog;
 
 import java.math.BigDecimal;
 

@@ -16,6 +16,7 @@ import java.util.UUID;
 public class GetBasketUseCaseImpl implements GetBasketUseCase {
 
     private final LoadBasketPort loadBasketPort;
+
     @Override
     public Basket handle(UUID basketId) {
         return loadBasketPort.load(new BasketId(basketId));

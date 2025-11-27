@@ -13,8 +13,6 @@ public interface LoadStoreCatalogPort {
 
     Optional<StoreCatalogEntry> findById(GameId id);
 
-    List<StoreCatalogEntry> findByNameContainingIgnoreCase(String partialName);
-
     default boolean exists(GameId id) {
         return findById(id).isPresent();
     }

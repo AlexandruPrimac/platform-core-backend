@@ -1,4 +1,4 @@
-package be.kdg.platform.platformcorebackend.store.adapater.in.response;
+package be.kdg.platform.platformcorebackend.store.adapater.in.response.basket;
 
 import java.math.BigDecimal;
 import java.util.UUID;

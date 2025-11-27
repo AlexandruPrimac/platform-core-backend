@@ -25,17 +25,17 @@ public class StripeService {
     /**
      * Creates a new Stripe checkout session for an order.
      *
-     * @param orderId    the ID of the order to be paid
+     * @param basketId    the ID of the order to be paid
      * @param totalPrice the total price of the order
      * @param email      the customer's email address
      * @return a URL that redirects the customer to Stripe's hosted checkout page
      * @throws RuntimeException if session creation fails
      */
-    public String createCheckoutSession(String orderId, BigDecimal totalPrice, String email) {
+    public String createCheckoutSession(String basketId, BigDecimal totalPrice, String email) {
         try {
             SessionCreateParams params = SessionCreateParams.builder()
                     .setMode(SessionCreateParams.Mode.PAYMENT)
-                    .setSuccessUrl("http://localhost:5173/success?orderId=" + orderId + "&session_id={CHECKOUT_SESSION_ID}")
+                    .setSuccessUrl("http://localhost:5173/success?orderId=" + basketId + "&session_id={CHECKOUT_SESSION_ID}")
                     .setCancelUrl("http://localhost:5173/cancel")
                     .addLineItem(
                             SessionCreateParams.LineItem.builder()
@@ -46,7 +46,7 @@ public class StripeService {
                                                     .setUnitAmount(totalPrice.multiply(BigDecimal.valueOf(100)).longValueExact())
                                                     .setProductData(
                                                             SessionCreateParams.LineItem.PriceData.ProductData.builder()
-                                                                    .setName("Order " + orderId)
+                                                                    .setName("Order " + basketId)
                                                                     .build()
                                                     )
                                                     .build()

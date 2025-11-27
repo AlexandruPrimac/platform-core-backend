@@ -2,11 +2,18 @@ package be.kdg.platform.platformcorebackend.store.adapater.in;
 
 import be.kdg.platform.platformcorebackend.store.adapater.in.mapper.BasketMapper;
 import be.kdg.platform.platformcorebackend.store.adapater.in.request.BasketResponse;
-import be.kdg.platform.platformcorebackend.store.adapater.in.response.AddToBasketRequest;
+import be.kdg.platform.platformcorebackend.store.adapater.in.response.basket.AddToBasketRequest;
 import be.kdg.platform.platformcorebackend.store.domain.aggregate.Basket;
 import be.kdg.platform.platformcorebackend.store.domain.valueObjects.ids.BasketId;
 import be.kdg.platform.platformcorebackend.store.domain.valueObjects.ids.GameId;
-import be.kdg.platform.platformcorebackend.store.port.in.basket.*;
+import be.kdg.platform.platformcorebackend.store.port.in.basket.GetBasketUseCase;
+import be.kdg.platform.platformcorebackend.store.port.in.basket.add.AddToBasketCommand;
+import be.kdg.platform.platformcorebackend.store.port.in.basket.add.AddToBasketUseCase;
+import be.kdg.platform.platformcorebackend.store.port.in.basket.clear.ClearBasketCommand;
+import be.kdg.platform.platformcorebackend.store.port.in.basket.clear.ClearBasketUseCase;
+import be.kdg.platform.platformcorebackend.store.port.in.basket.create.CreateBasketUseCase;
+import be.kdg.platform.platformcorebackend.store.port.in.basket.remove.RemoveFromBasketCommand;
+import be.kdg.platform.platformcorebackend.store.port.in.basket.remove.RemoveFromBasketUseCase;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -17,75 +24,146 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.UUID;
 
+/**
+ * REST controller exposing basket-related operations such as
+ * creating a basket, retrieving its state, and modifying items.
+ * <p>
+ * All endpoints require an authenticated user with the 'player' authority.
+ */
 @Slf4j
 @RestController
 @RequestMapping("/api/store")
 @RequiredArgsConstructor
 public class BasketController {
 
-    /**
-     * UseCases
-     */
+    /// UseCases
     private final AddToBasketUseCase addToBasketUseCase;
     private final CreateBasketUseCase createBasketUseCase;
     private final GetBasketUseCase getBasketUseCase;
     private final RemoveFromBasketUseCase removeFromBasketUseCase;
     private final ClearBasketUseCase clearBasketUseCase;
 
+
+    /**
+     * Retrieves a basket by ID.
+     *
+     * @param basketId the basket identifier
+     * @param jwt      the authenticated user token
+     * @return the basket response DTO
+     */
     @GetMapping("/{basketId}")
     @PreAuthorize("hasAuthority('player')")
-    public BasketResponse getBasket(@PathVariable UUID basketId, @AuthenticationPrincipal Jwt jwt) {
+    public BasketResponse getBasket(
+            @PathVariable UUID basketId,
+            @AuthenticationPrincipal Jwt jwt) {
 
-        log.info("Request for getting all games by " + jwt.getClaimAsString(StandardClaimNames.EMAIL));
+        log.info("GET basket {} requested by user {}", basketId,
+                jwt.getClaimAsString(StandardClaimNames.EMAIL));
 
         Basket basket = getBasketUseCase.handle(basketId);
+
+        log.debug("Basket {} retrieved: {} items, status={}",
+                basketId, basket.getItems().size(), basket.getStatus());
+
         return BasketMapper.INSTANCE.toResponse(basket);
     }
 
+
+    /**
+     * Adds an item to a basket.
+     *
+     * @param basketId the basket identifier
+     * @param request  the request containing the game ID
+     * @param jwt      the authenticated user token
+     */
     @PostMapping("/{basketId}/items")
     @PreAuthorize("hasAuthority('player')")
-    public void addItem(@PathVariable UUID basketId, @RequestBody AddToBasketRequest request, @AuthenticationPrincipal Jwt jwt) {
+    public void addItem(
+            @PathVariable UUID basketId,
+            @RequestBody AddToBasketRequest request,
+            @AuthenticationPrincipal Jwt jwt) {
 
-        log.info("Request for adding item to basket by " + jwt.getClaimAsString(StandardClaimNames.EMAIL));
+        log.info("Add item request: basket={}, game={}, user={}",
+                basketId, request.gameId(),
+                jwt.getClaimAsString(StandardClaimNames.EMAIL));
 
         addToBasketUseCase.handle(new AddToBasketCommand(
                 BasketId.from(basketId.toString()),
                 GameId.from(String.valueOf(request.gameId()))
         ));
+
+        log.info("Game {} added to basket {}", request.gameId(), basketId);
     }
 
+
+    /**
+     * Removes a specific item from a basket.
+     *
+     * @param basketId the basket identifier
+     * @param gameId   the game identifier to remove
+     * @param jwt      the authenticated user token
+     */
     @DeleteMapping("/{basketId}/items/{gameId}")
     @PreAuthorize("hasAuthority('player')")
-    public void removeItem(@PathVariable UUID basketId, @PathVariable String gameId, @AuthenticationPrincipal Jwt jwt) {
+    public void removeItem(
+            @PathVariable UUID basketId,
+            @PathVariable String gameId,
+            @AuthenticationPrincipal Jwt jwt) {
 
-        log.info("Request for removing an item from basket by " + jwt.getClaimAsString(StandardClaimNames.EMAIL));
+        log.info("Remove item request: basket={}, game={}, user={}",
+                basketId, gameId,
+                jwt.getClaimAsString(StandardClaimNames.EMAIL));
 
         removeFromBasketUseCase.handle(new RemoveFromBasketCommand(
                 BasketId.from(basketId.toString()),
                 GameId.from(gameId)
         ));
+
+        log.info("Game {} removed from basket {}", gameId, basketId);
     }
 
+
+    /**
+     * Clears all items from the given basket.
+     *
+     * @param basketId the basket identifier
+     * @param jwt      the authenticated user token
+     */
     @DeleteMapping("/{basketId}/items")
     @PreAuthorize("hasAuthority('player')")
-    public void clearBasket(@PathVariable UUID basketId, @AuthenticationPrincipal Jwt jwt) {
+    public void clearBasket(
+            @PathVariable UUID basketId,
+            @AuthenticationPrincipal Jwt jwt) {
 
-        log.info("Request for clearing the basket by " + jwt.getClaimAsString(StandardClaimNames.EMAIL));
+        log.info("Clear basket request: basket={}, user={}",
+                basketId, jwt.getClaimAsString(StandardClaimNames.EMAIL));
 
         clearBasketUseCase.handle(new ClearBasketCommand(
                 BasketId.from(basketId.toString())
         ));
+
+        log.info("Basket {} cleared", basketId);
     }
 
+
+    /**
+     * Creates a new basket for the authenticated user.
+     *
+     * @param jwt user token providing security context
+     * @return the created basket response DTO
+     */
     @PostMapping
     @PreAuthorize("hasAuthority('player')")
     public BasketResponse createBasket(@AuthenticationPrincipal Jwt jwt) {
 
-        log.info("Request for creating a basket by " + jwt.getClaimAsString(StandardClaimNames.EMAIL));
+        String user = jwt.getClaimAsString(StandardClaimNames.EMAIL);
+        log.info("Create basket request by user {}", user);
 
         Basket basket = createBasketUseCase.handle();
 
-        log.info("Request for creating a basket by " + jwt.getClaimAsString(StandardClaimNames.EMAIL));
+        log.info("Basket {} created for user {}", basket.getId(), user);
+
         return BasketMapper.INSTANCE.toResponse(basket);
     }
 }
+

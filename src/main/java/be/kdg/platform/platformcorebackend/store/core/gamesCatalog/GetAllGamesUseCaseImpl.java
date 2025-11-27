@@ -9,10 +9,16 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 
+/**
+ * Use case implementation for retrieving a game from the store catalog by its ID.
+ * Delegates loading to the {@link LoadStoreCatalogPort}.
+ */
 @Slf4j
 @Service
 @RequiredArgsConstructor
 public class GetAllGamesUseCaseImpl implements GetAllGamesUseCase {
+
+    /// Ports
     private final LoadStoreCatalogPort loadStoreCatalogPort;
 
     @Override
