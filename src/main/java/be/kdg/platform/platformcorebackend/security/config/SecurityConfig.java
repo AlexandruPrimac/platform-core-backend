@@ -32,6 +32,7 @@ public class SecurityConfig {
                         // -------- PUBLIC ENDPOINTS --------
                         .requestMatchers("/api/game-sessions/**").permitAll()
                         .requestMatchers("/api/auth/**").permitAll()
+                        .requestMatchers("/api/store/games/**").permitAll()
                         .requestMatchers("/ws/**").permitAll()
 
                         // -------- EVERYTHING ELSE PROTECTED --------
