@@ -33,6 +33,7 @@ import org.springframework.stereotype.Component;
 public class LobbySocketPublisher {
 
     public static final String CLASS_NAME = LobbySocketPublisher.class.getName();
+    private static final String LOBBY_TOPIC_PREFIX = "/topic/lobbies/";
 
     private final SimpMessagingTemplate messagingTemplate;
 
@@ -48,7 +49,7 @@ public class LobbySocketPublisher {
      * @param event the event to publish, containing lobby state information
      */
     public void publish(LobbyEvent event) {
-        String destination = "/topic/lobbies/" + event.lobbyId();
+        String destination = LOBBY_TOPIC_PREFIX + event.lobbyId();
 
         log.debug("[{}] Publishing lobby event to {}: {}", CLASS_NAME, destination, event);
         messagingTemplate.convertAndSend(destination, event);

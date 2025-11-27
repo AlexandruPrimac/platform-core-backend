@@ -3,6 +3,7 @@ package be.kdg.platform.platformcorebackend.player.core.gameSession;
 import be.kdg.platform.platformcorebackend.player.adapter.in.request.gameSession.FinishGameSessionRequest;
 import be.kdg.platform.platformcorebackend.player.domain.aggregate.GameSession;
 import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.GameMatchId;
+import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.PlayerId;
 import be.kdg.platform.platformcorebackend.player.port.in.gameSession.FinishGameSessionUseCase;
 import be.kdg.platform.platformcorebackend.player.port.out.gameSession.LoadGameSessionPort;
 import be.kdg.platform.platformcorebackend.player.port.out.gameSession.UpdateGameSessionPort;
@@ -23,7 +24,12 @@ public class FinishGameSessionUseCaseImpl implements FinishGameSessionUseCase {
         GameSession session = loadPort.loadById(new GameMatchId(matchId))
                 .orElseThrow(() -> new IllegalArgumentException("Session not found"));
 
-        session.finish(request.winnerPlayerId(), request.stats());
+        // Convert winnerPlayerId string to PlayerId (can be null for draws)
+        PlayerId winnerId = request.winnerPlayerId() != null
+            ? PlayerId.from(request.winnerPlayerId())
+            : null;
+
+        session.finish(request.outcome(), winnerId, request.stats());
 
         updatePort.update(session);
     }

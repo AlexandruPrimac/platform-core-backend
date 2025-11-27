@@ -36,4 +36,10 @@ public class GameCatalogJpaEntity {
 
     @Column(name = "genre")
     private String genre;
+
+    @Column(name = "inbound_channel")
+    private String inboundChannel;
+
+    @Column(name = "outbound_channel")
+    private String outboundChannel;
 }

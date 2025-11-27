@@ -1,5 +1,6 @@
 package be.kdg.platform.platformcorebackend.player.core.lobby;
 
+import be.kdg.platform.platformcorebackend.player.adapter.out.lobby.LobbyEventFactory;
 import be.kdg.platform.platformcorebackend.player.adapter.out.lobby.LobbySocketPublisher;
 import be.kdg.platform.platformcorebackend.player.domain.aggregate.Lobby;
 import be.kdg.platform.platformcorebackend.player.adapter.out.lobby.dto.LobbyEvent;
@@ -49,6 +50,11 @@ public class JoinLobbyUseCaseImpl implements JoinLobbyUseCase {
     private final LobbySocketPublisher lobbySocketPublisher;
 
     /**
+     * Factory for creating lobby events.
+     */
+    private final LobbyEventFactory lobbyEventFactory;
+
+    /**
      * Allows a player to join a lobby using the lobby's ID.
      *
      * <p>
@@ -80,15 +86,7 @@ public class JoinLobbyUseCaseImpl implements JoinLobbyUseCase {
         Lobby updatedLobby = updateLobbyPort.update(lobby);
 
         // After updating DB → publish WebSocket event
-        LobbyEvent event = new LobbyEvent(
-                updatedLobby.getId().id().toString(),
-                updatedLobby.getStatus(),
-                updatedLobby.getMode(),
-                updatedLobby.getOwnerPlayerId().id(),
-                updatedLobby.getOpponentPlayerId() != null ? updatedLobby.getOpponentPlayerId().id() : null,
-                null, // no redirects yet
-                null
-        );
+        LobbyEvent event = lobbyEventFactory.createEvent(updatedLobby);
         lobbySocketPublisher.publish(event);
 
         return updatedLobby;
@@ -126,15 +124,7 @@ public class JoinLobbyUseCaseImpl implements JoinLobbyUseCase {
         Lobby updatedLobby = updateLobbyPort.update(lobby);
 
         // After updating DB → publish WebSocket event
-        LobbyEvent event = new LobbyEvent(
-                updatedLobby.getId().id().toString(),
-                updatedLobby.getStatus(),
-                updatedLobby.getMode(),
-                updatedLobby.getOwnerPlayerId().id(),
-                updatedLobby.getOpponentPlayerId() != null ? updatedLobby.getOpponentPlayerId().id() : null,
-                null, // no redirects yet
-                null
-        );
+        LobbyEvent event = lobbyEventFactory.createEvent(updatedLobby);
         lobbySocketPublisher.publish(event);
 
         return updatedLobby;

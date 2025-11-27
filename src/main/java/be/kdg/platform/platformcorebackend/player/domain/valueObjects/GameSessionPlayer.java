@@ -7,5 +7,6 @@ import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.Player
 public record GameSessionPlayer(
         PlayerId playerId,
         GameSessionPlayerType type,
-        GameSessionSide side
+        GameSessionSide side,
+        String playerUrl
 ) {}

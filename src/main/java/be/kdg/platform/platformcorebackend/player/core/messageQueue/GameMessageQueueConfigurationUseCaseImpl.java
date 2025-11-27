@@ -1,23 +1,25 @@
 package be.kdg.platform.platformcorebackend.player.core.messageQueue;
 
-import be.kdg.platform.platformcorebackend.player.domain.aggregate.GameMessageQueueConfiguration;
+import be.kdg.platform.platformcorebackend.player.domain.valueObjects.GameCatalogEntry;
 import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.GameId;
 import be.kdg.platform.platformcorebackend.player.port.in.messageQueue.ConfigureGameMessageChannelsCommand;
 import be.kdg.platform.platformcorebackend.player.port.in.messageQueue.ConfigureGameMessageChannelsUseCase;
 import be.kdg.platform.platformcorebackend.player.port.in.messageQueue.GetGameMessageChannelsUseCase;
 import be.kdg.platform.platformcorebackend.player.port.in.messageQueue.ResetGameMessageChannelsUseCase;
+import be.kdg.platform.platformcorebackend.player.port.out.catalog.LoadGameCatalogPort;
 import be.kdg.platform.platformcorebackend.player.port.out.messageQueue.ConfigureGameMessagingInfrastructurePort;
-import be.kdg.platform.platformcorebackend.player.port.out.messageQueue.DeleteGameMessageQueueConfigurationPort;
-import be.kdg.platform.platformcorebackend.player.port.out.messageQueue.LoadGameMessageQueueConfigurationPort;
-import be.kdg.platform.platformcorebackend.player.port.out.messageQueue.SaveGameMessageQueueConfigurationPort;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.Optional;
 import java.util.UUID;
 
+/**
+ * Use case implementation for setting up game message queue infrastructure.
+ * Note: Channel configuration is now a projection from another BC (stored in game_catalog).
+ * This use case only manages the RabbitMQ infrastructure setup based on that projection.
+ */
 @Slf4j
 @Service
 @RequiredArgsConstructor
@@ -27,42 +29,45 @@ public class GameMessageQueueConfigurationUseCaseImpl
         GetGameMessageChannelsUseCase,
         ResetGameMessageChannelsUseCase {
 
-    private final LoadGameMessageQueueConfigurationPort loadPort;
-    private final SaveGameMessageQueueConfigurationPort savePort;
-    private final DeleteGameMessageQueueConfigurationPort deletePort;
+    public static final String CLASS_NAME = GameMessageQueueConfigurationUseCaseImpl.class.getName();
+
+    private final LoadGameCatalogPort loadGameCatalogPort;
     private final ConfigureGameMessagingInfrastructurePort messagingInfraPort;
 
+    /**
+     * Setup RabbitMQ infrastructure based on game catalog projection.
+     * This reads channel configuration from the game catalog and declares the queues.
+     */
     @Override
-    public GameMessageQueueConfiguration configureChannels(ConfigureGameMessageChannelsCommand command) {
+    public GameCatalogEntry configureChannels(ConfigureGameMessageChannelsCommand command) {
         GameId gameId = new GameId(command.gameId());
 
-        log.debug("[GameMessageQueueConfigurationUseCaseImpl] Configure channels for gameId={}", gameId.id());
+        log.debug("[{}] Setup infrastructure for gameId={}", CLASS_NAME, gameId.id());
 
-        GameMessageQueueConfiguration configuration = loadPort.findByGameId(gameId)
-                .map(existing -> {
-                    existing.updateChannels(command.inboundChannel(), command.outboundChannel());
-                    return existing;
-                })
-                .orElseGet(() -> GameMessageQueueConfiguration.create(
-                        gameId,
-                        command.inboundChannel(),
-                        command.outboundChannel()
+        GameCatalogEntry catalog = loadGameCatalogPort.findById(gameId)
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "No game catalog entry found for gameId=" + gameId.id()
                 ));
 
-        GameMessageQueueConfiguration savedConfiguration = savePort.save(configuration);
+        // Declare the queues/topics in RabbitMQ based on catalog projection
+        messagingInfraPort.declareQueues(
+                gameId.id(),
+                catalog.inboundChannel(),
+                catalog.outboundChannel()
+        );
 
-        // Declare the queues/topics in RabbitMQ (or other MQ) for this game
-        messagingInfraPort.declareQueues(savedConfiguration);
+        log.info("[{}] Declared queues for game {}: in='{}', out='{}'",
+                CLASS_NAME, gameId.id(), catalog.inboundChannel(), catalog.outboundChannel());
 
-        return savedConfiguration;
+        return catalog;
     }
 
     @Override
     @Transactional(readOnly = true)
-    public GameMessageQueueConfiguration getByGameId(UUID gameId) {
-        return loadPort.findByGameId(new GameId(gameId))
+    public GameCatalogEntry getByGameId(UUID gameId) {
+        return loadGameCatalogPort.findById(new GameId(gameId))
                 .orElseThrow(() -> new IllegalArgumentException(
-                        "No message queue configuration found for gameId=" + gameId
+                        "No game catalog entry found for gameId=" + gameId
                 ));
     }
 
@@ -70,17 +75,20 @@ public class GameMessageQueueConfigurationUseCaseImpl
     public void resetConfiguration(UUID gameId) {
         GameId gid = new GameId(gameId);
 
-        // First delete the physical queues if a configuration exists
-        Optional<GameMessageQueueConfiguration> existing = loadPort.findByGameId(gid);
-        if (existing.isPresent()) {
-            GameMessageQueueConfiguration configuration = existing.get();
-            messagingInfraPort.deleteQueues(
-                    configuration.getInboundChannel(),
-                    configuration.getOutboundChannel()
-            );
-        }
+        log.debug("[{}] Reset infrastructure for gameId={}", CLASS_NAME, gid.id());
 
-        // Then delete the configuration from the database
-        deletePort.deleteByGameId(gid);
+        // Load catalog to get channel names
+        GameCatalogEntry catalog = loadGameCatalogPort.findById(gid)
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "No game catalog entry found for gameId=" + gameId
+                ));
+
+        // Delete the physical queues
+        messagingInfraPort.deleteQueues(
+                catalog.inboundChannel(),
+                catalog.outboundChannel()
+        );
+
+        log.info("[{}] Deleted queues for game {}", CLASS_NAME, gid.id());
     }
 }
