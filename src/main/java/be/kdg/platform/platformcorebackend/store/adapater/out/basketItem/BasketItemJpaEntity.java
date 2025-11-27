@@ -36,18 +36,18 @@ public class BasketItemJpaEntity {
     @JoinColumn(name = "basket_id", nullable = false)
     private BasketJpaEntity basket;
 
-    // JPA no-args constructor
+    /// JPA no-args constructor
     protected BasketItemJpaEntity() {}
 
-    // Constructor from catalog + basket
+    /// Constructor from catalog + basket
     public BasketItemJpaEntity(StoreCatalogJpaEntity game, BasketJpaEntity basket) {
         this.game = game;
         this.basket = basket;
-        this.name = game.getName();       // copy name from catalog
-        this.price = game.getPrice();     // copy price from catalog
+        this.name = game.getName();
+        this.price = game.getPrice();
     }
 
-    // Optional: convenience constructor from domain
+    /// Optional: convenience constructor from domain
     public BasketItemJpaEntity(BasketItem item, StoreCatalogJpaEntity game, BasketJpaEntity basket) {
         this.game = game;
         this.basket = basket;
