@@ -19,6 +19,11 @@ test-job:
     reports:
       junit:
         - build/test-results/test/*.xml
+  services:
+    - name: docker:27-dind
+  variables:
+    DOCKER_HOST: "tcp://docker:2375"
+    DOCKER_TLS_CERTDIR: ""
   script:
     - ./gradlew test
 
