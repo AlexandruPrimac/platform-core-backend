@@ -33,3 +33,6 @@ print-variables:
     - echo $CI_COMMIT_BRANCH
     - echo $CI_DEFAULT_BRANCH
     - echo $CI_PIPELINE_SOURCE
+
+include:
+  - template: Jobs/Dependency-Scanning.gitlab-ci.yml
