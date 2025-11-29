@@ -1,17 +1,24 @@
 stages:
   - compile
   - test
-  - print-variables
+  - package
+  - docker-build
 
 variables:
   DEFAULT_IMAGE_NAME: eclipse-temurin:21-jdk-alpine
 
+# --------------------------
+#  COMPILE
+# --------------------------
 compile-job:
   stage: compile
   image: $DEFAULT_IMAGE_NAME
   script:
     - ./gradlew clean compileJava
 
+# --------------------------
+#  TEST (Testcontainers)
+# --------------------------
 test-job:
   stage: test
   image: $DEFAULT_IMAGE_NAME
@@ -27,13 +34,34 @@ test-job:
   script:
     - ./gradlew test
 
-print-variables:
-  stage: print-variables
+# --------------------------
+#  PACKAGE (JAR)
+# --------------------------
+package-job:
+  stage: package
+  image: $DEFAULT_IMAGE_NAME
   script:
-    - echo $CI_COMMIT_BRANCH
-    - echo $CI_DEFAULT_BRANCH
-    - echo $CI_PIPELINE_SOURCE
+    - ./gradlew clean bootJar
+  artifacts:
+    paths:
+      - build/libs/*.jar
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
 
+# --------------------------
+#  DOCKER IMAGE BUILD (JIB)
+# --------------------------
+docker-build:
+  stage: docker-build
+  image: $DEFAULT_IMAGE_NAME
+  script:
+    - ./gradlew jib
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+
+# --------------------------
+#  SECURITY
+# --------------------------
 include:
   - template: Security/SAST.gitlab-ci.yml
   - template: Security/Secret-Detection.gitlab-ci.yml
