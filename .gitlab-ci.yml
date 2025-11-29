@@ -15,6 +15,10 @@ compile-job:
 test-job:
   stage: test
   image: $DEFAULT_IMAGE_NAME
+  artifacts:
+    reports:
+      junit:
+        - target/surefire-reports/TEST-*.xml
   script:
     - ./gradlew test
 
