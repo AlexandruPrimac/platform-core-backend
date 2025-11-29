@@ -18,7 +18,7 @@ test-job:
   artifacts:
     reports:
       junit:
-        - target/surefire-reports/TEST-*.xml
+        - build/test-results/test/*.xml
   script:
     - ./gradlew test
 
