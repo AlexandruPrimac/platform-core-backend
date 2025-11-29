@@ -11,4 +11,6 @@ public interface LoadFriendshipPort {
     Optional<Friendship> findFriendshipBetween(PlayerId player1, PlayerId player2);
     List<Friendship> findByPlayerAndStatus(PlayerId playerId, FriendshipStatus status);
     List<Friendship> findPendingRequestsFor(PlayerId addresseeId);
+    List<Friendship> findPendingRequestsFrom(PlayerId requesterId);
+
 }

@@ -51,6 +51,12 @@ public class FriendshipJpaAdapter implements LoadFriendshipPort, UpdateFriendshi
         if (entity.getCreatedAt() == null) entity.setCreatedAt(LocalDateTime.now());
         return toDomain(repository.save(entity));
     }
+    @Override
+    public List<Friendship> findPendingRequestsFrom(PlayerId requesterId) {
+        return repository.findPendingByRequester(requesterId.id())
+                .stream().map(this::toDomain).toList();
+    }
+
 
     @Override
     @Transactional

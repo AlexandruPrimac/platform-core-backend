@@ -32,5 +32,8 @@ public interface FriendshipJpaRepository extends JpaRepository<FriendshipJpaEnti
            and f.status = 'PENDING'
            """)
     List<FriendshipJpaEntity> findPendingByAddressee(@Param("pid") UUID pid);
+
+    @Query("select f from FriendshipJpaEntity f where f.requesterId = :pid and f.status = 'PENDING'")
+    List<FriendshipJpaEntity> findPendingByRequester(@Param("pid") UUID pid);
 }
 
