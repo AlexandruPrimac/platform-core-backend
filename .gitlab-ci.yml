@@ -1,15 +1,26 @@
 stages:
   - compile
   - test
+  - print-variables
+
+variables:
+  DEFAULT_IMAGE_NAME: eclipse-temurin:21-jdk-alpine
 
 compile-job:
   stage: compile
-  image: eclipse-temurin:21-jdk-alpine
+  image: $DEFAULT_IMAGE_NAME
   script:
     - ./gradlew clean compileJava
 
 test-job:
   stage: test
-  image: eclipse-temurin:21-jdk-alpine
+  image: $DEFAULT_IMAGE_NAME
   script:
     - ./gradlew test
+
+print-variables:
+  stage: print-variables
+  script:
+    - echo $CI_COMMIT_BRANCH
+    - echo $CI_DEFAULT_BRANCH
+    - echo $CI_PIPELINE_SOURCE
