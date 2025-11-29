@@ -1,0 +1,94 @@
+package be.kdg.platform.platformcorebackend.player.core.player;
+
+import be.kdg.platform.platformcorebackend.common.keycloak.KeycloakAdminClient;
+import be.kdg.platform.platformcorebackend.player.domain.aggregate.Player;
+import be.kdg.platform.platformcorebackend.player.domain.valueObjects.PlayerInfo;
+import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.PlayerId;
+import be.kdg.platform.platformcorebackend.player.port.in.player.CreatePlayerCommand;
+import be.kdg.platform.platformcorebackend.player.port.in.player.CreatePlayerUseCase;
+import be.kdg.platform.platformcorebackend.player.port.out.library.CreatePlayerLibraryPort;
+import be.kdg.platform.platformcorebackend.player.port.out.player.CreatePlayerPort;
+import be.kdg.platform.platformcorebackend.player.port.out.player.LoadPlayerPort;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.security.SecureRandom;
+import java.util.Optional;
+
+@Slf4j
+@Service
+@RequiredArgsConstructor
+public class CreatePlayerUseCaseImpl implements CreatePlayerUseCase {
+
+    private static final int DISCRIMINATOR_LENGTH = 5;
+    private static final int MAX_DISCRIMINATOR_ATTEMPTS = 20_000;
+
+    private final SecureRandom random = new SecureRandom();
+
+    private final CreatePlayerPort createPlayerPort;
+    private final CreatePlayerLibraryPort createPlayerLibraryPort;
+    private final LoadPlayerPort loadPlayerPort;
+    private final KeycloakAdminClient keycloakAdminClient;
+
+    @Override
+    @Transactional
+    public Player createPlayer(CreatePlayerCommand command) {
+
+        String displayName = command.displayName();
+        String email = command.email();
+        String profilePictureUrl = command.profilePictureUrl();
+        String bio = command.bio();
+
+        String discriminator = generateUniqueDiscriminator(displayName);
+
+        PlayerInfo playerInfo = new PlayerInfo(
+                displayName,
+                discriminator,
+                email,
+                profilePictureUrl,
+                bio
+        );
+
+        PlayerId playerId = new PlayerId(command.playerId());
+        Player player = new Player(playerId, playerInfo);
+
+        Player saved = createPlayerPort.create(player);
+
+        log.info(
+                "Created player {}#{} for email={} with id={}",
+                displayName,
+                discriminator,
+                email,
+                saved.getId()
+        );
+
+        //Create player library
+        createPlayerLibraryPort.createLibrary(playerId);
+
+        //Keycloak update
+        keycloakAdminClient.removeRealmRoleToUser(command.playerId().toString(), "no_role");
+        keycloakAdminClient.addRealmRoleToUser(command.playerId().toString(), "player");
+
+        return saved;
+    }
+
+    private String generateUniqueDiscriminator(String displayName) {
+        for (int i = 0; i < MAX_DISCRIMINATOR_ATTEMPTS; i++) {
+            int number = random.nextInt(100_000);
+            String discriminator = String.format("%0" + DISCRIMINATOR_LENGTH + "d", number);
+
+            Optional<Player> existing =
+                    loadPlayerPort.findByDisplayNameAndDiscriminator(displayName, discriminator);
+
+            if (existing.isEmpty()) {
+                return discriminator;
+            }
+        }
+
+        throw new IllegalStateException(
+                "Could not generate unique discriminator for displayName=" + displayName
+        );
+    }
+}

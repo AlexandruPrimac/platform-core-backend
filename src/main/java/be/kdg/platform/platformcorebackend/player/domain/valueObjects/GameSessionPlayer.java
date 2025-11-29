@@ -1,0 +1,12 @@
+package be.kdg.platform.platformcorebackend.player.domain.valueObjects;
+
+import be.kdg.platform.platformcorebackend.player.domain.enums.gameSession.GameSessionPlayerType;
+import be.kdg.platform.platformcorebackend.player.domain.enums.gameSession.GameSessionSide;
+import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.PlayerId;
+
+public record GameSessionPlayer(
+        PlayerId playerId,
+        GameSessionPlayerType type,
+        GameSessionSide side,
+        String playerUrl
+) {}

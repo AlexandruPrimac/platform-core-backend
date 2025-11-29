@@ -1,0 +1,28 @@
+@clientSecret = JUA6OpD9kF3StNUu9ExnXdQ9Jy8xlO5A
+@email = alexprimac74@gmail.com
+@password = test
+
+### Get access token from Keycloak
+POST http://localhost:8180/realms/platform-core/protocol/openid-connect/token
+Content-Type: application/x-www-form-urlencoded
+
+grant_type = password &
+client_id = backend-client &
+client_secret = {{clientSecret}} &
+username = {{email}} &
+password = {{password}}
+
+###
+
+@email2 = annija@example.com
+@password2 = password
+
+### Get access token from Keycloak
+POST http://localhost:8180/realms/platform-core/protocol/openid-connect/token
+Content-Type: application/x-www-form-urlencoded
+
+grant_type = password &
+client_id = backend-client &
+client_secret = {{clientSecret}} &
+username = {{email2}} &
+password = {{password2}}
