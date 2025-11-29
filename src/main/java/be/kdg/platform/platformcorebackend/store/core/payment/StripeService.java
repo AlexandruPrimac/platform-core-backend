@@ -18,7 +18,7 @@ import java.math.BigDecimal;
 public class StripeService {
 
     /// Initializes the Stripe API with the provided secret key. (I store it in .env locally and I added paulschwarz:spring-dotenv dependency, to reference it here)
-    public StripeService(@Value("${stripe.api.key}") String apiKey) {
+    public StripeService(@Value("${STRIPE_API_KEY}") String apiKey) {
         Stripe.apiKey = apiKey;
     }
 
