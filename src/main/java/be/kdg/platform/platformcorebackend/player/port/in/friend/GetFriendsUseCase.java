@@ -8,6 +8,6 @@ import java.util.UUID;
 
 public interface GetFriendsUseCase {
     List<Player> getFriends(UUID playerId);
-
     List<Friendship> getPendingRequests(UUID playerId);
+    List<Friendship> getSentRequests(UUID playerId);
 }

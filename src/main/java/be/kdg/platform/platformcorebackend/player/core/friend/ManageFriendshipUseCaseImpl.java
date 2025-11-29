@@ -9,10 +9,7 @@ import be.kdg.platform.platformcorebackend.player.domain.exceptions.InvalidFrien
 import be.kdg.platform.platformcorebackend.player.domain.exceptions.PlayerNotFoundException;
 import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.PlayerId;
 import be.kdg.platform.platformcorebackend.player.port.in.friend.*;
-import be.kdg.platform.platformcorebackend.player.port.in.friend.command.AcceptFriendRequestCommand;
-import be.kdg.platform.platformcorebackend.player.port.in.friend.command.DeclineFriendRequestCommand;
-import be.kdg.platform.platformcorebackend.player.port.in.friend.command.RemoveFriendCommand;
-import be.kdg.platform.platformcorebackend.player.port.in.friend.command.SendFriendRequestCommand;
+import be.kdg.platform.platformcorebackend.player.port.in.friend.command.*;
 import be.kdg.platform.platformcorebackend.player.port.out.LoadFriendshipPort;
 import be.kdg.platform.platformcorebackend.player.port.out.UpdateFriendshipPort;
 import be.kdg.platform.platformcorebackend.player.port.out.player.LoadPlayerPort;
@@ -118,5 +115,25 @@ public class ManageFriendshipUseCaseImpl implements ManageFriendshipUseCase {
 
         updateFriendshipPort.delete(friendship);
         LOGGER.info("Friendship removed between {} and {}", me, other);
+    }
+
+    @Override
+    @Transactional
+    public void cancelFriendRequest(CancelFriendRequestCommand command) {
+        PlayerId requester = new PlayerId(command.requesterId());
+        PlayerId target = new PlayerId(command.targetId());
+
+        Friendship friendship = loadFriendshipPort.findFriendshipBetween(requester, target)
+                .orElseThrow(() -> new FriendshipNotFoundException("Request not found."));
+
+        if (friendship.getStatus() != FriendshipStatus.PENDING) {
+            throw new InvalidFriendshipStateException("Cannot cancel a non-pending request.");
+        }
+        if (!friendship.getRequesterId().equals(requester)) {
+            throw new InvalidFriendshipStateException("You can only cancel requests you sent.");
+        }
+
+        updateFriendshipPort.delete(friendship);
+        LOGGER.info("Friend request canceled by sender {}", requester);
     }
 }

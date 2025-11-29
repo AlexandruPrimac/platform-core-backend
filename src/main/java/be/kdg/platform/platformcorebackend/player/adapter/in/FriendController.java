@@ -84,4 +84,20 @@ public class FriendController {
                 .map(f -> new FriendRequestResponse(f.getRequesterId().id(), f.getCreatedAt()))
                 .toList();
     }
+
+    @GetMapping("/sent")
+    public List<FriendRequestResponse> getSentRequests(@AuthenticationPrincipal Jwt jwt) {
+        UUID playerId = UUID.fromString(jwt.getSubject());
+        return getFriendsUseCase.getSentRequests(playerId).stream()
+                .map(f -> new FriendRequestResponse(f.getAddresseeId().id(), f.getCreatedAt()))
+                .toList();
+    }
+
+    @PostMapping("/cancel/{targetId}")
+    public void cancelRequest(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID targetId) {
+        UUID requesterId = UUID.fromString(jwt.getSubject());
+        manageFriendshipUseCase.cancelFriendRequest(
+                new CancelFriendRequestCommand(requesterId, targetId)
+        );
+    }
 }

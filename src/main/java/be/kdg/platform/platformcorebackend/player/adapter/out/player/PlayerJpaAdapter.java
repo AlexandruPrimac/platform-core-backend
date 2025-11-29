@@ -61,6 +61,13 @@ public class PlayerJpaAdapter implements CreatePlayerPort, LoadPlayerPort, Updat
     }
 
     @Override
+    public List<Player> searchPlayers(String partialName) {
+        return playerJpaRepository.findByNameContainingIgnoreCase(partialName).stream()
+                .map(this::toDomain)
+                .toList();
+    }
+
+    @Override
     public Optional<Player> findById(PlayerId playerId) {
         return playerJpaRepository.findById(playerId.id())
                 .map(this::toDomain);
