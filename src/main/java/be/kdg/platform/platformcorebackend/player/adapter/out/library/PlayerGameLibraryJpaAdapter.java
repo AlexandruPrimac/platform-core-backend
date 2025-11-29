@@ -5,6 +5,7 @@ import be.kdg.platform.platformcorebackend.player.domain.entities.LibraryEntry;
 import be.kdg.platform.platformcorebackend.player.domain.enums.LibraryState;
 import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.GameId;
 import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.PlayerId;
+import be.kdg.platform.platformcorebackend.player.port.out.library.CreatePlayerLibraryPort;
 import be.kdg.platform.platformcorebackend.player.port.out.library.LoadPlayerLibraryPort;
 import be.kdg.platform.platformcorebackend.player.port.out.library.UpdatePlayerLibraryPort;
 import lombok.RequiredArgsConstructor;
@@ -16,7 +17,7 @@ import java.util.Optional;
 
 @Repository
 @RequiredArgsConstructor
-public class PlayerGameLibraryJpaAdapter implements LoadPlayerLibraryPort, UpdatePlayerLibraryPort {
+public class PlayerGameLibraryJpaAdapter implements LoadPlayerLibraryPort, UpdatePlayerLibraryPort, CreatePlayerLibraryPort {
 
     private final PlayerGameLibraryJpaRepository jpaRepository;
 
@@ -34,6 +35,14 @@ public class PlayerGameLibraryJpaAdapter implements LoadPlayerLibraryPort, Updat
         PlayerGameLibraryJpaEntity entity = toEntity(library);
         PlayerGameLibraryJpaEntity saved = jpaRepository.save(entity);
         return toDomain(saved);
+    }
+
+    @Override
+    public void createLibrary(PlayerId playerId) {
+        PlayerGameLibraryJpaEntity entity = new PlayerGameLibraryJpaEntity();
+        entity.setPlayerId(playerId.id());
+
+        jpaRepository.save(entity);
     }
 
     /**

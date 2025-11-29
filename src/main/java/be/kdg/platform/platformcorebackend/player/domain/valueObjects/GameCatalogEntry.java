@@ -10,11 +10,15 @@ public record GameCatalogEntry(
         String name,
         String description,
         String iconUrl,
+        String hostUrl,
         BigDecimal price,
-        String genre
+        String genre,
+        String inboundChannel,
+        String outboundChannel
 ) {
     public GameCatalogEntry {
         Objects.requireNonNull(id, "game id cannot be null");
         Objects.requireNonNull(name, "name cannot be null");
+        Objects.requireNonNull(hostUrl, "hostUrl cannot be null");
     }
 }

@@ -17,4 +17,6 @@ public interface LoadGameCatalogPort {
     default boolean exists(GameId id) {
         return findById(id).isPresent();
     }
+
+    String findHostUrlById(GameId id);
 }

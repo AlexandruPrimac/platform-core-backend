@@ -1,6 +1,9 @@
 package be.kdg.platform.platformcorebackend.player.core.lobby;
 
+import be.kdg.platform.platformcorebackend.player.adapter.out.lobby.LobbyEventFactory;
+import be.kdg.platform.platformcorebackend.player.adapter.out.lobby.LobbySocketPublisher;
 import be.kdg.platform.platformcorebackend.player.domain.aggregate.Lobby;
+import be.kdg.platform.platformcorebackend.player.adapter.out.lobby.dto.LobbyEvent;
 import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.LobbyId;
 import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.PlayerId;
 import be.kdg.platform.platformcorebackend.player.port.in.lobby.JoinLobbyUseCase;
@@ -20,13 +23,14 @@ import org.springframework.stereotype.Service;
  *     <li>Validates that the lobby exists</li>
  *     <li>Delegates join logic to the {@link Lobby} aggregate</li>
  *     <li>Persists updated lobby state through {@link UpdateLobbyPort}</li>
+ *     <li>Publishes real-time lobby events via {@link LobbySocketPublisher}</li>
  * </ul>
  *
  * <p>
  * The {@link Lobby} aggregate enforces all business rules for joining,
  * such as capacity limits, duplicate joins, and invite-based access.
+ * </p>
  */
-
 @Slf4j
 @Service
 @RequiredArgsConstructor
@@ -41,11 +45,23 @@ public class JoinLobbyUseCaseImpl implements JoinLobbyUseCase {
     private final UpdateLobbyPort updateLobbyPort;
 
     /**
+     * WebSocket publisher for lobby events.
+     */
+    private final LobbySocketPublisher lobbySocketPublisher;
+
+    /**
+     * Factory for creating lobby events.
+     */
+    private final LobbyEventFactory lobbyEventFactory;
+
+    /**
      * Allows a player to join a lobby using the lobby's ID.
      *
      * <p>
      * The method loads the lobby, verifies its existence, invokes
-     * {@link Lobby#join}, and then persists the updated state.
+     * {@link Lobby#join}, persists the updated state, and publishes
+     * a WebSocket {@link LobbyEvent} so all subscribed clients can
+     * update their UI in real time.
      * </p>
      *
      * @param lobbyId  the ID of the lobby to join
@@ -67,7 +83,13 @@ public class JoinLobbyUseCaseImpl implements JoinLobbyUseCase {
 
         log.debug("[{}] Player {} successfully joined lobby {}", CLASS_NAME, playerId.id(), lobbyId.id());
 
-        return updateLobbyPort.update(lobby);
+        Lobby updatedLobby = updateLobbyPort.update(lobby);
+
+        // After updating DB → publish WebSocket event
+        LobbyEvent event = lobbyEventFactory.createEvent(updatedLobby);
+        lobbySocketPublisher.publish(event);
+
+        return updatedLobby;
     }
 
     /**
@@ -75,7 +97,8 @@ public class JoinLobbyUseCaseImpl implements JoinLobbyUseCase {
      *
      * <p>
      * The method loads the lobby via {@link LoadLobbyPort#loadByInviteCode(String)},
-     * delegates joining to the domain model, and persists the updated state.
+     * delegates joining to the domain model, persists the updated state,
+     * and publishes a WebSocket {@link LobbyEvent}.
      * </p>
      *
      * @param inviteCode the invite code that identifies the lobby
@@ -95,8 +118,15 @@ public class JoinLobbyUseCaseImpl implements JoinLobbyUseCase {
 
         lobby.join(playerId.id());
 
-        log.debug("[{}] Player {} successfully joined lobby {} via invite code '{}'", CLASS_NAME, playerId.id(), lobby.getId().id(), inviteCode);
+        log.debug("[{}] Player {} successfully joined lobby {} via invite code '{}'",
+                CLASS_NAME, playerId.id(), lobby.getId().id(), inviteCode);
 
-        return updateLobbyPort.update(lobby);
+        Lobby updatedLobby = updateLobbyPort.update(lobby);
+
+        // After updating DB → publish WebSocket event
+        LobbyEvent event = lobbyEventFactory.createEvent(updatedLobby);
+        lobbySocketPublisher.publish(event);
+
+        return updatedLobby;
     }
 }

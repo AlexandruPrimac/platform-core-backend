@@ -49,6 +49,18 @@ services:
     networks:
       - kc
 
+  app_rabbitmq:
+    image: rabbitmq:3.13-management
+    restart: no
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD}
+    ports:
+      - "${RABBITMQ_PORT_AMQP}:5672"
+      - "${RABBITMQ_PORT_HTTP}:15672"
+    networks:
+      - backend
+
 networks:
   kc:
     name: kc-network

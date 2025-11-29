@@ -28,9 +28,18 @@ public class GameCatalogJpaEntity {
     @Column(name = "icon_url")
     private String iconUrl;
 
+    @Column(name = "host_url")
+    private String hostUrl;
+
     @Column(name = "price")
     private BigDecimal price;
 
     @Column(name = "genre")
     private String genre;
+
+    @Column(name = "inbound_channel")
+    private String inboundChannel;
+
+    @Column(name = "outbound_channel")
+    private String outboundChannel;
 }

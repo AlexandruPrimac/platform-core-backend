@@ -81,8 +81,8 @@ public class PlayerController {
      * @return the corresponding {@link PlayerResponse} object
      */
     @GetMapping("/{playerId}")
-    public PlayerResponse getPlayerById(@PathVariable UUID playerId) {
-        log.debug("[PlayerController] GET /api/players/{}", playerId);
+    public PlayerResponse getPlayerById(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID playerId) {
+        log.debug("[PlayerController] GET /api/players/{}", jwt.getSubject());
 
         return playerMapper.toPlayerResponse(
                 getPlayerUseCase.getPlayerById(playerId)
