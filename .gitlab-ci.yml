@@ -1,0 +1,68 @@
+stages:
+  - compile
+  - test
+  - package
+  - docker-build
+
+variables:
+  DEFAULT_IMAGE_NAME: eclipse-temurin:21-jdk-alpine
+
+# --------------------------
+#  COMPILE
+# --------------------------
+compile-job:
+  stage: compile
+  image: $DEFAULT_IMAGE_NAME
+  script:
+    - ./gradlew clean compileJava
+
+# --------------------------
+#  TEST (Testcontainers)
+# --------------------------
+test-job:
+  stage: test
+  image: $DEFAULT_IMAGE_NAME
+  artifacts:
+    reports:
+      junit:
+        - build/test-results/test/*.xml
+  services:
+    - name: docker:27-dind
+  variables:
+    DOCKER_HOST: "tcp://docker:2375"
+    DOCKER_TLS_CERTDIR: ""
+  script:
+    - ./gradlew test
+
+# --------------------------
+#  PACKAGE (JAR)
+# --------------------------
+package-job:
+  stage: package
+  image: $DEFAULT_IMAGE_NAME
+  script:
+    - ./gradlew clean bootJar
+  artifacts:
+    paths:
+      - build/libs/*.jar
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+
+# --------------------------
+#  DOCKER IMAGE BUILD (JIB)
+# --------------------------
+docker-build:
+  stage: docker-build
+  image: $DEFAULT_IMAGE_NAME
+  script:
+    - ./gradlew jib
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+
+# --------------------------
+#  SECURITY
+# --------------------------
+include:
+  - template: Security/SAST.gitlab-ci.yml
+  - template: Security/Secret-Detection.gitlab-ci.yml
+  - template: Jobs/Dependency-Scanning.gitlab-ci.yml
