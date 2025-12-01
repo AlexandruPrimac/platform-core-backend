@@ -8,6 +8,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
+import java.util.Optional;
 
 @Component
 @RequiredArgsConstructor
@@ -29,6 +30,20 @@ public class GameRegistryJpaAdapter implements GameRegistryPort {
                 .toList();
     }
 
+    @Override
+    public Optional<Game> loadById(GameId id) {
+        return repository.findById(id.id())
+                .map(this::toDomain);
+    }
+
+    @Override
+    public List<Game> loadByDeveloperId(DeveloperId developerId) {
+        return repository.findAllByDeveloperId(developerId.id())
+                .stream()
+                .map(this::toDomain)
+                .toList();
+    }
+
     private GameJpaEntity toEntity(Game game) {
         GameJpaEntity e = new GameJpaEntity();
         e.setId(game.getId().id());
@@ -39,6 +54,7 @@ public class GameRegistryJpaAdapter implements GameRegistryPort {
         e.setGenre(game.getGenre());
         e.setIconUrl(game.getIconUrl());
         e.setPrice(game.getPrice());
+        e.setStatus(game.getStatus());
         e.setInboundChannel(game.getInboundChannel());
         e.setOutboundChannel(game.getOutboundChannel());
         return e;
@@ -54,6 +70,7 @@ public class GameRegistryJpaAdapter implements GameRegistryPort {
                 e.getGenre(),
                 e.getIconUrl(),
                 e.getPrice(),
+                e.getStatus(),
                 e.getInboundChannel(),
                 e.getOutboundChannel()
         );
