@@ -61,6 +61,40 @@ services:
     networks:
       - backend
 
+  app_backend:
+    image: registry.gitlab.com/kdg-ti/inf-curriculum/domain-integration/integration-5/2025-2026/team1/platform-core-backend:latest
+    container_name: app_backend
+    restart: no
+    depends_on:
+      - app_postgres
+      - app_rabbitmq
+      - idp_keycloak
+    environment:
+      # Use docker profile instead of dev
+      SPRING_PROFILES_ACTIVE: docker
+
+      # Pass environment variables that are referenced in application-docker.properties
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+
+      RABBITMQ_USER: ${RABBITMQ_USER}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD}
+
+      KEYCLOAK_REALM: ${KEYCLOAK_REALM}
+      KEYCLOAK_ADMIN_CLIENT_ID: ${KEYCLOAK_ADMIN_CLIENT_ID}
+      KEYCLOAK_ADMIN_CLIENT_SECRET: ${KEYCLOAK_ADMIN_CLIENT_SECRET}
+
+      STRIPE_API_KEY: ${STRIPE_API_KEY}
+      STRIPE_SUCCESS_URL: ${STRIPE_SUCCESS_URL}
+      STRIPE_CANCEL_URL: ${STRIPE_CANCEL_URL}
+
+    ports:
+      - "8080:8080"
+    networks:
+      - backend
+      - kc
+
 networks:
   kc:
     name: kc-network
