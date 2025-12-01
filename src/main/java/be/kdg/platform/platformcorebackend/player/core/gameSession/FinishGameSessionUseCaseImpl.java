@@ -2,15 +2,18 @@ package be.kdg.platform.platformcorebackend.player.core.gameSession;
 
 import be.kdg.platform.platformcorebackend.player.adapter.in.request.gameSession.FinishGameSessionRequest;
 import be.kdg.platform.platformcorebackend.player.domain.aggregate.GameSession;
+import be.kdg.platform.platformcorebackend.player.domain.events.GameSessionFinishedEvent;
 import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.GameMatchId;
 import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.PlayerId;
 import be.kdg.platform.platformcorebackend.player.port.in.gameSession.FinishGameSessionUseCase;
 import be.kdg.platform.platformcorebackend.player.port.out.gameSession.LoadGameSessionPort;
 import be.kdg.platform.platformcorebackend.player.port.out.gameSession.UpdateGameSessionPort;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -18,6 +21,7 @@ public class FinishGameSessionUseCaseImpl implements FinishGameSessionUseCase {
 
     private final LoadGameSessionPort loadPort;
     private final UpdateGameSessionPort updatePort;
+    private final ApplicationEventPublisher eventPublisher;
 
     @Override
     public void finish(UUID matchId, FinishGameSessionRequest request) {
@@ -32,6 +36,21 @@ public class FinishGameSessionUseCaseImpl implements FinishGameSessionUseCase {
         session.finish(request.outcome(), winnerId, request.stats());
 
         updatePort.update(session);
+
+        // Publish event for stats tracking
+        GameSessionFinishedEvent event = new GameSessionFinishedEvent(
+                session.getGameMatchId(),
+                session.getGameId(),
+                session.getPlayers().stream()
+                        .map(p -> p.playerId())
+                        .filter(id -> id != null)
+                        .collect(Collectors.toList()),
+                winnerId,
+                session.getStartedAt(),
+                session.getFinishedAt(),
+                request.stats()
+        );
+        eventPublisher.publishEvent(event);
     }
 }
 
