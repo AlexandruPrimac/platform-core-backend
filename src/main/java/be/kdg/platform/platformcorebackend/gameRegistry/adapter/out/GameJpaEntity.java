@@ -1,9 +1,7 @@
 package be.kdg.platform.platformcorebackend.gameRegistry.adapter.out;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import be.kdg.platform.platformcorebackend.gameRegistry.domain.enums.GameStatus;
+import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -36,7 +34,10 @@ public class GameJpaEntity {
     private String iconUrl;
     private BigDecimal price;
 
-    // Persist messaging channels
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private GameStatus status;
+
     @Column(name = "inbound_channel")
     private String inboundChannel;
 
