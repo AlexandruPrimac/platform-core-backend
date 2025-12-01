@@ -4,6 +4,9 @@ import be.kdg.platform.platformcorebackend.gameRegistry.domain.aggregate.Game;
 import be.kdg.platform.platformcorebackend.gameRegistry.port.in.GetAllGamesUseCase;
 import be.kdg.platform.platformcorebackend.gameRegistry.port.in.RegisterGameCommand;
 import be.kdg.platform.platformcorebackend.gameRegistry.port.in.RegisterGameUseCase;
+import be.kdg.platform.platformcorebackend.gameRegistry.port.in.GetDeveloperGamesUseCase;
+import be.kdg.platform.platformcorebackend.gameRegistry.port.in.UpdateGameStatusCommand;
+import be.kdg.platform.platformcorebackend.gameRegistry.port.in.UpdateGameStatusUseCase;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
@@ -29,6 +32,8 @@ public class GameRegistryController {
 
     private final RegisterGameUseCase registerGameUseCase;
     private final GetAllGamesUseCase getAllGamesUseCase;
+    private final UpdateGameStatusUseCase updateGameStatusUseCase;
+    private final GetDeveloperGamesUseCase getDeveloperGamesUseCase;
 
     /**
      * Registers a new game with its messaging channels.
@@ -72,5 +77,34 @@ public class GameRegistryController {
     public ResponseEntity<List<Game>> getAllGames() {
         log.debug("[{}] Admin requesting list of all games", CLASS_NAME);
         return ResponseEntity.ok(getAllGamesUseCase.getAllGames());
+    }
+
+    /**
+     * Admin can update the status of a game (e.g. DISABLE it).
+     */
+    @PutMapping("/games/{gameId}/status")
+    @PreAuthorize("hasAuthority('admin')")
+    public ResponseEntity<Game> updateGameStatus(
+            @PathVariable UUID gameId,
+            @RequestBody UpdateGameStatusRequestDto request) {
+
+        log.info("[{}] Admin updating status for game {}", CLASS_NAME, gameId);
+
+        UpdateGameStatusCommand command = new UpdateGameStatusCommand(gameId, request.status());
+        Game game = updateGameStatusUseCase.updateStatus(command);
+
+        return ResponseEntity.ok(game);
+    }
+
+    /**
+     * Developers can view their own registered games.
+     */
+    @GetMapping("/my-games")
+    @PreAuthorize("hasAnyAuthority('developer', 'admin')")
+    public ResponseEntity<List<Game>> getMyGames(@AuthenticationPrincipal Jwt jwt) {
+        UUID developerId = UUID.fromString(jwt.getSubject());
+        log.debug("[{}] Fetching games for user {}", CLASS_NAME, developerId);
+
+        return ResponseEntity.ok(getDeveloperGamesUseCase.getGamesByDeveloper(developerId));
     }
 }
