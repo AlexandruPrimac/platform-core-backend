@@ -1,0 +1,45 @@
+package be.kdg.platform.platformcorebackend.gameRegistry.adapter.out;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+import java.math.BigDecimal;
+import java.util.UUID;
+
+@Entity
+@Table(name = "games", schema = "platform_core_game_registry")
+@Getter
+@Setter
+@NoArgsConstructor
+public class GameJpaEntity {
+    @Id
+    private UUID id;
+
+    @Column(nullable = false)
+    private UUID developerId;
+
+    @Column(nullable = false)
+    private String name;
+
+    @Column(length = 2000)
+    private String description;
+
+    @Column(length = 4000, nullable = false)
+    private String rules;
+
+    private String genre;
+    private String iconUrl;
+    private BigDecimal price;
+
+    // Persist messaging channels
+    @Column(name = "inbound_channel")
+    private String inboundChannel;
+
+    @Column(name = "outbound_channel")
+    private String outboundChannel;
+}
