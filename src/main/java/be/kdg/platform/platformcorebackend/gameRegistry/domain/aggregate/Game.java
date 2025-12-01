@@ -1,5 +1,6 @@
 package be.kdg.platform.platformcorebackend.gameRegistry.domain.aggregate;
 
+import be.kdg.platform.platformcorebackend.gameRegistry.domain.enums.GameStatus; // Import this
 import be.kdg.platform.platformcorebackend.gameRegistry.domain.valueObjects.DeveloperId;
 import be.kdg.platform.platformcorebackend.gameRegistry.domain.valueObjects.GameId;
 import lombok.Getter;
@@ -7,14 +8,6 @@ import lombok.Getter;
 import java.math.BigDecimal;
 import java.util.Objects;
 
-/**
- * Aggregate Root representing a Game in the Registry.
- *
- * <p>
- * This aggregate enforces invariants regarding game registration,
- * such as ensuring a name, rules, and communication channels are present.
- * </p>
- */
 @Getter
 public class Game {
     private final GameId id;
@@ -25,10 +18,10 @@ public class Game {
     private final String genre;
     private final String iconUrl;
     private final BigDecimal price;
-
-    // Communication Channels for RabbitMQ
+    private GameStatus status;
     private final String inboundChannel;
     private final String outboundChannel;
+
 
     public Game(GameId id,
                 DeveloperId developerId,
@@ -38,6 +31,7 @@ public class Game {
                 String genre,
                 String iconUrl,
                 BigDecimal price,
+                GameStatus status,
                 String inboundChannel,
                 String outboundChannel) {
         this.id = Objects.requireNonNull(id, "GameId is required");
@@ -48,26 +42,12 @@ public class Game {
         this.genre = genre;
         this.iconUrl = iconUrl;
         this.price = price == null ? BigDecimal.ZERO : price;
-
-        // Ensure channels are defined so we can talk to the game
+        this.status = Objects.requireNonNull(status, "Status is required"); // Validate status
         this.inboundChannel = Objects.requireNonNull(inboundChannel, "Inbound channel is required");
         this.outboundChannel = Objects.requireNonNull(outboundChannel, "Outbound channel is required");
     }
 
-    /**
-     * Factory method to register a new game.
-     *
-     * @param developerId     the creator of the game
-     * @param name            the title
-     * @param description     short summary
-     * @param rules           gameplay instructions
-     * @param genre           category
-     * @param iconUrl         image url
-     * @param price           cost (0 if free)
-     * @param inboundChannel  queue name for incoming messages
-     * @param outboundChannel queue name for outgoing messages
-     * @return a new Game aggregate
-     */
+
     public static Game register(DeveloperId developerId,
                                 String name,
                                 String description,
@@ -90,8 +70,17 @@ public class Game {
                 genre,
                 iconUrl,
                 price,
+                GameStatus.ACTIVE, // Default to ACTIVE
                 inboundChannel,
                 outboundChannel
         );
+    }
+
+    //  Business Logic to change status
+    public void updateStatus(GameStatus newStatus) {
+        if (this.status == newStatus) {
+            return;
+        }
+        this.status = newStatus;
     }
 }
