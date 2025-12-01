@@ -1,6 +1,7 @@
 package be.kdg.platform.platformcorebackend.gameRegistry.core;
 
 import be.kdg.platform.platformcorebackend.gameRegistry.domain.aggregate.Game;
+import be.kdg.platform.platformcorebackend.gameRegistry.domain.enums.GameStatus;
 import be.kdg.platform.platformcorebackend.gameRegistry.port.in.RegisterGameCommand;
 import be.kdg.platform.platformcorebackend.gameRegistry.port.out.GameRegistryPort;
 import org.junit.jupiter.api.Test;
@@ -28,7 +29,7 @@ class RegisterGameUseCaseImplTest {
     private RegisterGameUseCaseImpl registerGameUseCase;
 
     @Test
-    void registerGame_shouldCreateAndSaveGameWithChannels() {
+    void registerGame_shouldCreateAndSaveActiveGameWithChannels() {
         // Arrange
         UUID devId = UUID.randomUUID();
         RegisterGameCommand command = new RegisterGameCommand(
@@ -43,6 +44,7 @@ class RegisterGameUseCaseImplTest {
                 "game.connect4.out"
         );
 
+        // Mock the save to return the same game object passed to it
         when(gameRegistryPort.save(any(Game.class))).thenAnswer(i -> i.getArguments()[0]);
 
         // Act
@@ -50,16 +52,25 @@ class RegisterGameUseCaseImplTest {
 
         // Assert
         assertThat(result).isNotNull();
+
+        // 1. Verify Basic Info
         assertThat(result.getName()).isEqualTo("Connect Four");
-        assertThat(result.getRules()).isEqualTo("Connect 4 to win");
+        assertThat(result.getDeveloperId().id()).isEqualTo(devId);
+        assertThat(result.getPrice()).isEqualTo(BigDecimal.TEN);
+
+        // 2. Verify Status (Must be ACTIVE by default)
+        assertThat(result.getStatus()).isEqualTo(GameStatus.ACTIVE);
+
+        // 3. Verify Channels
         assertThat(result.getInboundChannel()).isEqualTo("game.connect4.in");
         assertThat(result.getOutboundChannel()).isEqualTo("game.connect4.out");
-        assertThat(result.getDeveloperId().id()).isEqualTo(devId);
 
+        // Verify interaction with Port
         ArgumentCaptor<Game> captor = ArgumentCaptor.forClass(Game.class);
         verify(gameRegistryPort).save(captor.capture());
 
         Game saved = captor.getValue();
-        assertThat(saved.getName()).isEqualTo("Connect Four");
+        assertThat(saved.getId()).isNotNull(); // ID should be generated
+        assertThat(saved.getStatus()).isEqualTo(GameStatus.ACTIVE);
     }
 }

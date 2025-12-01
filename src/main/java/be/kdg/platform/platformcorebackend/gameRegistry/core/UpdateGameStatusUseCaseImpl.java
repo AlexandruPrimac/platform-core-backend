@@ -10,6 +10,14 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+/**
+ * Implementation of the {@link UpdateGameStatusUseCase}.
+ * <p>
+ * Handles the loading of the aggregate, invoking the status update logic,
+ * and persisting the changes.
+ * </p>
+ */
+
 @Slf4j
 @Service
 @RequiredArgsConstructor
@@ -27,6 +35,7 @@ public class UpdateGameStatusUseCaseImpl implements UpdateGameStatusUseCase {
         Game game = gameRegistryPort.loadById(gameId)
                 .orElseThrow(() -> new IllegalArgumentException("Game not found: " + gameId.id()));
 
+        // Delegate state change logic to the domain aggregate
         game.updateStatus(command.status());
 
         Game updatedGame = gameRegistryPort.save(game);

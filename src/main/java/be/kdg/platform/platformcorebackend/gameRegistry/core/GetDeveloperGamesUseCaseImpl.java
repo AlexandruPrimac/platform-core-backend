@@ -12,6 +12,10 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 import java.util.UUID;
 
+/**
+ * Implementation of the {@link GetDeveloperGamesUseCase}.
+ */
+
 @Slf4j
 @Service
 @RequiredArgsConstructor

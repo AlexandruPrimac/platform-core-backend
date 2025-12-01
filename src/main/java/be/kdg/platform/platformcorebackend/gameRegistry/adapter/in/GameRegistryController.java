@@ -80,7 +80,15 @@ public class GameRegistryController {
     }
 
     /**
-     * Admin can update the status of a game (e.g. DISABLE it).
+     * Updates the status of a specific game.
+     * <p>
+     * This endpoint is restricted to administrators. It allows disabling games that are
+     * broken or under maintenance.
+     * </p>
+     *
+     * @param gameId the UUID of the game to update
+     * @param request the request body containing the new status
+     * @return the updated {@link Game} object
      */
     @PutMapping("/games/{gameId}/status")
     @PreAuthorize("hasAuthority('admin')")
@@ -97,7 +105,10 @@ public class GameRegistryController {
     }
 
     /**
-     * Developers can view their own registered games.
+     * Retrieves the list of games registered by the currently authenticated developer.
+     *
+     * @param jwt the security token containing the developer's ID (sub)
+     * @return a list of {@link Game} objects
      */
     @GetMapping("/my-games")
     @PreAuthorize("hasAnyAuthority('developer', 'admin')")
