@@ -8,17 +8,26 @@ import lombok.Getter;
 import java.math.BigDecimal;
 import java.util.Objects;
 
+/**
+ * Aggregate root representing a Game registered on the platform.
+ * <p>
+ * This aggregate ensures that a game always has a valid name, rules, and owner.
+ * It also holds the communication channels required for the platform to talk to the game.
+ * </p>
+ */
+
 @Getter
 public class Game {
     private final GameId id;
     private final DeveloperId developerId;
     private final String name;
     private final String description;
-    private final String rules;
+    private final String rules; // "As a developer I want to add rules"
     private final String genre;
     private final String iconUrl;
     private final BigDecimal price;
     private GameStatus status;
+    // Communication Channels for RabbitMQ (Required for integration)
     private final String inboundChannel;
     private final String outboundChannel;
 
