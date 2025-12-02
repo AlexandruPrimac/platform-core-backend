@@ -105,6 +105,19 @@ services:
       - backend
       - kc
 
+  app_frontend:
+    image: registry.gitlab.com/kdg-ti/inf-curriculum/domain-integration/integration-5/2025-2026/team1/frontend:latest
+    container_name: app_frontend
+    restart: no
+    depends_on:
+      - app_backend
+      - idp_keycloak
+    ports:
+      - "5173:5173"
+    networks:
+      - backend
+      - kc
+
 networks:
   kc:
     name: kc-network
