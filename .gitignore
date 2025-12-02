@@ -34,3 +34,4 @@ build/
 .env
 .env.local
 /infrastructure/.env
+/infrastructure/idp_mysql_data/
