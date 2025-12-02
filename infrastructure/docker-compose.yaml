@@ -112,6 +112,14 @@ services:
     depends_on:
       - app_backend
       - idp_keycloak
+    environment:
+      # Override any baked-in build args with runtime environment variables
+      VITE_KC_URL: "http://localhost:8180"
+      VITE_KC_REALM: "platform-core"
+      VITE_KC_CLIENT_ID: "react-client"
+      VITE_BACKEND_URL: "http://localhost:8080"
+      VITE_API_URL: "http://localhost:8080"
+      VITE_WS_URL: "ws://localhost:8080/ws"
     ports:
       - "5173:5173"
     networks:
