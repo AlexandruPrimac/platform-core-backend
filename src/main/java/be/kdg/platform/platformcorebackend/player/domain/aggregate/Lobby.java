@@ -1,5 +1,6 @@
 package be.kdg.platform.platformcorebackend.player.domain.aggregate;
 
+import be.kdg.platform.platformcorebackend.player.domain.enums.AIDifficulty;
 import be.kdg.platform.platformcorebackend.player.domain.enums.LobbyMode;
 import be.kdg.platform.platformcorebackend.player.domain.enums.LobbyStatus;
 import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.GameId;
@@ -24,6 +25,7 @@ public class Lobby {
     private final PlayerId ownerPlayerId;
     private final String inviteCode;
     private PlayerId opponentPlayerId;
+    private AIDifficulty aidifficulty;
     private LobbyMode mode;
     private LobbyStatus status;
     private final Instant createdAt;
@@ -42,6 +44,7 @@ public class Lobby {
                 ownerPlayerId,
                 inviteCode,
                 null,
+                AIDifficulty.NON,
                 LobbyMode.UNDECIDED,
                 LobbyStatus.OPEN,
                 now,
@@ -60,6 +63,7 @@ public class Lobby {
             PlayerId ownerPlayerId,
             String inviteCode,
             PlayerId opponentPlayerId,
+            AIDifficulty aiDifficulty,
             LobbyMode mode,
             LobbyStatus status,
             Instant createdAt,
@@ -70,6 +74,7 @@ public class Lobby {
         this.ownerPlayerId = ownerPlayerId;
         this.inviteCode = inviteCode;
         this.opponentPlayerId = opponentPlayerId;
+        this.aidifficulty = aiDifficulty;
         this.mode = mode;
         this.status = status;
         this.createdAt = createdAt;
@@ -85,6 +90,11 @@ public class Lobby {
     public void chooseMultiplayerMode() {
         this.mode = LobbyMode.MULTIPLAYER;
         this.status = LobbyStatus.WAITING_FOR_PLAYER;
+        touch();
+    }
+
+    public void chooseAIDifficulty(AIDifficulty aidifficulty) {
+        this.aidifficulty = aidifficulty;
         touch();
     }
 

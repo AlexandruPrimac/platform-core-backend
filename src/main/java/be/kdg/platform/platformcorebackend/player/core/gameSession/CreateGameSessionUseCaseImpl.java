@@ -5,6 +5,7 @@ import be.kdg.platform.platformcorebackend.player.domain.aggregate.GameMessage;
 import be.kdg.platform.platformcorebackend.player.domain.aggregate.GameSession;
 import be.kdg.platform.platformcorebackend.player.domain.aggregate.Lobby;
 import be.kdg.platform.platformcorebackend.player.domain.aggregate.Player;
+import be.kdg.platform.platformcorebackend.player.domain.enums.AIDifficulty;
 import be.kdg.platform.platformcorebackend.player.domain.enums.GameMessageType;
 import be.kdg.platform.platformcorebackend.player.domain.enums.LobbyStatus;
 import be.kdg.platform.platformcorebackend.player.domain.enums.gameSession.GameSessionMode;
@@ -88,7 +89,7 @@ public class CreateGameSessionUseCaseImpl implements CreateGameSessionUseCase {
         GameSessionMode mode = determineGameMode(lobby);
 
         // 8. Build players list (without URLs yet - Python will provide them)
-        List<GameSessionPlayer> players = buildPlayers(ownerId, opponentId, mode);
+        List<GameSessionPlayer> players = buildPlayers(ownerId, opponentId, mode, lobby.getAidifficulty());
 
         // 9. Create session entity
         String callback = "localhost:5173/game-summary/" + UUID.randomUUID();
@@ -109,15 +110,23 @@ public class CreateGameSessionUseCaseImpl implements CreateGameSessionUseCase {
         updateGameSessionPort.update(session);
 
         // 12. Send GAME_SETUP message to Python via RabbitMQ
-        sendGameSetupMessage(session, mode);
+        sendGameSetupMessage(session, mode, lobby.getAidifficulty());
 
         // 13. Build redirect URLs for both players
         String redirectForOwner = String.format("/game/%s/player/%s",
                 gameMatchId.id(),
                 ownerId.id());
-        String redirectForOpponent = String.format("/game/%s/player/%s",
-                gameMatchId.id(),
-                opponentId.id());
+
+        // For AI mode, there is no opponent player (opponent is null)
+        String redirectForOpponent = null;
+        UUID opponentUuid = null;
+
+        if (mode == GameSessionMode.MULTIPLAYER && opponentId != null) {
+            redirectForOpponent = String.format("/game/%s/player/%s",
+                    gameMatchId.id(),
+                    opponentId.id());
+            opponentUuid = opponentId.id();
+        }
 
         // 14. Create GAME_STARTED event
         LobbyEvent event = new LobbyEvent(
@@ -125,8 +134,9 @@ public class CreateGameSessionUseCaseImpl implements CreateGameSessionUseCase {
                 gameMatchId.id().toString(),
                 LobbyStatus.STARTED,
                 lobby.getMode(),
+                lobby.getAidifficulty(),
                 ownerId.id(),
-                opponentId.id(),
+                opponentUuid,
                 redirectForOwner,
                 redirectForOpponent
         );
@@ -159,7 +169,8 @@ public class CreateGameSessionUseCaseImpl implements CreateGameSessionUseCase {
     private List<GameSessionPlayer> buildPlayers(
             PlayerId ownerId,
             PlayerId opponentId,
-            GameSessionMode mode
+            GameSessionMode mode,
+            AIDifficulty aiDifficulty
     ) {
         List<GameSessionPlayer> players = new ArrayList<>();
 
@@ -167,6 +178,7 @@ public class CreateGameSessionUseCaseImpl implements CreateGameSessionUseCase {
         players.add(new GameSessionPlayer(
                 ownerId,
                 GameSessionPlayerType.HUMAN,
+                AIDifficulty.NON,
                 GameSessionSide.P1,
                 null  // URL will be set when Python responds with GAME_READY
         ));
@@ -176,6 +188,7 @@ public class CreateGameSessionUseCaseImpl implements CreateGameSessionUseCase {
             players.add(new GameSessionPlayer(
                     opponentId,
                     GameSessionPlayerType.HUMAN,
+                    AIDifficulty.NON,
                     GameSessionSide.P2,
                     null
             ));
@@ -183,6 +196,7 @@ public class CreateGameSessionUseCaseImpl implements CreateGameSessionUseCase {
             players.add(new GameSessionPlayer(
                     null,  // No playerId for AI
                     GameSessionPlayerType.AI,
+                    aiDifficulty,  // Use actual AI difficulty from lobby
                     GameSessionSide.P2,
                     null
             ));
@@ -194,7 +208,7 @@ public class CreateGameSessionUseCaseImpl implements CreateGameSessionUseCase {
     /**
      * Send GAME_SETUP message to Python game via RabbitMQ.
      */
-    private void sendGameSetupMessage(GameSession session, GameSessionMode mode) {
+    private void sendGameSetupMessage(GameSession session, GameSessionMode mode, AIDifficulty aiDifficulty) {
         try {
             // Build player payload with names and details
             List<Map<String, Object>> playerPayload = buildPlayerPayload(session.getPlayers());
@@ -204,7 +218,7 @@ public class CreateGameSessionUseCaseImpl implements CreateGameSessionUseCase {
             payload.put("matchId", session.getGameMatchId().id().toString());
             payload.put("mode", mode.toString());
             payload.put("players", playerPayload);
-            payload.put("gameConfig", buildGameConfig(mode));
+            payload.put("gameConfig", buildGameConfig(mode, aiDifficulty));
 
             // Create GameMessage
             GameMessage message = GameMessage.builder()
@@ -236,11 +250,13 @@ public class CreateGameSessionUseCaseImpl implements CreateGameSessionUseCase {
     /**
      * Build game-specific configuration.
      */
-    private Map<String, Object> buildGameConfig(GameSessionMode mode) {
+    private Map<String, Object> buildGameConfig(GameSessionMode mode, AIDifficulty aiDifficulty) {
         Map<String, Object> config = new HashMap<>();
 
         if (mode == GameSessionMode.AI) {
-            config.put("difficulty", "MEDIUM");
+            // Send both the enum name and the numeric value to Python
+            config.put("difficulty", aiDifficulty.name());
+            config.put("difficultyValue", aiDifficulty.getValue());
         }
 
         return config;
@@ -271,6 +287,12 @@ public class CreateGameSessionUseCaseImpl implements CreateGameSessionUseCase {
 
                     playerData.put("side", player.side().toString());
                     playerData.put("playerType", player.type().toString());
+
+                    // Include AI difficulty information
+                    if (player.type() == GameSessionPlayerType.AI && player.difficulty() != null) {
+                        playerData.put("aiDifficulty", player.difficulty().name());
+                        playerData.put("aiDifficultyValue", player.difficulty().getValue());
+                    }
 
                     return playerData;
                 })

@@ -1,5 +1,6 @@
 package be.kdg.platform.platformcorebackend.player.adapter.out.lobby;
 
+import be.kdg.platform.platformcorebackend.player.domain.enums.AIDifficulty;
 import be.kdg.platform.platformcorebackend.player.domain.enums.LobbyMode;
 import be.kdg.platform.platformcorebackend.player.domain.enums.LobbyStatus;
 import jakarta.persistence.*;
@@ -28,6 +29,10 @@ public class LobbyJpaEntity {
     private String inviteCode;
 
     private UUID opponentPlayerId;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private AIDifficulty aiDifficulty;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
