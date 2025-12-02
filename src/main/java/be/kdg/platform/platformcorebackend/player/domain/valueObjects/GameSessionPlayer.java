@@ -1,5 +1,6 @@
 package be.kdg.platform.platformcorebackend.player.domain.valueObjects;
 
+import be.kdg.platform.platformcorebackend.player.domain.enums.AIDifficulty;
 import be.kdg.platform.platformcorebackend.player.domain.enums.gameSession.GameSessionPlayerType;
 import be.kdg.platform.platformcorebackend.player.domain.enums.gameSession.GameSessionSide;
 import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.PlayerId;
@@ -7,6 +8,7 @@ import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.Player
 public record GameSessionPlayer(
         PlayerId playerId,
         GameSessionPlayerType type,
+        AIDifficulty difficulty,
         GameSessionSide side,
         String playerUrl
 ) {}
