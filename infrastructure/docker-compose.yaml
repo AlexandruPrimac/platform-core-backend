@@ -105,6 +105,27 @@ services:
       - backend
       - kc
 
+  app_frontend:
+    image: registry.gitlab.com/kdg-ti/inf-curriculum/domain-integration/integration-5/2025-2026/team1/frontend:latest
+    container_name: app_frontend
+    restart: no
+    depends_on:
+      - app_backend
+      - idp_keycloak
+    environment:
+      # Override any baked-in build args with runtime environment variables
+      VITE_KC_URL: "http://localhost:8180"
+      VITE_KC_REALM: "platform-core"
+      VITE_KC_CLIENT_ID: "react-client"
+      VITE_BACKEND_URL: "http://localhost:8080"
+      VITE_API_URL: "http://localhost:8080"
+      VITE_WS_URL: "ws://localhost:8080/ws"
+    ports:
+      - "5173:5173"
+    networks:
+      - backend
+      - kc
+
 networks:
   kc:
     name: kc-network

@@ -1,5 +1,7 @@
 package be.kdg.platform.platformcorebackend.store.core.payment;
 
+import be.kdg.platform.platformcorebackend.common.events.SpringDomainEventPublisher;
+import be.kdg.platform.platformcorebackend.common.events.store.PlayerGameBoughtEvent;
 import be.kdg.platform.platformcorebackend.store.domain.aggregate.Basket;
 import be.kdg.platform.platformcorebackend.store.domain.enums.BasketStatus;
 import be.kdg.platform.platformcorebackend.store.domain.valueObjects.ids.BasketId;
@@ -9,6 +11,9 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+import java.util.UUID;
 
 /**
  * Use case implementation for creating a Stripe payment session for the basket.
@@ -22,11 +27,12 @@ public class CreatePaymentSessionUseCaseImpl implements CreatePaymentSessionUseC
 
     private final LoadBasketPort loadBasketPort;
     private final StripeService stripeService;
+    private final SpringDomainEventPublisher eventPublisher;
 
     @Override
     @Transactional
-    public String createPaymentSession(String basketId) {
-        log.info("Creating payment session for basket: {}", basketId);
+    public String createPaymentSession(String basketId, String playerId) {
+        log.info("Creating payment session for basket: {} by player: {}", basketId, playerId);
 
         // Load basket using BasketId instead of GameId
         Basket basket = loadBasketPort.load(BasketId.from(basketId));
@@ -40,14 +46,24 @@ public class CreatePaymentSessionUseCaseImpl implements CreatePaymentSessionUseC
             throw new IllegalStateException("Basket is not open for checkout");
         }
 
-        // Create checkout session
+        // Create checkout session with playerId metadata
         String checkoutUrl = stripeService.createCheckoutSession(
                 basket.getId().id().toString(),
+                playerId,
                 basket.getTotalPrice().amount(),
                 basket.getItems().toString()
         );
 
-        log.info("Payment session created for basket: {}", basketId);
+        // Publish PlayerGameBoughtEvent
+        List<UUID> gameIds = basket.getItems().stream()
+                .map(item -> item.getGameId().id())
+                .toList();
+
+        PlayerGameBoughtEvent event = PlayerGameBoughtEvent.of(UUID.fromString(playerId), gameIds);
+        eventPublisher.publish(event);
+
+        log.info("Published PlayerGameBoughtEvent for player {} with {} games", playerId, gameIds.size());
+        log.info("Payment session created for basket: {} by player: {}", basketId, playerId);
         return checkoutUrl;
     }
 }
