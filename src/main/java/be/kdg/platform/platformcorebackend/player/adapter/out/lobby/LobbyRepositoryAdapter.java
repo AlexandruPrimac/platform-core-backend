@@ -56,6 +56,7 @@ public class LobbyRepositoryAdapter implements CreateLobbyPort, UpdateLobbyPort,
         e.setOpponentPlayerId(
                 lobby.getOpponentPlayerId() != null ? lobby.getOpponentPlayerId().id() : null
         );
+        e.setAiDifficulty(lobby.getAidifficulty());
         e.setMode(lobby.getMode());
         e.setStatus(lobby.getStatus());
         e.setCreatedAt(lobby.getCreatedAt());
@@ -70,6 +71,7 @@ public class LobbyRepositoryAdapter implements CreateLobbyPort, UpdateLobbyPort,
                 new PlayerId(e.getOwnerPlayerId()),
                 e.getInviteCode(),
                 e.getOpponentPlayerId() != null ? new PlayerId(e.getOpponentPlayerId()) : null,
+                e.getAiDifficulty(),
                 e.getMode(),
                 e.getStatus(),
                 e.getCreatedAt(),
