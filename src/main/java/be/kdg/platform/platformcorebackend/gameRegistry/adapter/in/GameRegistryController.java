@@ -40,11 +40,11 @@ public class GameRegistryController {
      *
      * @param jwt     the authenticated user (Developer or Admin)
      * @param request the game details
-     * @return the registered game
+     * @return the registered game response
      */
     @PostMapping("/games")
     @PreAuthorize("hasAnyAuthority('developer', 'admin')")
-    public ResponseEntity<Game> registerGame(
+    public ResponseEntity<GameResponse> registerGame(
             @AuthenticationPrincipal Jwt jwt,
             @RequestBody RegisterGameRequestDto request) {
 
@@ -64,7 +64,8 @@ public class GameRegistryController {
         );
 
         Game game = registerGameUseCase.registerGame(command);
-        return ResponseEntity.ok(game);
+        // Map domain object to DTO to avoid nested Value Objects in JSON
+        return ResponseEntity.ok(toResponse(game));
     }
 
     /**
@@ -74,9 +75,14 @@ public class GameRegistryController {
      */
     @GetMapping("/games")
     @PreAuthorize("hasAuthority('admin')")
-    public ResponseEntity<List<Game>> getAllGames() {
+    public ResponseEntity<List<GameResponse>> getAllGames() {
         log.debug("[{}] Admin requesting list of all games", CLASS_NAME);
-        return ResponseEntity.ok(getAllGamesUseCase.getAllGames());
+
+        List<GameResponse> response = getAllGamesUseCase.getAllGames().stream()
+                .map(this::toResponse)
+                .toList();
+
+        return ResponseEntity.ok(response);
     }
 
     /**
@@ -88,11 +94,11 @@ public class GameRegistryController {
      *
      * @param gameId the UUID of the game to update
      * @param request the request body containing the new status
-     * @return the updated {@link Game} object
+     * @return the updated game object
      */
     @PutMapping("/games/{gameId}/status")
     @PreAuthorize("hasAuthority('admin')")
-    public ResponseEntity<Game> updateGameStatus(
+    public ResponseEntity<GameResponse> updateGameStatus(
             @PathVariable UUID gameId,
             @RequestBody UpdateGameStatusRequestDto request) {
 
@@ -101,21 +107,43 @@ public class GameRegistryController {
         UpdateGameStatusCommand command = new UpdateGameStatusCommand(gameId, request.status());
         Game game = updateGameStatusUseCase.updateStatus(command);
 
-        return ResponseEntity.ok(game);
+        return ResponseEntity.ok(toResponse(game));
     }
 
     /**
      * Retrieves the list of games registered by the currently authenticated developer.
      *
      * @param jwt the security token containing the developer's ID (sub)
-     * @return a list of {@link Game} objects
+     * @return a list of game objects owned by the developer
      */
     @GetMapping("/my-games")
     @PreAuthorize("hasAnyAuthority('developer', 'admin')")
-    public ResponseEntity<List<Game>> getMyGames(@AuthenticationPrincipal Jwt jwt) {
+    public ResponseEntity<List<GameResponse>> getMyGames(@AuthenticationPrincipal Jwt jwt) {
         UUID developerId = UUID.fromString(jwt.getSubject());
         log.debug("[{}] Fetching games for user {}", CLASS_NAME, developerId);
 
-        return ResponseEntity.ok(getDeveloperGamesUseCase.getGamesByDeveloper(developerId));
+        List<GameResponse> response = getDeveloperGamesUseCase.getGamesByDeveloper(developerId).stream()
+                .map(this::toResponse)
+                .toList();
+
+        return ResponseEntity.ok(response);
+    }
+
+    // --- Helper Method to Flatten Domain Objects ---
+
+    private GameResponse toResponse(Game game) {
+        return new GameResponse(
+                game.getId().id(),
+                game.getDeveloperId().id(),
+                game.getName(),
+                game.getDescription(),
+                game.getRules(),
+                game.getGenre(),
+                game.getIconUrl(),
+                game.getPrice(),
+                game.getStatus(),
+                game.getInboundChannel(),
+                game.getOutboundChannel()
+        );
     }
 }
