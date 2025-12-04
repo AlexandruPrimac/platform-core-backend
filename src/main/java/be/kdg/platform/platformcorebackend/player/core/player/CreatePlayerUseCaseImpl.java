@@ -57,7 +57,12 @@ public class CreatePlayerUseCaseImpl implements CreatePlayerUseCase {
         Player saved = createPlayerPort.create(player);
 
         //Keycloak update
-        keycloakAdminClient.addRealmRoleToUser(command.playerId().toString(), "player");
+        try {
+            keycloakAdminClient.addRealmRoleToUser(command.playerId().toString(), "player");
+        } catch (Exception e) {
+            log.error("Failed to add realm role 'player' to user {}: {}", command.playerId(), e.getMessage());
+        }
+
 
         log.info(
                 "Created player {}#{} for email={} with id={}",
