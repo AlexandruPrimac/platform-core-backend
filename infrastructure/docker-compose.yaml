@@ -47,11 +47,18 @@ services:
       KC_DB_URL_DATABASE: ${KC_DB_URL_DATABASE}
       KC_DB_USERNAME: ${KC_DB_USERNAME}
       KC_DB_PASSWORD: ${KC_DB_PASSWORD}
+      KC_HEALTH_ENABLED: true
     command: start-dev
     ports:
       - "${KEYCLOAK_PORT}:8080"
     depends_on:
       - idp_mysql
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health/ready"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
     networks:
       - kc
       - backend
@@ -88,8 +95,8 @@ services:
       SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}
       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
 
-      # Keycloak
-      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: http://idp_keycloak:8080/realms/${KEYCLOAK_REALM}
+      # Keycloak - Use JWK Set URI only to avoid issuer validation issues
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://idp_keycloak:8080/realms/platform-core/protocol/openid-connect/certs
       KEYCLOAK_AUTH_SERVER_URL: http://idp_keycloak:8080
       KEYCLOAK_REALM: ${KEYCLOAK_REALM}
       KEYCLOAK_RESOURCE: ${KEYCLOAK_ADMIN_CLIENT_ID}
@@ -104,9 +111,12 @@ services:
       # Stripe
       STRIPE_API_KEY: ${STRIPE_API_KEY}
     depends_on:
-      - app_postgres
-      - idp_keycloak
-      - app_rabbitmq
+      app_postgres:
+        condition: service_started
+      idp_keycloak:
+        condition: service_healthy
+      app_rabbitmq:
+        condition: service_started
     networks:
       - backend
       - kc
@@ -115,7 +125,21 @@ services:
   # FRONTEND APPLICATION
   # ------------------------
   app_frontend:
-    image: ${CI_REGISTRY_IMAGE_FRONTEND:-registry.gitlab.com/your-group/frontend:latest}
+    # Option 1: Build locally (recommended for development)
+    build:
+      context: ../path-to-your-frontend  # Update this path
+      dockerfile: Dockerfile
+      args:
+        VITE_BACKEND_URL: "http://localhost:8080"
+        VITE_API_URL: "http://localhost:8080"
+        VITE_WS_URL: "ws://localhost:8080/ws"
+        VITE_KC_URL: "http://localhost:8180"
+        VITE_KC_REALM: "platform-core"
+        VITE_KC_CLIENT_ID: "react-client"
+
+    # Option 2: Use GitLab image (comment out 'build' section above and uncomment this)
+    # image: ${CI_REGISTRY_IMAGE_FRONTEND:-registry.gitlab.com/your-group/frontend:latest}
+
     restart: unless-stopped
     ports:
       - "5173:5173"
