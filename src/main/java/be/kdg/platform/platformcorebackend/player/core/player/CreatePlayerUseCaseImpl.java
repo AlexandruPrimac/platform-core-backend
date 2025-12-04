@@ -58,6 +58,7 @@ public class CreatePlayerUseCaseImpl implements CreatePlayerUseCase {
 
         //Keycloak update
         try {
+            keycloakAdminClient.removeRealmRoleToUser(command.playerId().toString(), "default-roles-keepdishesgoing");
             keycloakAdminClient.addRealmRoleToUser(command.playerId().toString(), "player");
         } catch (Exception e) {
             log.error("Failed to add realm role 'player' to user {}: {}", command.playerId(), e.getMessage());
