@@ -1,6 +1,9 @@
 name: banditgames_platformcorebackend
 
 services:
+  # ------------------------
+  # DATABASES
+  # ------------------------
   app_postgres:
     image: postgres:17.6-alpine
     restart: no
@@ -31,6 +34,9 @@ services:
     networks:
       - kc
 
+  # ------------------------
+  # IDENTITY PROVIDER
+  # ------------------------
   idp_keycloak:
     image: quay.io/keycloak/keycloak:26.3
     environment:
@@ -41,10 +47,6 @@ services:
       KC_DB_URL_DATABASE: ${KC_DB_URL_DATABASE}
       KC_DB_USERNAME: ${KC_DB_USERNAME}
       KC_DB_PASSWORD: ${KC_DB_PASSWORD}
-      KC_HOSTNAME: localhost
-      KC_HOSTNAME_PORT: 8180
-      KC_HOSTNAME_STRICT: false
-      KC_HTTP_ENABLED: true
     command: start-dev
     ports:
       - "${KEYCLOAK_PORT}:8080"
@@ -54,6 +56,9 @@ services:
       - kc
       - backend
 
+  # ------------------------
+  # MESSAGE BROKER
+  # ------------------------
   app_rabbitmq:
     image: rabbitmq:3.13-management
     restart: no
@@ -66,59 +71,57 @@ services:
     networks:
       - backend
 
+  # ------------------------
+  # BACKEND APPLICATION
+  # ------------------------
   app_backend:
-    image: registry.gitlab.com/kdg-ti/inf-curriculum/domain-integration/integration-5/2025-2026/team1/platform-core-backend:latest
-    container_name: app_backend
-    restart: no
-    depends_on:
-      - app_postgres
-      - app_rabbitmq
-      - idp_keycloak
+    image: ${CI_REGISTRY_IMAGE_BACKEND:-registry.gitlab.com/your-group/backend:latest}
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
     environment:
-      # Use docker profile
+      # Spring Profile
       SPRING_PROFILES_ACTIVE: docker
 
-      # === DATABASE - ADD THESE ===
+      # Database
       SPRING_DATASOURCE_URL: jdbc:postgresql://app_postgres:5432/${POSTGRES_DB}
       SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}
       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
-      SPRING_DATASOURCE_DRIVER_CLASS_NAME: org.postgresql.Driver
 
-      # === RABBITMQ ===
+      # Keycloak
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: http://idp_keycloak:8080/realms/${KEYCLOAK_REALM}
+      KEYCLOAK_AUTH_SERVER_URL: http://idp_keycloak:8080
+      KEYCLOAK_REALM: ${KEYCLOAK_REALM}
+      KEYCLOAK_RESOURCE: ${KEYCLOAK_ADMIN_CLIENT_ID}
+      KEYCLOAK_CREDENTIALS_SECRET: ${KEYCLOAK_ADMIN_CLIENT_SECRET}
+
+      # RabbitMQ
       SPRING_RABBITMQ_HOST: app_rabbitmq
       SPRING_RABBITMQ_PORT: 5672
       SPRING_RABBITMQ_USERNAME: ${RABBITMQ_USER}
       SPRING_RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD}
 
-      # === KEYCLOAK ===
-      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: http://idp_keycloak:8080/realms/${KEYCLOAK_REALM}
-      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://idp_keycloak:8080/realms/${KEYCLOAK_REALM}/protocol/openid-connect/certs
-
-      KEYCLOAK_ADMIN_SERVER_URL: http://idp_keycloak:8080
-      KEYCLOAK_ADMIN_REALM: ${KEYCLOAK_REALM}
-      KEYCLOAK_ADMIN_CLIENT_ID: ${KEYCLOAK_ADMIN_CLIENT_ID}
-      KEYCLOAK_ADMIN_CLIENT_SECRET: ${KEYCLOAK_ADMIN_CLIENT_SECRET}
-
-      # === STRIPE ===
+      # Stripe
       STRIPE_API_KEY: ${STRIPE_API_KEY}
-      STRIPE_SUCCESS_URL: ${STRIPE_SUCCESS_URL}
-      STRIPE_CANCEL_URL: ${STRIPE_CANCEL_URL}
-
-    ports:
-      - "8080:8080"
+    depends_on:
+      - app_postgres
+      - idp_keycloak
+      - app_rabbitmq
     networks:
       - backend
       - kc
 
+  # ------------------------
+  # FRONTEND APPLICATION
+  # ------------------------
   app_frontend:
-    image: registry.gitlab.com/kdg-ti/inf-curriculum/domain-integration/integration-5/2025-2026/team1/frontend:latest
-    container_name: app_frontend
-    restart: no
+    image: ${CI_REGISTRY_IMAGE_FRONTEND:-registry.gitlab.com/your-group/frontend:latest}
+    restart: unless-stopped
+    ports:
+      - "5173:5173"
     depends_on:
       - app_backend
       - idp_keycloak
-    ports:
-      - "5173:5173"
     networks:
       - backend
       - kc
