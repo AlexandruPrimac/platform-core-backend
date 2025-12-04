@@ -125,21 +125,7 @@ services:
   # FRONTEND APPLICATION
   # ------------------------
   app_frontend:
-    # Option 1: Build locally (recommended for development)
-    build:
-      context: ../path-to-your-frontend  # Update this path
-      dockerfile: Dockerfile
-      args:
-        VITE_BACKEND_URL: "http://localhost:8080"
-        VITE_API_URL: "http://localhost:8080"
-        VITE_WS_URL: "ws://localhost:8080/ws"
-        VITE_KC_URL: "http://localhost:8180"
-        VITE_KC_REALM: "platform-core"
-        VITE_KC_CLIENT_ID: "react-client"
-
-    # Option 2: Use GitLab image (comment out 'build' section above and uncomment this)
-    # image: ${CI_REGISTRY_IMAGE_FRONTEND:-registry.gitlab.com/your-group/frontend:latest}
-
+    image: ${CI_REGISTRY_IMAGE_FRONTEND:-registry.gitlab.com/your-group/frontend:latest}
     restart: unless-stopped
     ports:
       - "5173:5173"
