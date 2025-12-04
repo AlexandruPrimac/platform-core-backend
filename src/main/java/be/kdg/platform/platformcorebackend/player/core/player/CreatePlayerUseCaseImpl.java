@@ -56,6 +56,9 @@ public class CreatePlayerUseCaseImpl implements CreatePlayerUseCase {
 
         Player saved = createPlayerPort.create(player);
 
+        //Keycloak update
+        keycloakAdminClient.addRealmRoleToUser(command.playerId().toString(), "player");
+
         log.info(
                 "Created player {}#{} for email={} with id={}",
                 displayName,
@@ -66,10 +69,6 @@ public class CreatePlayerUseCaseImpl implements CreatePlayerUseCase {
 
         //Create player library
         createPlayerLibraryPort.createLibrary(playerId);
-
-        //Keycloak update
-        keycloakAdminClient.removeRealmRoleToUser(command.playerId().toString(), "no_role");
-        keycloakAdminClient.addRealmRoleToUser(command.playerId().toString(), "player");
 
         return saved;
     }
