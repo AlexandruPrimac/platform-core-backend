@@ -20,8 +20,7 @@ import java.util.Map;
 @RequiredArgsConstructor
 public class KeycloakAdminClientImpl implements KeycloakAdminClient {
 
-    // This is the WebClient bean with baseUrl = props.getServerUrl()
-    private final WebClient webClient;
+    private final WebClient keycloakWebClient;
     private final KeycloakAdminProperties props;
 
     @Override
@@ -37,7 +36,7 @@ public class KeycloakAdminClientImpl implements KeycloakAdminClient {
         String path = "/admin/realms/" + props.getRealm()
                 + "/users/" + keycloakUserId + "/role-mappings/realm";
 
-        webClient.post()
+        keycloakWebClient.post()
                 .uri(path)
                 .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
                 .contentType(MediaType.APPLICATION_JSON)
@@ -60,7 +59,7 @@ public class KeycloakAdminClientImpl implements KeycloakAdminClient {
         String path = "/admin/realms/" + props.getRealm()
                 + "/users/" + keycloakUserId + "/role-mappings/realm";
 
-        webClient.method(HttpMethod.DELETE)
+        keycloakWebClient.method(HttpMethod.DELETE)
                 .uri(path)
                 .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
                 .contentType(MediaType.APPLICATION_JSON)
@@ -81,7 +80,7 @@ public class KeycloakAdminClientImpl implements KeycloakAdminClient {
         form.add("client_id", props.getClientId());
         form.add("client_secret", props.getClientSecret());
 
-        return webClient.post()
+        return keycloakWebClient.post()
                 .uri(path)
                 .contentType(MediaType.APPLICATION_FORM_URLENCODED)
                 .body(BodyInserters.fromFormData(form))
@@ -97,7 +96,7 @@ public class KeycloakAdminClientImpl implements KeycloakAdminClient {
 
         log.debug("[KC] Fetching role representation from path: {}", path);
 
-        return webClient.get()
+        return keycloakWebClient.get()
                 .uri(path)
                 .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
                 .retrieve()
