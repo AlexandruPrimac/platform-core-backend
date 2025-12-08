@@ -1,6 +1,7 @@
 package be.kdg.platform.platformcorebackend.gameRegistry.adapter.out;
 
 import be.kdg.platform.platformcorebackend.gameRegistry.domain.aggregate.Game;
+import be.kdg.platform.platformcorebackend.gameRegistry.domain.enums.GameStatus;
 import be.kdg.platform.platformcorebackend.gameRegistry.domain.valueObjects.DeveloperId;
 import be.kdg.platform.platformcorebackend.gameRegistry.domain.valueObjects.GameId;
 import be.kdg.platform.platformcorebackend.gameRegistry.port.out.GameRegistryPort;
@@ -40,6 +41,13 @@ public class GameRegistryJpaAdapter implements GameRegistryPort {
     public List<Game> loadByDeveloperId(DeveloperId developerId) {
         return repository.findAllByDeveloperId(developerId.id())
                 .stream()
+                .map(this::toDomain)
+                .toList();
+    }
+
+    @Override
+    public List<Game> loadAllActiveGames() {
+        return repository.findAllByStatus(GameStatus.ACTIVE).stream()
                 .map(this::toDomain)
                 .toList();
     }
