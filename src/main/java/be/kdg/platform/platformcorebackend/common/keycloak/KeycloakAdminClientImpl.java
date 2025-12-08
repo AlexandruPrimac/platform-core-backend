@@ -27,6 +27,7 @@ public class KeycloakAdminClientImpl implements KeycloakAdminClient {
     public void addRealmRoleToUser(String keycloakUserId, String roleName) {
         String token = getAdminToken();
 
+
         log.debug("[KC] Client Id: {}", props.getClientId());
         log.debug("[KC] Client Secret: {}", props.getClientSecret());
         log.debug("[KC] Client Realm: {}", props.getRealm());
