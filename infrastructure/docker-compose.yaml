@@ -96,11 +96,11 @@ services:
       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
 
       # Keycloak - Use JWK Set URI only to avoid issuer validation issues
-      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://idp_keycloak:8080/realms/platform-core/protocol/openid-connect/certs
-      KEYCLOAK_AUTH_SERVER_URL: http://idp_keycloak:8080
-      KEYCLOAK_REALM: ${KEYCLOAK_REALM}
-      KEYCLOAK_RESOURCE: ${KEYCLOAK_ADMIN_CLIENT_ID}
-      KEYCLOAK_CREDENTIALS_SECRET: ${KEYCLOAK_ADMIN_CLIENT_SECRET}
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: https://lemur-11.cloud-iam.com/realms/integration-5/protocol/openid-connect/certs
+      KEYCLOAK_AUTH_SERVER_URL: https://lemur-11.cloud-iam.com
+      KEYCLOAK_REALM: ${KEYCLOAK_REALM_CLOUD}
+      KEYCLOAK_RESOURCE: ${KEYCLOAK_ADMIN_CLIENT_ID_CLOUD}
+      KEYCLOAK_CREDENTIALS_SECRET: ${KEYCLOAK_ADMIN_CLIENT_SECRET_CLOUD}
 
       # RabbitMQ
       SPRING_RABBITMQ_HOST: app_rabbitmq
