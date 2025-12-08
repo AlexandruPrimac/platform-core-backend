@@ -1,14 +1,10 @@
 package be.kdg.platform.platformcorebackend.gameRegistry.adapter.in;
 
 import be.kdg.platform.platformcorebackend.gameRegistry.domain.aggregate.Game;
-import be.kdg.platform.platformcorebackend.gameRegistry.port.in.GetAllGamesUseCase;
-import be.kdg.platform.platformcorebackend.gameRegistry.port.in.RegisterGameCommand;
-import be.kdg.platform.platformcorebackend.gameRegistry.port.in.RegisterGameUseCase;
-import be.kdg.platform.platformcorebackend.gameRegistry.port.in.GetDeveloperGamesUseCase;
-import be.kdg.platform.platformcorebackend.gameRegistry.port.in.UpdateGameStatusCommand;
-import be.kdg.platform.platformcorebackend.gameRegistry.port.in.UpdateGameStatusUseCase;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
+import be.kdg.platform.platformcorebackend.gameRegistry.domain.valueObjects.GameId;
+import be.kdg.platform.platformcorebackend.gameRegistry.port.in.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -22,18 +18,36 @@ import java.util.UUID;
  * Controller for managing the Game Registry.
  * Supports submitting new games (Developer/Admin) and viewing all games (Admin).
  */
-@Slf4j
 @RestController
 @RequestMapping("/api/game-registry")
-@RequiredArgsConstructor
 public class GameRegistryController {
 
     public static final String CLASS_NAME = GameRegistryController.class.getName();
+
+
+    private static final Logger log = LoggerFactory.getLogger(GameRegistryController.class);
 
     private final RegisterGameUseCase registerGameUseCase;
     private final GetAllGamesUseCase getAllGamesUseCase;
     private final UpdateGameStatusUseCase updateGameStatusUseCase;
     private final GetDeveloperGamesUseCase getDeveloperGamesUseCase;
+    private final GetActiveGamesUseCase getActiveGamesUseCase;
+    private final GetGameByIdUseCase getGameByIdUseCase;
+
+
+    public GameRegistryController(RegisterGameUseCase registerGameUseCase,
+                                  GetAllGamesUseCase getAllGamesUseCase,
+                                  UpdateGameStatusUseCase updateGameStatusUseCase,
+                                  GetDeveloperGamesUseCase getDeveloperGamesUseCase,
+                                  GetActiveGamesUseCase getActiveGamesUseCase,
+                                  GetGameByIdUseCase getGameByIdUseCase) {
+        this.registerGameUseCase = registerGameUseCase;
+        this.getAllGamesUseCase = getAllGamesUseCase;
+        this.updateGameStatusUseCase = updateGameStatusUseCase;
+        this.getDeveloperGamesUseCase = getDeveloperGamesUseCase;
+        this.getActiveGamesUseCase = getActiveGamesUseCase;
+        this.getGameByIdUseCase = getGameByIdUseCase;
+    }
 
     /**
      * Registers a new game with its messaging channels.
@@ -83,6 +97,36 @@ public class GameRegistryController {
                 .toList();
 
         return ResponseEntity.ok(response);
+    }
+
+    /**
+     * Public endpoint for the Store Catalog.
+     * Returns ONLY games that are ACTIVE (Approved).
+     */
+    @GetMapping("/active")
+    @PreAuthorize("permitAll()") // Players don't need to be admins to see the store
+    public ResponseEntity<List<GameResponse>> getActiveGames() {
+        log.debug("[{}] Fetching ACTIVE games for Store Catalog", CLASS_NAME);
+
+        List<GameResponse> response = getActiveGamesUseCase.getActiveGames().stream()
+                .map(this::toResponse)
+                .toList();
+
+        return ResponseEntity.ok(response);
+    }
+
+    /**
+     * Retrieves details for a specific game by its ID.
+     * Public access so the Store Page can show game details.
+     */
+    @GetMapping("/games/{gameId}")
+    @PreAuthorize("permitAll()")
+    public ResponseEntity<GameResponse> getGameById(@PathVariable UUID gameId) {
+        log.debug("[{}] Fetching details for game {}", CLASS_NAME, gameId);
+
+        Game game = getGameByIdUseCase.getGameById(new GameId(gameId));
+
+        return ResponseEntity.ok(toResponse(game));
     }
 
     /**
