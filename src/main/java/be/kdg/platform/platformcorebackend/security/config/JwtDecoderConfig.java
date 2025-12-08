@@ -37,6 +37,8 @@ import java.util.List;
 @Configuration
 public class JwtDecoderConfig {
 
+    private static final String CLASS_NAME = JwtDecoderConfig.class.getSimpleName();
+
     @Value("${spring.security.oauth2.resourceserver.jwt.jwk-set-uri}")
     private String jwkSetUri;
 
@@ -47,33 +49,42 @@ public class JwtDecoderConfig {
      */
     @Bean
     public JwtDecoder jwtDecoder() {
-        log.info("Configuring JWT decoder with JWK Set URI: {}", jwkSetUri);
+        log.info("[{}] Configuring JWT decoder with JWK Set URI: {}", CLASS_NAME, jwkSetUri);
 
-        NimbusJwtDecoder jwtDecoder = NimbusJwtDecoder.withJwkSetUri(jwkSetUri).build();
+        NimbusJwtDecoder jwtDecoder;
+        try {
+            jwtDecoder = NimbusJwtDecoder.withJwkSetUri(jwkSetUri).build();
+        } catch (Exception e) {
+            log.error("[{}] Failed to build NimbusJwtDecoder using jwkSetUri={}", CLASS_NAME, jwkSetUri, e);
+            throw e;
+        }
 
-        // Define all valid issuers
         List<String> validIssuers = Arrays.asList(
-                "http://localhost:8180/realms/platform-core",    // Browser/frontend access
-                "http://idp_keycloak:8080/realms/platform-core", // Internal Docker access
-                "http://127.0.0.1:8180/realms/platform-core"     // Alternative localhost
+                "http://localhost:8180/realms/platform-core",
+                "http://idp_keycloak:8080/realms/platform-core",
+                "http://127.0.0.1:8180/realms/platform-core"
         );
 
-        // Create custom multi-issuer validator
+        log.info("[{}] Valid issuers: {}", CLASS_NAME, validIssuers);
+
         OAuth2TokenValidator<Jwt> multiIssuerValidator = token -> {
             String issuer = token.getIssuer() != null ? token.getIssuer().toString() : null;
 
+            log.debug("[{}] Validating issuer: {}", CLASS_NAME, issuer);
+
             if (issuer != null && validIssuers.contains(issuer)) {
-                log.debug("JWT issuer {} is valid", issuer);
+                log.debug("[{}] Issuer '{}' accepted", CLASS_NAME, issuer);
                 return OAuth2TokenValidatorResult.success();
             }
 
-            log.warn("JWT issuer {} is not in valid issuers list: {}", issuer, validIssuers);
+            log.warn("[{}] Issuer '{}' rejected. Expected: {}", CLASS_NAME, issuer, validIssuers);
             return OAuth2TokenValidatorResult.failure(
                     new OAuth2Error("invalid_token",
                             "Invalid issuer: " + issuer + ". Expected one of: " + validIssuers,
                             null)
             );
         };
+
 
         // Add timestamp validation
         OAuth2TokenValidator<Jwt> timestampValidator = new JwtTimestampValidator();
@@ -86,7 +97,7 @@ public class JwtDecoderConfig {
 
         jwtDecoder.setJwtValidator(combinedValidator);
 
-        log.info("JWT decoder configured to accept issuers: {}", validIssuers);
+        log.info("[{}] JWT decoder setup complete", CLASS_NAME);
 
         return jwtDecoder;
     }
