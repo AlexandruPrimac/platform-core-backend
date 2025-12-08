@@ -20,6 +20,22 @@ services:
       - ./postgresql/data:/var/lib/postgresql
       - ./init-scripts/sql:/docker-entrypoint-initdb.d/
 
+  app_postgres_live:
+    image: postgres:17.6-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_LIVE_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_LIVE_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_LIVE_DB}
+      PGDATA: /var/lib/postgresql/data/pgdata
+    ports:
+      - "${POSTGRES_LIVE_PORT}:5432"
+    networks:
+      - backend
+    volumes:
+      - ./postgresql/data_live:/var/lib/postgresql
+      - ./init-scripts/sql-live:/docker-entrypoint-initdb.d/
+
   idp_mysql:
     image: mysql:9.0.1
     volumes:
@@ -90,10 +106,10 @@ services:
       # Spring Profile
       SPRING_PROFILES_ACTIVE: docker
 
-      # Database
-      SPRING_DATASOURCE_URL: jdbc:postgresql://app_postgres:5432/${POSTGRES_DB}
-      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}
-      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+      # Database - Using Live Database
+      SPRING_DATASOURCE_URL: jdbc:postgresql://app_postgres_live:5432/${POSTGRES_LIVE_DB}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_LIVE_USER}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_LIVE_PASSWORD}
 
       # Keycloak - Use JWK Set URI only to avoid issuer validation issues
       SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: https://lemur-11.cloud-iam.com/auth/realms/integration-5/protocol/openid-connect/certs
@@ -111,7 +127,7 @@ services:
       # Stripe
       STRIPE_API_KEY: ${STRIPE_API_KEY}
     depends_on:
-      app_postgres:
+      app_postgres_live:
         condition: service_started
       idp_keycloak:
         condition: service_healthy
