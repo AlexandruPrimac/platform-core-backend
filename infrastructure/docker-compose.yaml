@@ -96,8 +96,8 @@ services:
       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
 
       # Keycloak - Use JWK Set URI only to avoid issuer validation issues
-      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: https://lemur-11.cloud-iam.com/realms/integration-5/protocol/openid-connect/certs
-      KEYCLOAK_AUTH_SERVER_URL: https://lemur-11.cloud-iam.com
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: https://lemur-11.cloud-iam.com/auth/realms/integration-5/protocol/openid-connect/certs
+      KEYCLOAK_AUTH_SERVER_URL: https://lemur-11.cloud-iam.com/auth
       KEYCLOAK_REALM: ${KEYCLOAK_REALM_CLOUD}
       KEYCLOAK_RESOURCE: ${KEYCLOAK_ADMIN_CLIENT_ID_CLOUD}
       KEYCLOAK_CREDENTIALS_SECRET: ${KEYCLOAK_ADMIN_CLIENT_SECRET_CLOUD}
