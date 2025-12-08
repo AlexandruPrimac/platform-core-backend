@@ -2,6 +2,7 @@ package be.kdg.platform.platformcorebackend.common.keycloak;
 
 import be.kdg.platform.platformcorebackend.common.config.KeycloakAdminProperties;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
@@ -14,6 +15,7 @@ import org.springframework.web.reactive.function.client.WebClient;
 import java.util.List;
 import java.util.Map;
 
+@Slf4j
 @Component
 @RequiredArgsConstructor
 public class KeycloakAdminClientImpl implements KeycloakAdminClient {
@@ -24,6 +26,11 @@ public class KeycloakAdminClientImpl implements KeycloakAdminClient {
     @Override
     public void addRealmRoleToUser(String keycloakUserId, String roleName) {
         String token = getAdminToken();
+
+        log.debug("[KC] Client Id: {}", props.getClientId());
+        log.debug("[KC] Client Secret: {}", props.getClientSecret());
+        log.debug("[KC] Client Realm: {}", props.getRealm());
+        log.debug("[KC] Client ServerURL: {}", props.getServerUrl());
 
         Map<String, Object> roleRepresentation = getRoleRepresentation(roleName, token);
 
@@ -44,6 +51,11 @@ public class KeycloakAdminClientImpl implements KeycloakAdminClient {
     @Override
     public void removeRealmRoleToUser(String keycloakUserId, String roleName) {
         String token = getAdminToken();
+
+        log.debug("[KC] Client Id: {}", props.getClientId());
+        log.debug("[KC] Client Secret: {}", props.getClientSecret());
+        log.debug("[KC] Client Realm: {}", props.getRealm());
+        log.debug("[KC] Client ServerURL: {}", props.getServerUrl());
 
         Map<String, Object> roleRepresentation = getRoleRepresentation(roleName, token);
 
