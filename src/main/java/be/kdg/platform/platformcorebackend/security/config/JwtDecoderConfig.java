@@ -63,7 +63,7 @@ public class JwtDecoderConfig {
                 "http://localhost:8180/realms/platform-core",
                 "http://idp_keycloak:8080/realms/platform-core",
                 "http://127.0.0.1:8180/realms/platform-core",
-                "https://lemur-11.cloud-iam.com/realms/integration-5"
+                "https://lemur-11.cloud-iam.com/auth/realms/integration-5"
         );
 
         log.info("[{}] Valid issuers: {}", CLASS_NAME, validIssuers);
