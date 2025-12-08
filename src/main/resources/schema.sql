@@ -37,11 +37,5 @@ ALTER DEFAULT PRIVILEGES IN SCHEMA platform_core_game_registry GRANT ALL ON SEQU
 ALTER DEFAULT PRIVILEGES IN SCHEMA platform_core_player GRANT ALL ON SEQUENCES TO CURRENT_USER;
 ALTER DEFAULT PRIVILEGES IN SCHEMA platform_core_store GRANT ALL ON SEQUENCES TO CURRENT_USER;
 
--- Log successful initialization
-DO $$
-    BEGIN
-        RAISE NOTICE 'Database schemas initialized successfully';
-        RAISE NOTICE '  - platform_core_game_registry';
-        RAISE NOTICE '  - platform_core_player';
-        RAISE NOTICE '  - platform_core_store';
-    END $$;
+-- Schema initialization complete
+-- Schemas created: platform_core_game_registry, platform_core_player, platform_core_store
