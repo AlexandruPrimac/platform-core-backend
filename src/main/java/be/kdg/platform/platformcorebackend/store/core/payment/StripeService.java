@@ -1,8 +1,11 @@
 package be.kdg.platform.platformcorebackend.store.core.payment;
 
 import com.stripe.Stripe;
+import com.stripe.exception.SignatureVerificationException;
 import com.stripe.exception.StripeException;
+import com.stripe.model.Event;
 import com.stripe.model.checkout.Session;
+import com.stripe.net.Webhook;
 import com.stripe.param.checkout.SessionCreateParams;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -17,26 +20,35 @@ import java.math.BigDecimal;
 @Service
 public class StripeService {
 
+    private final String webhookSecret;
+
     /// Initializes the Stripe API with the provided secret key. (I store it in .env locally and I added paulschwarz:spring-dotenv dependency, to reference it here)
-    public StripeService(@Value("${stripe.api.key}") String apiKey) {
+    public StripeService(
+            @Value("${STRIPE_API_KEY}") String apiKey,
+            @Value("${STRIPE_WEBHOOK_SECRET:}") String webhookSecret) {
         Stripe.apiKey = apiKey;
+        this.webhookSecret = webhookSecret;
     }
 
     /**
      * Creates a new Stripe checkout session for an order.
      *
      * @param basketId    the ID of the order to be paid
+     * @param playerId    the ID of the player making the purchase
      * @param totalPrice the total price of the order
-     * @param email      the customer's email address
+     * @param description description of the items being purchased
      * @return a URL that redirects the customer to Stripe's hosted checkout page
      * @throws RuntimeException if session creation fails
      */
-    public String createCheckoutSession(String basketId, BigDecimal totalPrice, String email) {
+    public String createCheckoutSession(String basketId, String playerId, BigDecimal totalPrice, String description) {
         try {
             SessionCreateParams params = SessionCreateParams.builder()
                     .setMode(SessionCreateParams.Mode.PAYMENT)
                     .setSuccessUrl("http://localhost:5173/success?orderId=" + basketId + "&session_id={CHECKOUT_SESSION_ID}")
                     .setCancelUrl("http://localhost:5173/cancel")
+                    // Add metadata to retrieve in webhook
+                    .putMetadata("basketId", basketId)
+                    .putMetadata("playerId", playerId)
                     .addLineItem(
                             SessionCreateParams.LineItem.builder()
                                     .setQuantity(1L)
@@ -47,6 +59,7 @@ public class StripeService {
                                                     .setProductData(
                                                             SessionCreateParams.LineItem.PriceData.ProductData.builder()
                                                                     .setName("Order " + basketId)
+                                                                    .setDescription(description)
                                                                     .build()
                                                     )
                                                     .build()
@@ -60,5 +73,20 @@ public class StripeService {
         } catch (StripeException e) {
             throw new RuntimeException("Failed to create Stripe session", e);
         }
+    }
+
+    /**
+     * Verifies the Stripe webhook signature and constructs the event.
+     *
+     * @param payload the raw payload from the webhook request
+     * @param sigHeader the Stripe-Signature header value
+     * @return the verified Event object
+     * @throws SignatureVerificationException if signature verification fails
+     */
+    public Event constructEvent(String payload, String sigHeader) throws SignatureVerificationException {
+        if (webhookSecret == null || webhookSecret.isEmpty()) {
+            throw new IllegalStateException("Stripe webhook secret is not configured");
+        }
+        return Webhook.constructEvent(payload, sigHeader, webhookSecret);
     }
 }

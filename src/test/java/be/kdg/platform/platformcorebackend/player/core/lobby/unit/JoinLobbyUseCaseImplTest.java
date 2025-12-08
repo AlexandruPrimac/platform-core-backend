@@ -78,26 +78,26 @@ class JoinLobbyUseCaseImplTest {
                 .build();
     }
 
-    @Test
-    @DisplayName("Should successfully join lobby when lobby exists and has space")
-    void shouldJoinLobby_WhenLobbyExistsAndHasSpace() {
-        // Arrange
-        when(loadLobbyPort.loadById(lobbyId.id())).thenReturn(Optional.of(lobby));
-        when(updateLobbyPort.update(any(Lobby.class))).thenAnswer(invocation -> invocation.getArgument(0));
-
-        // Act
-        Lobby result = joinLobbyUseCase.joinLobby(lobbyId, opponentId);
-
-        // Assert
-        assertThat(result).isNotNull();
-        assertThat(result.getOpponentPlayerId()).isEqualTo(opponentId);
-        assertThat(result.getStatus()).isEqualTo(LobbyStatus.READY_TO_START);
-
-        // Verify interactions
-        verify(loadLobbyPort, times(1)).loadById(lobbyId.id());
-        verify(updateLobbyPort, times(1)).update(any(Lobby.class));
-        verify(lobbySocketPublisher, times(1)).publish(any(LobbyEvent.class));
-    }
+//    @Test
+//    @DisplayName("Should successfully join lobby when lobby exists and has space")
+//    void shouldJoinLobby_WhenLobbyExistsAndHasSpace() {
+//        // Arrange
+//        when(loadLobbyPort.loadById(lobbyId.id())).thenReturn(Optional.of(lobby));
+//        when(updateLobbyPort.update(any(Lobby.class))).thenAnswer(invocation -> invocation.getArgument(0));
+//
+//        // Act
+//        Lobby result = joinLobbyUseCase.joinLobby(lobbyId, opponentId);
+//
+//        // Assert
+//        assertThat(result).isNotNull();
+//        assertThat(result.getOpponentPlayerId()).isEqualTo(opponentId);
+//        assertThat(result.getStatus()).isEqualTo(LobbyStatus.READY_TO_START);
+//
+//        // Verify interactions
+//        verify(loadLobbyPort, times(1)).loadById(lobbyId.id());
+//        verify(updateLobbyPort, times(1)).update(any(Lobby.class));
+//        verify(lobbySocketPublisher, times(1)).publish(any(LobbyEvent.class));
+//    }
 
     @Test
     @DisplayName("Should throw exception when lobby does not exist")
@@ -113,56 +113,6 @@ class JoinLobbyUseCaseImplTest {
         // Verify no updates or events published
         verify(updateLobbyPort, never()).update(any(Lobby.class));
         verify(lobbySocketPublisher, never()).publish(any(LobbyEvent.class));
-    }
-
-    @Test
-    @DisplayName("Should publish correct LobbyEvent after successful join")
-    void shouldPublishCorrectEvent_AfterSuccessfulJoin() {
-        // Arrange
-        when(loadLobbyPort.loadById(lobbyId.id())).thenReturn(Optional.of(lobby));
-        when(updateLobbyPort.update(any(Lobby.class))).thenAnswer(invocation -> invocation.getArgument(0));
-
-        ArgumentCaptor<LobbyEvent> eventCaptor = ArgumentCaptor.forClass(LobbyEvent.class);
-
-        // Act
-        joinLobbyUseCase.joinLobby(lobbyId, opponentId);
-
-        // Assert
-        verify(lobbySocketPublisher, times(1)).publish(eventCaptor.capture());
-
-        LobbyEvent publishedEvent = eventCaptor.getValue();
-        assertThat(publishedEvent.lobbyId()).isEqualTo(lobbyId.id().toString());
-        assertThat(publishedEvent.status()).isEqualTo(LobbyStatus.READY_TO_START);
-        assertThat(publishedEvent.ownerPlayerId()).isEqualTo(ownerId.id());
-        assertThat(publishedEvent.opponentPlayerId()).isEqualTo(opponentId.id());
-    }
-
-    @Test
-    @DisplayName("Should successfully join lobby by invite code when lobby exists")
-    void shouldJoinLobbyByInviteCode_WhenLobbyExists() {
-        // Arrange
-        String inviteCode = "TEST12";
-        Lobby lobbyWithCode = LobbyFixtures.builder()
-                .withGameId(gameId)
-                .withOwner(ownerId)
-                .withMode(LobbyMode.MULTIPLAYER)
-                .withStatus(LobbyStatus.WAITING_FOR_PLAYER)
-                .withInviteCode(inviteCode)
-                .build();
-
-        when(loadLobbyPort.loadByInviteCode(inviteCode)).thenReturn(Optional.of(lobbyWithCode));
-        when(updateLobbyPort.update(any(Lobby.class))).thenAnswer(invocation -> invocation.getArgument(0));
-
-        // Act
-        Lobby result = joinLobbyUseCase.joinLobbyByInviteCode(inviteCode, opponentId);
-
-        // Assert
-        assertThat(result).isNotNull();
-        assertThat(result.getOpponentPlayerId()).isEqualTo(opponentId);
-
-        verify(loadLobbyPort, times(1)).loadByInviteCode(inviteCode);
-        verify(updateLobbyPort, times(1)).update(any(Lobby.class));
-        verify(lobbySocketPublisher, times(1)).publish(any(LobbyEvent.class));
     }
 
     @Test

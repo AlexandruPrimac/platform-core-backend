@@ -2,6 +2,9 @@ package be.kdg.platform.platformcorebackend.store.adapater.in;
 
 import be.kdg.platform.platformcorebackend.store.port.in.payment.CreatePaymentSessionUseCase;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -37,10 +40,16 @@ public class PaymentController {
      * checkout page.
      */
     @PostMapping("/{basketId}/session")
-    public ResponseEntity<?> createPaymentSession(@PathVariable String basketId) {
+    @PreAuthorize("hasAuthority('player')")
+    public ResponseEntity<?> createPaymentSession(
+            @PathVariable String basketId,
+            @AuthenticationPrincipal Jwt jwt) {
         try {
+            /// Extract player ID from JWT token
+            String playerId = jwt.getSubject();
+
             /// Create a payment session for the provided order ID
-            String checkoutUrl = createPaymentSessionUseCase.createPaymentSession(basketId);
+            String checkoutUrl = createPaymentSessionUseCase.createPaymentSession(basketId, playerId);
 
             /// Return the payment URL in a JSON response
             return ResponseEntity.ok(Map.of("url", checkoutUrl));

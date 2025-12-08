@@ -1,5 +1,6 @@
 package be.kdg.platform.platformcorebackend.player.adapter.in.websocket;
 
+import be.kdg.platform.platformcorebackend.player.domain.enums.AIDifficulty;
 import be.kdg.platform.platformcorebackend.player.domain.enums.LobbyMode;
 
 /**
@@ -17,10 +18,11 @@ import be.kdg.platform.platformcorebackend.player.domain.enums.LobbyMode;
  *
  * <pre>{@code
  * interface LobbyClientMessage {
- *   type: "JOIN_LOBBY" | "SET_MODE" | "START_GAME";
+ *   type: "JOIN_LOBBY" | "SET_MODE" | "SET_AI_DIFFICULTY" | "START_GAME";
  *   payload: {
  *     lobbyId: string;
  *     mode?: "UNDECIDED" | "AI" | "MULTIPLAYER";
+ *     aiDifficulty?: "NON" | "EASY" | "MEDIUM" | "HARD" | "VERY_HARD";
  *   };
  * }
  * }</pre>
@@ -37,9 +39,11 @@ public record LobbyClientMessage(
      *
      * @param lobbyId the unique identifier of the lobby (may be redundant with path variable)
      * @param mode the lobby mode to set (only applicable for SET_MODE command type)
+     * @param aiDifficulty the AI difficulty level to set (only applicable for SET_AI_DIFFICULTY command type)
      */
     public record Payload(
             String lobbyId,
-            LobbyMode mode
+            LobbyMode mode,
+            AIDifficulty aiDifficulty
     ) {}
 }
