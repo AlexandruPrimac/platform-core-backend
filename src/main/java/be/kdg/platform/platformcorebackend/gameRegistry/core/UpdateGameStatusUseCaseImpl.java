@@ -5,8 +5,8 @@ import be.kdg.platform.platformcorebackend.gameRegistry.domain.valueObjects.Game
 import be.kdg.platform.platformcorebackend.gameRegistry.port.in.UpdateGameStatusCommand;
 import be.kdg.platform.platformcorebackend.gameRegistry.port.in.UpdateGameStatusUseCase;
 import be.kdg.platform.platformcorebackend.gameRegistry.port.out.GameRegistryPort;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -17,14 +17,18 @@ import org.springframework.transaction.annotation.Transactional;
  * and persisting the changes.
  * </p>
  */
-
-@Slf4j
 @Service
-@RequiredArgsConstructor
 public class UpdateGameStatusUseCaseImpl implements UpdateGameStatusUseCase {
+
+    private static final Logger log = LoggerFactory.getLogger(UpdateGameStatusUseCaseImpl.class);
 
     public static final String CLASS_NAME = UpdateGameStatusUseCaseImpl.class.getName();
     private final GameRegistryPort gameRegistryPort;
+
+    // Explicit constructor replacing @RequiredArgsConstructor
+    public UpdateGameStatusUseCaseImpl(GameRegistryPort gameRegistryPort) {
+        this.gameRegistryPort = gameRegistryPort;
+    }
 
     @Override
     @Transactional

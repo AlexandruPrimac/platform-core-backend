@@ -13,4 +13,5 @@ public interface GameRegistryPort {
 
     Optional<Game> loadById(GameId id);
     List<Game> loadByDeveloperId(DeveloperId developerId);
+    List<Game> loadAllActiveGames();
 }
