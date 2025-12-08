@@ -20,6 +20,7 @@ import java.util.Map;
 @RequiredArgsConstructor
 public class KeycloakAdminClientImpl implements KeycloakAdminClient {
 
+    // This is the WebClient bean with baseUrl = props.getServerUrl()
     private final WebClient webClient;
     private final KeycloakAdminProperties props;
 
@@ -27,20 +28,17 @@ public class KeycloakAdminClientImpl implements KeycloakAdminClient {
     public void addRealmRoleToUser(String keycloakUserId, String roleName) {
         String token = getAdminToken();
 
-
         log.debug("[KC] Client Id: {}", props.getClientId());
-        log.debug("[KC] Client Secret: {}", props.getClientSecret());
         log.debug("[KC] Client Realm: {}", props.getRealm());
-        log.debug("[KC] Client ServerURL: {}", props.getServerUrl());
+        log.debug("[KC] Client ServerURL (baseUrl): {}", props.getServerUrl());
 
         Map<String, Object> roleRepresentation = getRoleRepresentation(roleName, token);
 
-        String url = props.getServerUrl()
-                + "/admin/realms/" + props.getRealm()
+        String path = "/admin/realms/" + props.getRealm()
                 + "/users/" + keycloakUserId + "/role-mappings/realm";
 
         webClient.post()
-                .uri(url)
+                .uri(path)
                 .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
                 .contentType(MediaType.APPLICATION_JSON)
                 .bodyValue(List.of(roleRepresentation))
@@ -54,18 +52,16 @@ public class KeycloakAdminClientImpl implements KeycloakAdminClient {
         String token = getAdminToken();
 
         log.debug("[KC] Client Id: {}", props.getClientId());
-        log.debug("[KC] Client Secret: {}", props.getClientSecret());
         log.debug("[KC] Client Realm: {}", props.getRealm());
-        log.debug("[KC] Client ServerURL: {}", props.getServerUrl());
+        log.debug("[KC] Client ServerURL (baseUrl): {}", props.getServerUrl());
 
         Map<String, Object> roleRepresentation = getRoleRepresentation(roleName, token);
 
-        String url = props.getServerUrl()
-                + "/admin/realms/" + props.getRealm()
+        String path = "/admin/realms/" + props.getRealm()
                 + "/users/" + keycloakUserId + "/role-mappings/realm";
 
         webClient.method(HttpMethod.DELETE)
-                .uri(url)
+                .uri(path)
                 .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
                 .contentType(MediaType.APPLICATION_JSON)
                 .bodyValue(List.of(roleRepresentation))
@@ -75,9 +71,10 @@ public class KeycloakAdminClientImpl implements KeycloakAdminClient {
     }
 
     private String getAdminToken() {
-        String tokenUrl = props.getServerUrl()
-                + "/realms/" + props.getRealm()
+        String path = "/realms/" + props.getRealm()
                 + "/protocol/openid-connect/token";
+
+        log.debug("[KC] Requesting admin token at path: {}", path);
 
         MultiValueMap<String, String> form = new LinkedMultiValueMap<>();
         form.add("grant_type", "client_credentials");
@@ -85,7 +82,7 @@ public class KeycloakAdminClientImpl implements KeycloakAdminClient {
         form.add("client_secret", props.getClientSecret());
 
         return webClient.post()
-                .uri(tokenUrl)
+                .uri(path)
                 .contentType(MediaType.APPLICATION_FORM_URLENCODED)
                 .body(BodyInserters.fromFormData(form))
                 .retrieve()
@@ -95,12 +92,13 @@ public class KeycloakAdminClientImpl implements KeycloakAdminClient {
     }
 
     private Map<String, Object> getRoleRepresentation(String roleName, String token) {
-        String url = props.getServerUrl()
-                + "/admin/realms/" + props.getRealm()
+        String path = "/admin/realms/" + props.getRealm()
                 + "/roles/" + roleName;
 
+        log.debug("[KC] Fetching role representation from path: {}", path);
+
         return webClient.get()
-                .uri(url)
+                .uri(path)
                 .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
                 .retrieve()
                 .bodyToMono(Map.class)
