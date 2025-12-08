@@ -17,7 +17,6 @@ public class KeycloakAdminProperties {
 
     private static final String CLASS_NAME = KeycloakAdminProperties.class.getSimpleName();
 
-
     private String serverUrl;
     private String realm;
     private String clientId;
