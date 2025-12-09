@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project version="4">
   <component name="DataSourcePerFileMappings">
-    <file url="file://$APPLICATION_CONFIG_DIR$/consoles/db/549712ec-e4e3-47ff-8c86-05c613c49e53/console.sql" value="549712ec-e4e3-47ff-8c86-05c613c49e53" />
     <file url="file://$PROJECT_DIR$/infrastructure/init-scripts/sql/insert/PopulateStoreCatalog.sql" value="db06b9fc-51fb-4f97-a015-354290176935" />
     <file url="file://$PROJECT_DIR$/infrastructure/init-scripts/sql/insert/populateGameCatalog_Player.sql" value="db06b9fc-51fb-4f97-a015-354290176935" />
     <file url="file://$PROJECT_DIR$/infrastructure/init-scripts/sql/insert/populateGameLibrary.sql" value="db06b9fc-51fb-4f97-a015-354290176935" />

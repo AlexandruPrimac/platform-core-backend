@@ -69,12 +69,6 @@ services:
       - "${KEYCLOAK_PORT}:8080"
     depends_on:
       - idp_mysql
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8080/health/ready"]
-      interval: 10s
-      timeout: 5s
-      retries: 10
-      start_period: 60s
     networks:
       - kc
       - backend
@@ -127,12 +121,9 @@ services:
       # Stripe
       STRIPE_API_KEY: ${STRIPE_API_KEY}
     depends_on:
-      app_postgres_live:
-        condition: service_started
-      idp_keycloak:
-        condition: service_healthy
-      app_rabbitmq:
-        condition: service_started
+      - app_postgres_live
+      - idp_keycloak
+      - app_rabbitmq
     networks:
       - backend
       - kc
