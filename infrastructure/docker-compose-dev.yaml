@@ -1,0 +1,80 @@
+name: banditgames_platformcorebackend_dev
+
+services:
+  # ------------------------
+  # DEVELOPMENT DATABASE
+  # ------------------------
+  app_postgres_dev:
+    image: postgres:17.6-alpine
+    restart: no
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+      PGDATA: /var/lib/postgresql/data/pgdata
+    ports:
+      - "${POSTGRES_PORT}:5432"
+    networks:
+      - backend_dev
+    volumes:
+      - ./postgresql/data:/var/lib/postgresql
+      - ./init-scripts/sql:/docker-entrypoint-initdb.d/
+
+  # ------------------------
+  # LOCAL KEYCLOAK (for dev)
+  # ------------------------
+  idp_mysql:
+    image: mysql:9.0.1
+    volumes:
+      - ./idp_mysql_data:/var/lib/mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+    ports:
+      - "${MYSQL_PORT}:3306"
+    networks:
+      - kc_dev
+
+  idp_keycloak:
+    image: quay.io/keycloak/keycloak:26.3
+    environment:
+      KEYCLOAK_ADMIN: ${KEYCLOAK_ADMIN}
+      KEYCLOAK_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD}
+      KC_DB: ${KC_DB}
+      KC_DB_URL_HOST: ${KC_DB_URL_HOST}
+      KC_DB_URL_DATABASE: ${KC_DB_URL_DATABASE}
+      KC_DB_USERNAME: ${KC_DB_USERNAME}
+      KC_DB_PASSWORD: ${KC_DB_PASSWORD}
+      KC_HEALTH_ENABLED: true
+    command: start-dev
+    ports:
+      - "${KEYCLOAK_PORT}:8080"
+    depends_on:
+      - idp_mysql
+    networks:
+      - kc_dev
+
+  # ------------------------
+  # MESSAGE BROKER (for dev)
+  # ------------------------
+  app_rabbitmq:
+    image: rabbitmq:3.13-management
+    restart: no
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD}
+    ports:
+      - "${RABBITMQ_PORT_AMQP}:5672"
+      - "${RABBITMQ_PORT_HTTP}:15672"
+    networks:
+      - backend_dev
+
+networks:
+  kc_dev:
+    name: kc-network-dev
+    driver: bridge
+  backend_dev:
+    name: back-network-dev
+    driver: bridge

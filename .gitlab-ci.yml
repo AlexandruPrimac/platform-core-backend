@@ -31,6 +31,9 @@ test-job:
   variables:
     DOCKER_HOST: "tcp://docker:2375"
     DOCKER_TLS_CERTDIR: ""
+    # Pass secrets to tests if needed
+    STRIPE_API_KEY: ${STRIPE_API_KEY}
+    KEYCLOAK_ADMIN_CLIENT_SECRET_CLOUD: ${KEYCLOAK_ADMIN_CLIENT_SECRET_CLOUD}
   script:
     - ./gradlew test
 
@@ -54,7 +57,12 @@ package-job:
 docker-build:
   stage: docker-build
   image: $DEFAULT_IMAGE_NAME
+  variables:
+    # Pass secrets to JIB build (will be baked into the image as ENV vars if configured)
+    STRIPE_API_KEY: ${STRIPE_API_KEY}
+    KEYCLOAK_ADMIN_CLIENT_SECRET_CLOUD: ${KEYCLOAK_ADMIN_CLIENT_SECRET_CLOUD}
   script:
+    # Build and push Docker image with JIB
     - ./gradlew jib
   rules:
     - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
