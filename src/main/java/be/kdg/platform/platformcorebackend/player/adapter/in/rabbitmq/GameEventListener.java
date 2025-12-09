@@ -192,6 +192,8 @@ public class GameEventListener {
         List<Map<String, Object>> achievements =
                 (List<Map<String, Object>>) payload.get("achievements");
 
+        String gameId = (String) payload.get("gameId");
+
         if (achievements == null || achievements.isEmpty()) {
             return;
         }
@@ -201,8 +203,8 @@ public class GameEventListener {
             String achievementId = (String) achievement.get("achievementId");
             String unlockedAt = (String) achievement.get("unlockedAt");
 
-            log.info("[{}] Player {} unlocked achievement: {}",
-                    CLASS_NAME, playerIdStr, achievementId);
+            log.info("[{}] Player {} unlocked achievement: {} for game {}",
+                    CLASS_NAME, playerIdStr, achievementId, gameId);
 
             // TODO: Save achievement to database
             // achievementService.unlockAchievement(playerId, achievementId, unlockedAt);
