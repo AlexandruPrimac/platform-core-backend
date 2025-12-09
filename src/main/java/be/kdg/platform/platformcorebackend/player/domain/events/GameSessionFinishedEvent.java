@@ -1,0 +1,31 @@
+package be.kdg.platform.platformcorebackend.player.domain.events;
+
+import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.GameId;
+import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.GameMatchId;
+import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.PlayerId;
+
+import java.time.Instant;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * Domain event published when a game session is finished.
+ * Used to trigger statistics tracking and other post-game processing.
+ */
+public record GameSessionFinishedEvent(
+        GameMatchId gameMatchId,
+        GameId gameId,
+        List<PlayerId> playerIds,
+        PlayerId winnerId, // null for draws
+        Instant startedAt,
+        Instant finishedAt,
+        Map<String, Object> stats
+) {
+    public boolean isDraw() {
+        return winnerId == null;
+    }
+
+    public boolean didPlayerWin(PlayerId playerId) {
+        return winnerId != null && winnerId.equals(playerId);
+    }
+}
