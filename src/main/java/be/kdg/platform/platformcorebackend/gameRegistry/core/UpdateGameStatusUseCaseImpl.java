@@ -1,6 +1,9 @@
 package be.kdg.platform.platformcorebackend.gameRegistry.core;
 
+import be.kdg.platform.platformcorebackend.common.events.GameApprovedEvent;
+import be.kdg.platform.platformcorebackend.common.events.SpringDomainEventPublisher;
 import be.kdg.platform.platformcorebackend.gameRegistry.domain.aggregate.Game;
+import be.kdg.platform.platformcorebackend.gameRegistry.domain.enums.GameStatus;
 import be.kdg.platform.platformcorebackend.gameRegistry.domain.valueObjects.GameId;
 import be.kdg.platform.platformcorebackend.gameRegistry.port.in.UpdateGameStatusCommand;
 import be.kdg.platform.platformcorebackend.gameRegistry.port.in.UpdateGameStatusUseCase;
@@ -10,21 +13,24 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
+
 /**
  * Implementation of the {@link UpdateGameStatusUseCase}.
  * <p>
  * Handles the loading of the aggregate, invoking the status update logic,
- * and persisting the changes.
+ * persisting the changes, and publishing events for synchronization.
  * </p>
  */
-
 @Slf4j
 @Service
 @RequiredArgsConstructor
 public class UpdateGameStatusUseCaseImpl implements UpdateGameStatusUseCase {
 
     public static final String CLASS_NAME = UpdateGameStatusUseCaseImpl.class.getName();
+
     private final GameRegistryPort gameRegistryPort;
+    private final SpringDomainEventPublisher eventPublisher;
 
     @Override
     @Transactional
@@ -41,6 +47,27 @@ public class UpdateGameStatusUseCaseImpl implements UpdateGameStatusUseCase {
         Game updatedGame = gameRegistryPort.save(game);
 
         log.info("[{}] Game {} status updated to {}", CLASS_NAME, gameId.id(), updatedGame.getStatus());
+
+
+        // If the game is now ACTIVE, publish an event so the Store Module can copy it.
+        if (updatedGame.getStatus() == GameStatus.ACTIVE) {
+            log.info("[{}] Game is ACTIVE. Publishing event to sync Store Catalog...", CLASS_NAME);
+
+            GameApprovedEvent event = new GameApprovedEvent(
+                    updatedGame.getId().id(),
+                    updatedGame.getDeveloperId().id(),
+                    updatedGame.getName(),
+                    updatedGame.getDescription(),
+                    updatedGame.getRules(),
+                    updatedGame.getGenre(),
+                    updatedGame.getPrice(),
+                    updatedGame.getIconUrl(),
+                    Instant.now()
+            );
+
+            eventPublisher.publish(event);
+        }
+
         return updatedGame;
     }
 }

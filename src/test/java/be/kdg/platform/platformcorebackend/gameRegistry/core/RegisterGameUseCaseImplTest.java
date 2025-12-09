@@ -29,7 +29,7 @@ class RegisterGameUseCaseImplTest {
     private RegisterGameUseCaseImpl registerGameUseCase;
 
     @Test
-    void registerGame_shouldCreateAndSaveActiveGameWithChannels() {
+    void registerGame_shouldCreateAndSaveDisabledGameWithChannels() {
         // Arrange
         UUID devId = UUID.randomUUID();
         RegisterGameCommand command = new RegisterGameCommand(
@@ -58,8 +58,8 @@ class RegisterGameUseCaseImplTest {
         assertThat(result.getDeveloperId().id()).isEqualTo(devId);
         assertThat(result.getPrice()).isEqualTo(BigDecimal.TEN);
 
-        // 2. Verify Status (Must be ACTIVE by default)
-        assertThat(result.getStatus()).isEqualTo(GameStatus.ACTIVE);
+        // 2. Verify Status (Must be DISABLED by default waiting for Admin approval)
+        assertThat(result.getStatus()).isEqualTo(GameStatus.DISABLED);
 
         // 3. Verify Channels
         assertThat(result.getInboundChannel()).isEqualTo("game.connect4.in");
@@ -70,7 +70,7 @@ class RegisterGameUseCaseImplTest {
         verify(gameRegistryPort).save(captor.capture());
 
         Game saved = captor.getValue();
-        assertThat(saved.getId()).isNotNull(); // ID should be generated
-        assertThat(saved.getStatus()).isEqualTo(GameStatus.ACTIVE);
+        assertThat(saved.getId()).isNotNull();
+        assertThat(saved.getStatus()).isEqualTo(GameStatus.DISABLED);
     }
 }
