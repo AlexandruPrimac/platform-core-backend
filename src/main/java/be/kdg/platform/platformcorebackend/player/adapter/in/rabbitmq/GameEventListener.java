@@ -1,11 +1,13 @@
 package be.kdg.platform.platformcorebackend.player.adapter.in.rabbitmq;
 
+import be.kdg.platform.platformcorebackend.player.adapter.in.request.gameSession.FinishGameSessionRequest;
 import be.kdg.platform.platformcorebackend.player.domain.aggregate.GameMessage;
 import be.kdg.platform.platformcorebackend.player.domain.aggregate.GameSession;
 import be.kdg.platform.platformcorebackend.player.domain.enums.GameMessageType;
 import be.kdg.platform.platformcorebackend.player.domain.valueObjects.GameSessionPlayer;
 import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.GameMatchId;
 import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.PlayerId;
+import be.kdg.platform.platformcorebackend.player.port.in.gameSession.FinishGameSessionUseCase;
 import be.kdg.platform.platformcorebackend.player.port.out.gameSession.LoadGameSessionPort;
 import be.kdg.platform.platformcorebackend.player.port.out.gameSession.UpdateGameSessionPort;
 import be.kdg.platform.platformcorebackend.player.adapter.out.lobby.LobbySocketPublisher;
@@ -36,6 +38,7 @@ public class GameEventListener {
     private final LoadGameSessionPort loadGameSessionPort;
     private final UpdateGameSessionPort updateGameSessionPort;
     private final SimpMessagingTemplate messagingTemplate;
+    private final FinishGameSessionUseCase finishGameSessionUseCase;
 
     /**
      * Listens to the inbound queue for messages from Python games.
@@ -164,20 +167,20 @@ public class GameEventListener {
         String outcome = (String) message.getPayload().get("outcome");
         Map<String, Object> stats = (Map<String, Object>) message.getPayload().get("stats");
         Map<String, Object> winnerData = (Map<String, Object>) message.getPayload().get("winner");
+        String winnerId = (String) winnerData.get("playerId");
+
+        log.debug("[{}] Outputs {}, {}, {}", CLASS_NAME, outcome, stats, winnerData);
 
         // 3. Update session with results
-        PlayerId winnerId = winnerData != null
-                ? new PlayerId(UUID.fromString((String) winnerData.get("playerId")))
-                : null;
-
-        session.finish(outcome, winnerId, stats);
-        updateGameSessionPort.update(session);
+        FinishGameSessionRequest request = new FinishGameSessionRequest(outcome, winnerId, stats);
+        finishGameSessionUseCase.finish(matchId, request);
 
         // 4. Process achievements (if any)
         processAchievements(message.getPayload());
 
         // 5. Notify frontend
         notifyGameEnded(session, outcome, stats);
+
 
         log.info("[{}] Game {} ended with outcome: {}", CLASS_NAME, matchId, outcome);
     }
