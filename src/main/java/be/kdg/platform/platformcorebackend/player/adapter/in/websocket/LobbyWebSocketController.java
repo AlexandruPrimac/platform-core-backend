@@ -11,6 +11,7 @@ import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.LobbyI
 import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.PlayerId;
 import be.kdg.platform.platformcorebackend.player.port.in.gameSession.CreateGameSessionCommand;
 import be.kdg.platform.platformcorebackend.player.port.in.gameSession.CreateGameSessionUseCase;
+import be.kdg.platform.platformcorebackend.player.port.in.lobby.ChooseAIDifficultyUseCase;
 import be.kdg.platform.platformcorebackend.player.port.in.lobby.ChooseLobbyModeUseCase;
 import be.kdg.platform.platformcorebackend.player.port.in.lobby.GetLobbyUseCase;
 import be.kdg.platform.platformcorebackend.player.port.in.lobby.JoinLobbyUseCase;
@@ -59,6 +60,7 @@ public class LobbyWebSocketController {
     public static final String CLASS_NAME = LobbyWebSocketController.class.getName();
 
     private final ChooseLobbyModeUseCase chooseLobbyModeUseCase;
+    private final ChooseAIDifficultyUseCase chooseAIDifficultyUseCase;
     private final JoinLobbyUseCase joinLobbyUseCase;
     private final LobbySocketPublisher lobbySocketPublisher;
     private final GetLobbyUseCase getLobbyUseCase;
@@ -73,7 +75,8 @@ public class LobbyWebSocketController {
      * <ul>
      *     <li>JOIN_LOBBY - Player joins an existing lobby</li>
      *     <li>SET_MODE - Lobby owner changes the game mode</li>
-     *     <li>START_GAME - Initiates game session creation (TODO)</li>
+     *     <li>SET_AI_DIFFICULTY - Lobby owner sets the AI difficulty level</li>
+     *     <li>START_GAME - Initiates game session creation</li>
      * </ul>
      * </p>
      *
@@ -102,6 +105,7 @@ public class LobbyWebSocketController {
         switch (type) {
             case "JOIN_LOBBY" -> handleJoinLobby(lid, playerId);
             case "SET_MODE" -> handleSetMode(lid, playerId, message);
+            case "SET_AI_DIFFICULTY" -> handleSetAIDifficulty(lid, playerId, message);
             case "START_GAME" -> handleStartGame(lid, playerId);
             default -> log.warn("[{}] Unknown lobby WS command type '{}'", CLASS_NAME, type);
         }
@@ -131,6 +135,7 @@ public class LobbyWebSocketController {
                     null,
                     lobby.getStatus(),
                     lobby.getMode(),
+                    lobby.getAidifficulty(),
                     lobby.getOwnerPlayerId().id(),
                     lobby.getOpponentPlayerId() != null ? lobby.getOpponentPlayerId().id() : null,
                     null,
@@ -184,6 +189,7 @@ public class LobbyWebSocketController {
                 null,
                 lobby.getStatus(),
                 lobby.getMode(),
+                lobby.getAidifficulty(),
                 lobby.getOwnerPlayerId().id(),
                 lobby.getOpponentPlayerId() != null ? lobby.getOpponentPlayerId().id() : null,
                 null,
@@ -191,6 +197,61 @@ public class LobbyWebSocketController {
         );
 
         lobbySocketPublisher.publish(event);
+    }
+
+    /**
+     * Handles "SET_AI_DIFFICULTY" messages sent from the lobby UI.
+     *
+     * <p>Flow:</p>
+     * <ol>
+     *     <li>Validate requester (must be owner) via {@link ChooseAIDifficultyUseCase}</li>
+     *     <li>Let the domain {@link Lobby} decide the new AI difficulty</li>
+     *     <li>Persist changes via repository ports</li>
+     *     <li>Publish a {@link LobbyEvent} over WebSocket so all clients update</li>
+     * </ol>
+     *
+     * @param lobbyId the unique identifier of the lobby
+     * @param requesterId the unique identifier of the player requesting the difficulty change
+     * @param message the WebSocket message containing the new AI difficulty
+     */
+    private void handleSetAIDifficulty(LobbyId lobbyId, PlayerId requesterId, LobbyClientMessage message) {
+        var difficulty = message.payload() != null ? message.payload().aiDifficulty() : null;
+
+        if (difficulty == null) {
+            log.warn("[{}] Ignoring SET_AI_DIFFICULTY with null difficulty for lobby {}", CLASS_NAME, lobbyId.id());
+            return;
+        }
+
+        log.debug("[{}] Player {} sets AI difficulty {} for lobby {} via WebSocket",
+                CLASS_NAME, requesterId.id(), difficulty, lobbyId.id());
+
+        try {
+            Lobby lobby = chooseAIDifficultyUseCase.chooseDifficulty(lobbyId, requesterId, difficulty.name());
+
+            LobbyEvent event = new LobbyEvent(
+                    lobby.getId().id().toString(),
+                    null,
+                    lobby.getStatus(),
+                    lobby.getMode(),
+                    lobby.getAidifficulty(),
+                    lobby.getOwnerPlayerId().id(),
+                    lobby.getOpponentPlayerId() != null ? lobby.getOpponentPlayerId().id() : null,
+                    null,
+                    null
+            );
+
+            lobbySocketPublisher.publish(event);
+
+            log.info("[{}] AI difficulty set to {} for lobby {} by player {}",
+                    CLASS_NAME, difficulty, lobbyId.id(), requesterId.id());
+
+        } catch (IllegalStateException e) {
+            log.warn("[{}] Failed to set AI difficulty for lobby {}: {}",
+                    CLASS_NAME, lobbyId.id(), e.getMessage());
+        } catch (Exception e) {
+            log.error("[{}] Unexpected error setting AI difficulty for lobby {}: {}",
+                    CLASS_NAME, lobbyId.id(), e.getMessage(), e);
+        }
     }
 
     /**

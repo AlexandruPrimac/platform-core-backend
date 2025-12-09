@@ -61,6 +61,70 @@ services:
     networks:
       - backend
 
+  app_backend:
+    image: registry.gitlab.com/kdg-ti/inf-curriculum/domain-integration/integration-5/2025-2026/team1/platform-core-backend:latest
+    container_name: app_backend
+    restart: no
+    depends_on:
+      - app_postgres
+      - app_rabbitmq
+      - idp_keycloak
+    environment:
+      # Use docker profile
+      SPRING_PROFILES_ACTIVE: docker
+
+      # === DATABASE - ADD THESE ===
+      SPRING_DATASOURCE_URL: jdbc:postgresql://app_postgres:5432/${POSTGRES_DB}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+      SPRING_DATASOURCE_DRIVER_CLASS_NAME: org.postgresql.Driver
+
+      # === RABBITMQ ===
+      SPRING_RABBITMQ_HOST: app_rabbitmq
+      SPRING_RABBITMQ_PORT: 5672
+      SPRING_RABBITMQ_USERNAME: ${RABBITMQ_USER}
+      SPRING_RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD}
+
+      # === KEYCLOAK ===
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: http://idp_keycloak:8080/realms/${KEYCLOAK_REALM}
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://idp_keycloak:8080/realms/${KEYCLOAK_REALM}/protocol/openid-connect/certs
+
+      KEYCLOAK_ADMIN_SERVER_URL: http://idp_keycloak:8080
+      KEYCLOAK_ADMIN_REALM: ${KEYCLOAK_REALM}
+      KEYCLOAK_ADMIN_CLIENT_ID: ${KEYCLOAK_ADMIN_CLIENT_ID}
+      KEYCLOAK_ADMIN_CLIENT_SECRET: ${KEYCLOAK_ADMIN_CLIENT_SECRET}
+
+      # === STRIPE ===
+      STRIPE_API_KEY: ${STRIPE_API_KEY}
+      STRIPE_SUCCESS_URL: ${STRIPE_SUCCESS_URL}
+      STRIPE_CANCEL_URL: ${STRIPE_CANCEL_URL}
+
+    ports:
+      - "8080:8080"
+    networks:
+      - backend
+      - kc
+
+  app_frontend:
+    image: registry.gitlab.com/kdg-ti/inf-curriculum/domain-integration/integration-5/2025-2026/team1/frontend:latest
+    container_name: app_frontend
+    restart: no
+    depends_on:
+      - app_backend
+      - idp_keycloak
+    environment:
+      VITE_KC_URL: "http://localhost:8180"
+      VITE_KC_REALM: "platform-core"
+      VITE_KC_CLIENT_ID: "react-client"
+      VITE_BACKEND_URL: "http://localhost:8080"
+      VITE_API_URL: "http://localhost:8080"
+      VITE_WS_URL: "ws://localhost:8080/ws"
+    ports:
+      - "5173:5173"
+    networks:
+      - backend
+      - kc
+
 networks:
   kc:
     name: kc-network

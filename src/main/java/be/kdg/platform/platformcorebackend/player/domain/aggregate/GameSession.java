@@ -83,6 +83,7 @@ public class GameSession {
                 GameSessionPlayer updatedPlayer = new GameSessionPlayer(
                         player.playerId(),
                         player.type(),
+                        player.difficulty(),
                         player.side(),
                         playerUrl
                 );
