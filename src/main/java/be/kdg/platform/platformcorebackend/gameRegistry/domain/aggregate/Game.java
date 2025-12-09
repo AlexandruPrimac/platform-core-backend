@@ -32,6 +32,7 @@ public class Game {
     private final String outboundChannel;
 
 
+
     public Game(GameId id,
                 DeveloperId developerId,
                 String name,
@@ -79,7 +80,7 @@ public class Game {
                 genre,
                 iconUrl,
                 price,
-                GameStatus.ACTIVE, // Default to ACTIVE
+                GameStatus.DISABLED, // Default to DISABLED cause admin has to approve
                 inboundChannel,
                 outboundChannel
         );
