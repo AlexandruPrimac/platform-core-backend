@@ -54,6 +54,7 @@ dependencies {
 
     // Web Socket
     implementation 'org.springframework.boot:spring-boot-starter-websocket'
+    implementation 'org.springframework.boot:spring-boot-starter-actuator'
 
     // Lombok (main + test)
     compileOnly 'org.projectlombok:lombok'

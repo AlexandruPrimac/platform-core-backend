@@ -33,6 +33,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/game-sessions/**").permitAll()
                         .requestMatchers("/api/auth/**").permitAll()
                         .requestMatchers("/api/store/games/**").permitAll()
+                        .requestMatchers("/api/players/**").permitAll()
                         .requestMatchers("/ws/**").permitAll()
 
                         // -------- EVERYTHING ELSE PROTECTED --------

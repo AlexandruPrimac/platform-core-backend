@@ -2,6 +2,7 @@ package be.kdg.platform.platformcorebackend.common.keycloak;
 
 import be.kdg.platform.platformcorebackend.common.config.KeycloakAdminProperties;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
@@ -14,25 +15,29 @@ import org.springframework.web.reactive.function.client.WebClient;
 import java.util.List;
 import java.util.Map;
 
+@Slf4j
 @Component
 @RequiredArgsConstructor
 public class KeycloakAdminClientImpl implements KeycloakAdminClient {
 
-    private final WebClient webClient;
+    private final WebClient keycloakWebClient;
     private final KeycloakAdminProperties props;
 
     @Override
     public void addRealmRoleToUser(String keycloakUserId, String roleName) {
         String token = getAdminToken();
 
+        log.debug("[KC] Client Id: {}", props.getClientId());
+        log.debug("[KC] Client Realm: {}", props.getRealm());
+        log.debug("[KC] Client ServerURL (baseUrl): {}", props.getServerUrl());
+
         Map<String, Object> roleRepresentation = getRoleRepresentation(roleName, token);
 
-        String url = props.getServerUrl()
-                + "/admin/realms/" + props.getRealm()
+        String path = "/admin/realms/" + props.getRealm()
                 + "/users/" + keycloakUserId + "/role-mappings/realm";
 
-        webClient.post()
-                .uri(url)
+        keycloakWebClient.post()
+                .uri(path)
                 .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
                 .contentType(MediaType.APPLICATION_JSON)
                 .bodyValue(List.of(roleRepresentation))
@@ -45,14 +50,17 @@ public class KeycloakAdminClientImpl implements KeycloakAdminClient {
     public void removeRealmRoleToUser(String keycloakUserId, String roleName) {
         String token = getAdminToken();
 
+        log.debug("[KC] Client Id: {}", props.getClientId());
+        log.debug("[KC] Client Realm: {}", props.getRealm());
+        log.debug("[KC] Client ServerURL (baseUrl): {}", props.getServerUrl());
+
         Map<String, Object> roleRepresentation = getRoleRepresentation(roleName, token);
 
-        String url = props.getServerUrl()
-                + "/admin/realms/" + props.getRealm()
+        String path = "/admin/realms/" + props.getRealm()
                 + "/users/" + keycloakUserId + "/role-mappings/realm";
 
-        webClient.method(HttpMethod.DELETE)
-                .uri(url)
+        keycloakWebClient.method(HttpMethod.DELETE)
+                .uri(path)
                 .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
                 .contentType(MediaType.APPLICATION_JSON)
                 .bodyValue(List.of(roleRepresentation))
@@ -62,17 +70,18 @@ public class KeycloakAdminClientImpl implements KeycloakAdminClient {
     }
 
     private String getAdminToken() {
-        String tokenUrl = props.getServerUrl()
-                + "/realms/" + props.getRealm()
+        String path = "/realms/" + props.getRealm()
                 + "/protocol/openid-connect/token";
+
+        log.debug("[KC] Requesting admin token at path: {}", path);
 
         MultiValueMap<String, String> form = new LinkedMultiValueMap<>();
         form.add("grant_type", "client_credentials");
         form.add("client_id", props.getClientId());
         form.add("client_secret", props.getClientSecret());
 
-        return webClient.post()
-                .uri(tokenUrl)
+        return keycloakWebClient.post()
+                .uri(path)
                 .contentType(MediaType.APPLICATION_FORM_URLENCODED)
                 .body(BodyInserters.fromFormData(form))
                 .retrieve()
@@ -82,12 +91,13 @@ public class KeycloakAdminClientImpl implements KeycloakAdminClient {
     }
 
     private Map<String, Object> getRoleRepresentation(String roleName, String token) {
-        String url = props.getServerUrl()
-                + "/admin/realms/" + props.getRealm()
+        String path = "/admin/realms/" + props.getRealm()
                 + "/roles/" + roleName;
 
-        return webClient.get()
-                .uri(url)
+        log.debug("[KC] Fetching role representation from path: {}", path);
+
+        return keycloakWebClient.get()
+                .uri(path)
                 .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
                 .retrieve()
                 .bodyToMono(Map.class)

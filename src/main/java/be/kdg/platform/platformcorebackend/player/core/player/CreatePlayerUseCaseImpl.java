@@ -1,5 +1,6 @@
 package be.kdg.platform.platformcorebackend.player.core.player;
 
+import be.kdg.platform.platformcorebackend.common.config.KeycloakAdminProperties;
 import be.kdg.platform.platformcorebackend.common.keycloak.KeycloakAdminClient;
 import be.kdg.platform.platformcorebackend.player.domain.aggregate.Player;
 import be.kdg.platform.platformcorebackend.player.domain.valueObjects.PlayerInfo;
@@ -32,6 +33,10 @@ public class CreatePlayerUseCaseImpl implements CreatePlayerUseCase {
     private final LoadPlayerPort loadPlayerPort;
     private final KeycloakAdminClient keycloakAdminClient;
 
+
+    //TEMP
+    private final KeycloakAdminProperties props;
+
     @Override
     @Transactional
     public Player createPlayer(CreatePlayerCommand command) {
@@ -56,6 +61,23 @@ public class CreatePlayerUseCaseImpl implements CreatePlayerUseCase {
 
         Player saved = createPlayerPort.create(player);
 
+        //Keycloak update
+        try {
+            keycloakAdminClient.addRealmRoleToUser(command.playerId().toString(), "player");
+            keycloakAdminClient.removeRealmRoleToUser(command.playerId().toString(), "no_role");
+            keycloakAdminClient.removeRealmRoleToUser(command.playerId().toString(), "default-roles-keepdishesgoing");
+        } catch (Exception e) {
+
+            log.debug("[KC] Client Id: {}", props.getClientId());
+            log.debug("[KC] Client Secret: {}", props.getClientSecret());
+            log.debug("[KC] Client Realm: {}", props.getRealm());
+            log.debug("[KC] Client ServerURL: {}", props.getServerUrl());
+
+
+            log.error("Failed to add realm role 'player' to user {}: {}", command.playerId(), e.getMessage());
+        }
+
+
         log.info(
                 "Created player {}#{} for email={} with id={}",
                 displayName,
@@ -66,10 +88,6 @@ public class CreatePlayerUseCaseImpl implements CreatePlayerUseCase {
 
         //Create player library
         createPlayerLibraryPort.createLibrary(playerId);
-
-        //Keycloak update
-        keycloakAdminClient.removeRealmRoleToUser(command.playerId().toString(), "no_role");
-        keycloakAdminClient.addRealmRoleToUser(command.playerId().toString(), "player");
 
         return saved;
     }
