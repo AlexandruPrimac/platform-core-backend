@@ -1,12 +1,8 @@
 package be.kdg.platform.platformcorebackend.gameRegistry.adapter.in;
 
 import be.kdg.platform.platformcorebackend.gameRegistry.domain.aggregate.Game;
-import be.kdg.platform.platformcorebackend.gameRegistry.port.in.GetAllGamesUseCase;
-import be.kdg.platform.platformcorebackend.gameRegistry.port.in.RegisterGameCommand;
-import be.kdg.platform.platformcorebackend.gameRegistry.port.in.RegisterGameUseCase;
-import be.kdg.platform.platformcorebackend.gameRegistry.port.in.GetDeveloperGamesUseCase;
-import be.kdg.platform.platformcorebackend.gameRegistry.port.in.UpdateGameStatusCommand;
-import be.kdg.platform.platformcorebackend.gameRegistry.port.in.UpdateGameStatusUseCase;
+import be.kdg.platform.platformcorebackend.gameRegistry.domain.enums.GameStatus;
+import be.kdg.platform.platformcorebackend.gameRegistry.port.in.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
@@ -18,10 +14,6 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import java.util.UUID;
 
-/**
- * Controller for managing the Game Registry.
- * Supports submitting new games (Developer/Admin) and viewing all games (Admin).
- */
 @Slf4j
 @RestController
 @RequestMapping("/api/game-registry")
@@ -36,15 +28,12 @@ public class GameRegistryController {
     private final GetDeveloperGamesUseCase getDeveloperGamesUseCase;
 
     /**
-     * Registers a new game with its messaging channels.
-     *
-     * @param jwt     the authenticated user (Developer or Admin)
-     * @param request the game details
-     * @return the registered game
+     * Registers a new game.
+     * Returns GameResponse to prevent React "Object not valid" errors.
      */
     @PostMapping("/games")
     @PreAuthorize("hasAnyAuthority('developer', 'admin')")
-    public ResponseEntity<Game> registerGame(
+    public ResponseEntity<GameResponse> registerGame(
             @AuthenticationPrincipal Jwt jwt,
             @RequestBody RegisterGameRequestDto request) {
 
@@ -64,35 +53,47 @@ public class GameRegistryController {
         );
 
         Game game = registerGameUseCase.registerGame(command);
-        return ResponseEntity.ok(game);
+        return ResponseEntity.ok(GameResponse.from(game));
     }
 
     /**
-     * Lists all registered games.
-     *
-     * @return list of games
+     * Lists all registered games (Admin view).
      */
     @GetMapping("/games")
     @PreAuthorize("hasAuthority('admin')")
-    public ResponseEntity<List<Game>> getAllGames() {
+    public ResponseEntity<List<GameResponse>> getAllGames() {
         log.debug("[{}] Admin requesting list of all games", CLASS_NAME);
-        return ResponseEntity.ok(getAllGamesUseCase.getAllGames());
+        List<Game> games = getAllGamesUseCase.getAllGames();
+
+        return ResponseEntity.ok(games.stream()
+                .map(GameResponse::from)
+                .toList());
     }
 
     /**
-     * Updates the status of a specific game.
-     * <p>
-     * This endpoint is restricted to administrators. It allows disabling games that are
-     * broken or under maintenance.
-     * </p>
-     *
-     * @param gameId the UUID of the game to update
-     * @param request the request body containing the new status
-     * @return the updated {@link Game} object
+     * **NEW**: Lists only ACTIVE games (Store view).
+     * Fixes the 404 error on the Store page.
+     */
+    @GetMapping("/active")
+    public ResponseEntity<List<GameResponse>> getActiveGames() {
+        log.debug("[{}] Fetching active games for public store", CLASS_NAME);
+
+        List<Game> games = getAllGamesUseCase.getAllGames();
+
+        List<GameResponse> activeGames = games.stream()
+                .filter(g -> g.getStatus() == GameStatus.ACTIVE)
+                .map(GameResponse::from)
+                .toList();
+
+        return ResponseEntity.ok(activeGames);
+    }
+
+    /**
+     * Updates game status (Admin).
      */
     @PutMapping("/games/{gameId}/status")
     @PreAuthorize("hasAuthority('admin')")
-    public ResponseEntity<Game> updateGameStatus(
+    public ResponseEntity<GameResponse> updateGameStatus(
             @PathVariable UUID gameId,
             @RequestBody UpdateGameStatusRequestDto request) {
 
@@ -101,21 +102,22 @@ public class GameRegistryController {
         UpdateGameStatusCommand command = new UpdateGameStatusCommand(gameId, request.status());
         Game game = updateGameStatusUseCase.updateStatus(command);
 
-        return ResponseEntity.ok(game);
+        return ResponseEntity.ok(GameResponse.from(game));
     }
 
     /**
-     * Retrieves the list of games registered by the currently authenticated developer.
-     *
-     * @param jwt the security token containing the developer's ID (sub)
-     * @return a list of {@link Game} objects
+     * Developer Dashboard view.
      */
     @GetMapping("/my-games")
     @PreAuthorize("hasAnyAuthority('developer', 'admin')")
-    public ResponseEntity<List<Game>> getMyGames(@AuthenticationPrincipal Jwt jwt) {
+    public ResponseEntity<List<GameResponse>> getMyGames(@AuthenticationPrincipal Jwt jwt) {
         UUID developerId = UUID.fromString(jwt.getSubject());
         log.debug("[{}] Fetching games for user {}", CLASS_NAME, developerId);
 
-        return ResponseEntity.ok(getDeveloperGamesUseCase.getGamesByDeveloper(developerId));
+        List<Game> games = getDeveloperGamesUseCase.getGamesByDeveloper(developerId);
+
+        return ResponseEntity.ok(games.stream()
+                .map(GameResponse::from)
+                .toList());
     }
 }

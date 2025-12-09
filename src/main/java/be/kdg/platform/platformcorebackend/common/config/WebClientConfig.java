@@ -8,7 +8,9 @@ import org.springframework.web.reactive.function.client.WebClient;
 public class WebClientConfig {
 
     @Bean
-    public WebClient keycloakWebClient() {
-        return WebClient.builder().build();
+    public WebClient keycloakWebClient(KeycloakAdminProperties props) {
+        return WebClient.builder()
+                .baseUrl(props.getServerUrl())
+                .build();
     }
 }

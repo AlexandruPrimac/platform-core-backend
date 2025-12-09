@@ -1,4 +1,4 @@
-@clientSecret = JUA6OpD9kF3StNUu9ExnXdQ9Jy8xlO5A
+@clientSecret = nQcSbkdgHts3TKp0vGQ2rSYYzh1BfItS
 @email = alexprimac74@gmail.com
 @password = test
 
@@ -14,7 +14,7 @@ password = {{password}}
 
 ###
 
-@email2 = annija@example.com
+@email2 = alex@alex.com
 @password2 = password
 
 ### Get access token from Keycloak

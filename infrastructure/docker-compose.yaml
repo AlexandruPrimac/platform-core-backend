@@ -1,57 +1,31 @@
 name: banditgames_platformcorebackend
 
 services:
-  app_postgres:
+  # ------------------------
+  # LIVE/PRODUCTION DATABASE
+  # ------------------------
+  app_postgres_live:
     image: postgres:17.6-alpine
-    restart: no
+    restart: unless-stopped
     environment:
-      POSTGRES_USER: ${POSTGRES_USER}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_LIVE_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_LIVE_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_LIVE_DB}
       PGDATA: /var/lib/postgresql/data/pgdata
     ports:
-      - "${POSTGRES_PORT}:5432"
+      - "${POSTGRES_LIVE_PORT}:5432"
     networks:
       - backend
     volumes:
-      - ./postgresql/data:/var/lib/postgresql
-      - ./init-scripts/sql:/docker-entrypoint-initdb.d/
+      - ./postgresql/data_live:/var/lib/postgresql
+      - ./init-scripts/sql-live:/docker-entrypoint-initdb.d/
 
-  idp_mysql:
-    image: mysql:9.0.1
-    volumes:
-      - ./idp_mysql_data:/var/lib/mysql
-    environment:
-      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
-      MYSQL_DATABASE: ${MYSQL_DATABASE}
-      MYSQL_USER: ${MYSQL_USER}
-      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
-    ports:
-      - "${MYSQL_PORT}:3306"
-    networks:
-      - kc
-
-  idp_keycloak:
-    image: quay.io/keycloak/keycloak:26.3
-    environment:
-      KEYCLOAK_ADMIN: ${KEYCLOAK_ADMIN}
-      KEYCLOAK_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD}
-      KC_DB: ${KC_DB}
-      KC_DB_URL_HOST: ${KC_DB_URL_HOST}
-      KC_DB_URL_DATABASE: ${KC_DB_URL_DATABASE}
-      KC_DB_USERNAME: ${KC_DB_USERNAME}
-      KC_DB_PASSWORD: ${KC_DB_PASSWORD}
-    command: start-dev
-    ports:
-      - "${KEYCLOAK_PORT}:8080"
-    depends_on:
-      - idp_mysql
-    networks:
-      - kc
-
+  # ------------------------
+  # MESSAGE BROKER
+  # ------------------------
   app_rabbitmq:
     image: rabbitmq:3.13-management
-    restart: no
+    restart: unless-stopped
     environment:
       RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER}
       RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD}
@@ -61,74 +35,58 @@ services:
     networks:
       - backend
 
+  # ------------------------
+  # BACKEND APPLICATION
+  # ------------------------
   app_backend:
-    image: registry.gitlab.com/kdg-ti/inf-curriculum/domain-integration/integration-5/2025-2026/team1/platform-core-backend:latest
-    container_name: app_backend
-    restart: no
-    depends_on:
-      - app_postgres
-      - app_rabbitmq
-      - idp_keycloak
+    image: ${CI_REGISTRY_IMAGE_BACKEND}
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
     environment:
-      # Use docker profile
-      SPRING_PROFILES_ACTIVE: docker
+      # Spring Profile
+      SPRING_PROFILES_ACTIVE: live
 
-      # === DATABASE - ADD THESE ===
-      SPRING_DATASOURCE_URL: jdbc:postgresql://app_postgres:5432/${POSTGRES_DB}
-      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}
-      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
-      SPRING_DATASOURCE_DRIVER_CLASS_NAME: org.postgresql.Driver
+      # Database - Using Live Database
+      SPRING_DATASOURCE_URL: jdbc:postgresql://app_postgres_live:5432/${POSTGRES_LIVE_DB}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_LIVE_USER}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_LIVE_PASSWORD}
 
-      # === RABBITMQ ===
+      # Keycloak - Use JWK Set URI only (cloud Keycloak)
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: https://lemur-11.cloud-iam.com/auth/realms/integration-5/protocol/openid-connect/certs
+      KEYCLOAK_ADMIN_SERVER_URL: https://lemur-11.cloud-iam.com/auth
+      KEYCLOAK_ADMIN_REALM: ${KEYCLOAK_REALM_CLOUD}
+      KEYCLOAK_ADMIN_CLIENT_ID: ${KEYCLOAK_ADMIN_CLIENT_ID_CLOUD}
+      KEYCLOAK_ADMIN_CLIENT_SECRET: ${KEYCLOAK_ADMIN_CLIENT_SECRET_CLOUD}
+
+      # RabbitMQ
       SPRING_RABBITMQ_HOST: app_rabbitmq
       SPRING_RABBITMQ_PORT: 5672
       SPRING_RABBITMQ_USERNAME: ${RABBITMQ_USER}
       SPRING_RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD}
 
-      # === KEYCLOAK ===
-      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: http://idp_keycloak:8080/realms/${KEYCLOAK_REALM}
-      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://idp_keycloak:8080/realms/${KEYCLOAK_REALM}/protocol/openid-connect/certs
-
-      KEYCLOAK_ADMIN_SERVER_URL: http://idp_keycloak:8080
-      KEYCLOAK_ADMIN_REALM: ${KEYCLOAK_REALM}
-      KEYCLOAK_ADMIN_CLIENT_ID: ${KEYCLOAK_ADMIN_CLIENT_ID}
-      KEYCLOAK_ADMIN_CLIENT_SECRET: ${KEYCLOAK_ADMIN_CLIENT_SECRET}
-
-      # === STRIPE ===
+      # Stripe
       STRIPE_API_KEY: ${STRIPE_API_KEY}
-      STRIPE_SUCCESS_URL: ${STRIPE_SUCCESS_URL}
-      STRIPE_CANCEL_URL: ${STRIPE_CANCEL_URL}
-
-    ports:
-      - "8080:8080"
+    depends_on:
+      - app_postgres_live
+      - app_rabbitmq
     networks:
       - backend
-      - kc
 
+  # ------------------------
+  # FRONTEND APPLICATION
+  # ------------------------
   app_frontend:
-    image: registry.gitlab.com/kdg-ti/inf-curriculum/domain-integration/integration-5/2025-2026/team1/frontend:latest
-    container_name: app_frontend
-    restart: no
-    depends_on:
-      - app_backend
-      - idp_keycloak
-    environment:
-      VITE_KC_URL: "http://localhost:8180"
-      VITE_KC_REALM: "platform-core"
-      VITE_KC_CLIENT_ID: "react-client"
-      VITE_BACKEND_URL: "http://localhost:8080"
-      VITE_API_URL: "http://localhost:8080"
-      VITE_WS_URL: "ws://localhost:8080/ws"
+    image: ${CI_REGISTRY_IMAGE_FRONTEND}
+    restart: unless-stopped
     ports:
       - "5173:5173"
+    depends_on:
+      - app_backend
     networks:
       - backend
-      - kc
 
 networks:
-  kc:
-    name: kc-network
-    driver: bridge
   backend:
     name: back-network
     driver: bridge
