@@ -39,7 +39,7 @@ services:
   # BACKEND APPLICATION
   # ------------------------
   app_backend:
-    image: ${CI_REGISTRY_IMAGE_BACKEND:-registry.gitlab.com/your-group/backend:latest}
+    image: ${CI_REGISTRY_IMAGE_BACKEND}
     restart: unless-stopped
     ports:
       - "8080:8080"
@@ -77,7 +77,7 @@ services:
   # FRONTEND APPLICATION
   # ------------------------
   app_frontend:
-    image: ${CI_REGISTRY_IMAGE_FRONTEND:-registry.gitlab.com/your-group/frontend:latest}
+    image: ${CI_REGISTRY_IMAGE_FRONTEND}
     restart: unless-stopped
     ports:
       - "5173:5173"
