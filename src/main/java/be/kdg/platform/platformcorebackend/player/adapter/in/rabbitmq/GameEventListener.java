@@ -166,14 +166,16 @@ public class GameEventListener {
 
         // 2. Extract game results
         String outcome = (String) message.getPayload().get("outcome");
+        String status = (String) message.getPayload().get("status");
         Map<String, Object> stats = (Map<String, Object>) message.getPayload().get("stats");
         Map<String, Object> winnerData = (Map<String, Object>) message.getPayload().get("winner");
-        String winnerId = (String) winnerData.get("playerId");
+        String winnerId = winnerData != null ? (String) winnerData.get("playerId") : null;
+        List<Map<String, Object>> achievements = (List<Map<String, Object>>) message.getPayload().get("achievements");
 
         log.debug("[{}] Outputs {}, {}, {}", CLASS_NAME, outcome, stats, winnerData);
 
         // 3. Update session with results
-        FinishGameSessionRequest request = new FinishGameSessionRequest(outcome, winnerId, stats);
+        FinishGameSessionRequest request = new FinishGameSessionRequest(outcome, winnerId, stats, status, winnerData, achievements);
         finishGameSessionUseCase.finish(matchId, request);
 
         // 4. Process achievements (if any)

@@ -33,7 +33,7 @@ public class FinishGameSessionUseCaseImpl implements FinishGameSessionUseCase {
             ? PlayerId.from(request.winnerPlayerId())
             : null;
 
-        session.finish(request.outcome(), winnerId, request.stats());
+        session.finish(request.outcome(), winnerId, request.stats(), request.status(), request.winner(), request.achievements());
 
         updatePort.update(session);
 

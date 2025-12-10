@@ -116,14 +116,14 @@ public class GameSession {
         log.error("[{}] GameSession {} marked as FAILED: {}", CLASS_NAME, gameMatchId.id(), errorMessage);
     }
 
-    public void finish(String outcome, PlayerId winnerId, Map<String, Object> stats) {
+    public void finish(String outcome, PlayerId winnerId, Map<String, Object> stats, String status, Map<String, Object> winner, List<Map<String, Object>> achievements) {
         if (state != GameSessionState.STARTED && state != GameSessionState.GAME_READY) {
             throw new DomainException(CLASS_NAME + ": Cannot finish GameSession from state " + state);
         }
 
         this.state = GameSessionState.FINISHED;
         this.finishedAt = Instant.now();
-        this.result = new GameSessionResult(winnerId, stats);
+        this.result = new GameSessionResult(winnerId, stats, outcome, status, winner, achievements);
         log.info("[{}] GameSession {} finished with outcome: {}", CLASS_NAME, gameMatchId.id(), outcome);
     }
 
