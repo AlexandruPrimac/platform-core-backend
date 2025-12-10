@@ -158,6 +158,7 @@ public class GameEventListener {
         UUID matchId = UUID.fromString(matchIdStr);
 
         log.info("[{}] Processing GAME_ENDED for match {}", CLASS_NAME, matchId);
+        log.debug("[{}] Payload: {}", CLASS_NAME, message);
 
         // 1. Load game session
         GameSession session = loadGameSessionPort.loadById(new GameMatchId(matchId))
