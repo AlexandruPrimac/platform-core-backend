@@ -91,11 +91,9 @@ public class GameSessionMapper {
             session.markAsReady();
         } else if (jpa.getState() == GameSessionState.FINISHED && result != null) {
             session.start();
-            // Note: outcome is stored in stats, extract it or default to "COMPLETED"
-            String outcome = result.stats() != null && result.stats().containsKey("outcome")
-                ? (String) result.stats().get("outcome")
-                : "COMPLETED";
-            session.finish(outcome, result.winnerPlayerId(), result.stats());
+            // Note: outcome is now stored directly in result
+            String outcome = result.outcome() != null ? result.outcome() : "COMPLETED";
+            session.finish(outcome, result.winnerPlayerId(), result.stats(), result.status(), result.winner(), result.achievements());
         } else if (jpa.getState() == GameSessionState.FAILED) {
             session.start();
             session.fail(jpa.getErrorMessage() != null ? jpa.getErrorMessage() : "Unknown error");

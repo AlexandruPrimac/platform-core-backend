@@ -1,6 +1,7 @@
 package be.kdg.platform.platformcorebackend.player.domain.aggregate;
 
 import be.kdg.platform.platformcorebackend.common.domain.exceptions.DomainException;
+import be.kdg.platform.platformcorebackend.player.domain.enums.PlayerSide;
 import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.GameId;
 import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.PlayerId;
 import lombok.Getter;
@@ -9,6 +10,8 @@ import lombok.extern.slf4j.Slf4j;
 import java.time.Instant;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 @Slf4j
 @Getter
@@ -29,6 +32,9 @@ public class PlayerGameStats {
     // Stores aggregated stats like average moves, average score, etc.
     // Key examples: "avgMoves", "avgScore", "totalMoves", "totalScore"
     private final Map<String, Double> aggregatedStats;
+
+    private static final Pattern PLAYER_STAT_KEY_PATTERN = Pattern.compile("player_(\\d+)_(.+)");
+
 
     private PlayerGameStats(PlayerId playerId, GameId gameId) {
         this.playerId = playerId;
@@ -65,6 +71,7 @@ public class PlayerGameStats {
             Instant finishedAt,
             boolean playerWon,
             boolean wasDraw,
+            PlayerSide playerSide,
             Map<String, Object> gameStats
     ) {
         if (finishedAt == null) {
@@ -92,45 +99,64 @@ public class PlayerGameStats {
 
         // Update aggregated stats from game-specific data
         if (gameStats != null && !gameStats.isEmpty()) {
-            updateAggregatedStats(gameStats);
+            updateAggregatedStats(gameStats, playerSide);
         }
 
         log.info("[{}] Recorded game session for player {} in game {}. Total games: {}",
                 CLASS_NAME, playerId.id(), gameId.id(), gamesPlayed);
     }
 
-    /**
-     * Updates aggregated statistics using incremental averaging.
-     * For each numeric stat, calculates the new average based on previous values.
-     */
-    private void updateAggregatedStats(Map<String, Object> newStats) {
+
+    private void updateAggregatedStats(Map<String, Object> newStats, PlayerSide playerSide) {
+        boolean isPlayer1 = playerSide == PlayerSide.PLAYER_1;
+
         for (Map.Entry<String, Object> entry : newStats.entrySet()) {
             String statKey = entry.getKey();
             Object statValue = entry.getValue();
+
+            String normalizedKey = statKey;
+            Matcher matcher = PLAYER_STAT_KEY_PATTERN.matcher(statKey);
+
+            if (matcher.matches()) {
+                String playerIndex = matcher.group(1);
+                String baseName = matcher.group(2);
+
+                boolean keyIsPlayer1 = "1".equals(playerIndex);
+
+                if (keyIsPlayer1 != isPlayer1) {
+                    continue;
+                }
+
+                normalizedKey = "player_" + baseName;
+            }
 
             // Only process numeric values
             if (statValue instanceof Number) {
                 double newValue = ((Number) statValue).doubleValue();
 
-                // Get previous average (or 0 if first time)
-                double previousAvg = aggregatedStats.getOrDefault("avg" + capitalize(statKey), 0.0);
+                String avgKey = "avg" + capitalize(normalizedKey);
+                String totalKey = "total" + capitalize(normalizedKey);
 
-                // Calculate new average using incremental formula:
+                // Get previous average (or 0 if first time)
+                double previousAvg = aggregatedStats.getOrDefault(avgKey, 0.0);
+
                 // newAvg = ((previousAvg * (n-1)) + newValue) / n
                 int n = this.gamesPlayed;
                 double newAvg = ((previousAvg * (n - 1)) + newValue) / n;
 
-                aggregatedStats.put("avg" + capitalize(statKey), newAvg);
+                aggregatedStats.put(avgKey, newAvg);
 
-                // Also track totals
-                double previousTotal = aggregatedStats.getOrDefault("total" + capitalize(statKey), 0.0);
-                aggregatedStats.put("total" + capitalize(statKey), previousTotal + newValue);
+                // Track totals
+                double previousTotal = aggregatedStats.getOrDefault(totalKey, 0.0);
+                double newTotal = previousTotal + newValue;
+                aggregatedStats.put(totalKey, newTotal);
 
-                log.debug("[{}] Updated stat '{}': avg={}, total={}",
-                        CLASS_NAME, statKey, newAvg, previousTotal + newValue);
+                log.debug("[{}] Updated stat '{}'(normalized from '{}'): avg={}, total={}",
+                        CLASS_NAME, normalizedKey, statKey, newAvg, newTotal);
             }
         }
     }
+
 
     private String capitalize(String str) {
         if (str == null || str.isEmpty()) {
