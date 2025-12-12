@@ -1,0 +1,78 @@
+package be.kdg.platform.platformcorebackend.player.adapter.out.achievement;
+
+import be.kdg.platform.platformcorebackend.player.domain.aggregate.AchievementCatalog;
+import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.AchievementCatalogId;
+import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.GameId;
+import be.kdg.platform.platformcorebackend.player.port.out.achievement.CreateAchievementCatalogPort;
+import be.kdg.platform.platformcorebackend.player.port.out.achievement.LoadAchievementCatalogPort;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+import java.util.Optional;
+import java.util.stream.Collectors;
+
+@Repository
+@RequiredArgsConstructor
+public class AchievementCatalogJpaAdapter implements LoadAchievementCatalogPort, CreateAchievementCatalogPort {
+
+    private final AchievementCatalogJpaRepository jpaRepository;
+
+    @Override
+    @Transactional(readOnly = true)
+    public Optional<AchievementCatalog> loadAchievement(GameId gameId, String achievementKey) {
+        AchievementCatalogId id = new AchievementCatalogId(gameId.id(), achievementKey);
+        return jpaRepository.findById(id)
+                .map(this::toDomain);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<AchievementCatalog> loadAchievementsForGame(GameId gameId) {
+        return jpaRepository.findAllByGameId(gameId.id()).stream()
+                .map(this::toDomain)
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    @Transactional
+    public AchievementCatalog create(AchievementCatalog achievementCatalog) {
+        AchievementCatalogJpaEntity entity = toEntity(achievementCatalog);
+        AchievementCatalogJpaEntity saved = jpaRepository.save(entity);
+        return toDomain(saved);
+    }
+
+    /**
+     * Mapping: JPA → Domain
+     */
+    private AchievementCatalog toDomain(AchievementCatalogJpaEntity jpa) {
+        return new AchievementCatalog(
+                new GameId(jpa.getId().getGameId()),
+                jpa.getId().getAchievementKey(),
+                jpa.getName(),
+                jpa.getDescription(),
+                jpa.getAchievementType(),
+                jpa.getTargetValue(),
+                jpa.getIconUrl(),
+                jpa.getPoints(),
+                true // skipValidation for reconstruction
+        );
+    }
+
+    /**
+     * Mapping: Domain → JPA
+     */
+    private AchievementCatalogJpaEntity toEntity(AchievementCatalog domain) {
+        return new AchievementCatalogJpaEntity(
+                domain.getGameId().id(),
+                domain.getAchievementKey(),
+                domain.getName(),
+                domain.getDescription(),
+                domain.getAchievementType(),
+                domain.getTargetValue(),
+                domain.getIconUrl(),
+                domain.getPoints()
+        );
+    }
+}
