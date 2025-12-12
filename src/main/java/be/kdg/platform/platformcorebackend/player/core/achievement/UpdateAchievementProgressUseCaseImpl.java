@@ -30,39 +30,32 @@ public class UpdateAchievementProgressUseCaseImpl implements UpdateAchievementPr
         log.info("Updating achievement progress: gameId={}, achievementKey={}, playerId={}, progress={}",
                 gameId.id(), achievementKey, playerId.id(), progress);
 
-        // 1. Verify achievement exists in catalog
         AchievementCatalog catalog = loadAchievementCatalogPort.loadAchievement(gameId, achievementKey)
                 .orElseThrow(() -> new DomainException(
                         "Achievement not found in catalog: " + achievementKey + " for game: " + gameId.id()
                 ));
 
-        // 2. Verify it's a CUMULATIVE achievement
         if (catalog.getAchievementType() != AchievementType.CUMULATIVE) {
             throw new DomainException(
                     "Cannot update progress on a BINARY achievement. Use unlockAchievement instead. Achievement: " + achievementKey
             );
         }
 
-        // 3. Verify target value exists
         if (catalog.getTargetValue() == null || catalog.getTargetValue() <= 0) {
             throw new DomainException(
                     "CUMULATIVE achievement must have a valid target value: " + achievementKey
             );
         }
 
-        // 4. Load or create player achievement
         PlayerAchievement playerAchievement = loadPlayerAchievementPort
                 .loadPlayerAchievement(playerId, gameId, achievementKey)
                 .orElseGet(() -> PlayerAchievement.create(playerId, gameId, achievementKey));
 
-        // 5. Check if this is a new record
         boolean isNew = playerAchievement.getCurrentProgress() == null && !playerAchievement.isUnlocked();
 
-        // 6. Update progress
         boolean wasUnlocked = playerAchievement.isUnlocked();
         playerAchievement.updateProgress(progress, catalog.getTargetValue());
 
-        // 7. Save to database
         if (isNew) {
             createPlayerAchievementPort.create(playerAchievement);
             log.info("Achievement progress created: {} - progress: {}/{}",

@@ -30,38 +30,31 @@ public class UnlockAchievementUseCaseImpl implements UnlockAchievementUseCase {
         log.info("Unlocking achievement: gameId={}, achievementKey={}, playerId={}",
                 gameId.id(), achievementKey, playerId.id());
 
-        // 1. Verify achievement exists in catalog
         AchievementCatalog catalog = loadAchievementCatalogPort.loadAchievement(gameId, achievementKey)
                 .orElseThrow(() -> new DomainException(
                         "Achievement not found in catalog: " + achievementKey + " for game: " + gameId.id()
                 ));
 
-        // 2. Verify it's a BINARY achievement
         if (catalog.getAchievementType() != AchievementType.BINARY) {
             throw new DomainException(
                     "Cannot unlock a CUMULATIVE achievement. Use updateProgress instead. Achievement: " + achievementKey
             );
         }
 
-        // 3. Load or create player achievement
         PlayerAchievement playerAchievement = loadPlayerAchievementPort
                 .loadPlayerAchievement(playerId, gameId, achievementKey)
                 .orElseGet(() -> PlayerAchievement.create(playerId, gameId, achievementKey));
 
-        // 4. Unlock the achievement
         boolean wasUnlocked = playerAchievement.isUnlocked();
         playerAchievement.unlock();
 
-        // 5. Save to database
         if (wasUnlocked) {
             log.debug("Achievement was already unlocked: {}", achievementKey);
         } else {
             if (playerAchievement.getCompletedAt() != null && !wasUnlocked) {
-                // New unlock
                 createPlayerAchievementPort.create(playerAchievement);
                 log.info("Achievement unlocked successfully: {}", achievementKey);
             } else {
-                // Update existing
                 updatePlayerAchievementPort.update(playerAchievement);
                 log.info("Achievement updated successfully: {}", achievementKey);
             }

@@ -43,9 +43,6 @@ public class AchievementCatalogJpaAdapter implements LoadAchievementCatalogPort,
         return toDomain(saved);
     }
 
-    /**
-     * Mapping: JPA → Domain
-     */
     private AchievementCatalog toDomain(AchievementCatalogJpaEntity jpa) {
         return new AchievementCatalog(
                 new GameId(jpa.getId().getGameId()),
@@ -60,9 +57,6 @@ public class AchievementCatalogJpaAdapter implements LoadAchievementCatalogPort,
         );
     }
 
-    /**
-     * Mapping: Domain → JPA
-     */
     private AchievementCatalogJpaEntity toEntity(AchievementCatalog domain) {
         return new AchievementCatalogJpaEntity(
                 domain.getGameId().id(),

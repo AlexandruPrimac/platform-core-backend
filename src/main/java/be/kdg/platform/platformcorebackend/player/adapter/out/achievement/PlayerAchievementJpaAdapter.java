@@ -53,9 +53,6 @@ public class PlayerAchievementJpaAdapter implements LoadPlayerAchievementPort, U
         return toDomain(saved);
     }
 
-    /**
-     * Mapping: JPA → Domain
-     */
     private PlayerAchievement toDomain(PlayerAchievementJpaEntity jpa) {
         return new PlayerAchievement(
                 new PlayerId(jpa.getId().getPlayerId()),
@@ -67,9 +64,6 @@ public class PlayerAchievementJpaAdapter implements LoadPlayerAchievementPort, U
         );
     }
 
-    /**
-     * Mapping: Domain → JPA
-     */
     private PlayerAchievementJpaEntity toEntity(PlayerAchievement domain) {
         return new PlayerAchievementJpaEntity(
                 domain.getPlayerId().id(),

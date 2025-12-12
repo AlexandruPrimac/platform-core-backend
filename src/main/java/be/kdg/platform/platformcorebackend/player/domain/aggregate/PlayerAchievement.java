@@ -22,7 +22,7 @@ public class PlayerAchievement {
     private final GameId gameId;
     private final String achievementKey;
 
-    private Integer currentProgress;  // NULL for BINARY achievements
+    private Integer currentProgress;
     private Instant completedAt;
     private boolean unlocked;
 
@@ -63,7 +63,7 @@ public class PlayerAchievement {
 
         this.unlocked = true;
         this.completedAt = Instant.now();
-        this.currentProgress = null; // Binary achievements don't have progress
+        this.currentProgress = null;
 
         log.info("[{}] Achievement unlocked for player {} in game {}: {}",
                 CLASS_NAME, playerId.id(), gameId.id(), achievementKey);
@@ -88,7 +88,6 @@ public class PlayerAchievement {
 
         this.currentProgress = newProgress;
 
-        // Check if target reached
         if (newProgress >= targetValue) {
             this.unlocked = true;
             this.completedAt = Instant.now();
@@ -111,7 +110,6 @@ public class PlayerAchievement {
         updateProgress(newProgress, targetValue);
     }
 
-    // For JPA reconstruction
     public PlayerAchievement(
             PlayerId playerId,
             GameId gameId,

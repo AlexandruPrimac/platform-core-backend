@@ -19,7 +19,7 @@ public class AchievementCatalog {
     private final String name;
     private final String description;
     private final AchievementType achievementType;
-    private final Integer targetValue;  // Only for CUMULATIVE type
+    private final Integer targetValue;
     private final String iconUrl;
     private final Integer points;
 
@@ -81,7 +81,6 @@ public class AchievementCatalog {
         );
     }
 
-    // For JPA reconstruction
     public AchievementCatalog(
             GameId gameId,
             String achievementKey,
