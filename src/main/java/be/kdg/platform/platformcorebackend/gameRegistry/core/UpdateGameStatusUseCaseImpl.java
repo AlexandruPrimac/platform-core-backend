@@ -1,6 +1,7 @@
 package be.kdg.platform.platformcorebackend.gameRegistry.core;
 
-import be.kdg.platform.platformcorebackend.common.events.GameApprovedEvent;
+import be.kdg.platform.platformcorebackend.common.events.gameRegistry.GameApprovedPlayerEvent;
+import be.kdg.platform.platformcorebackend.common.events.gameRegistry.GameApprovedStoreEvent;
 import be.kdg.platform.platformcorebackend.common.events.SpringDomainEventPublisher;
 import be.kdg.platform.platformcorebackend.gameRegistry.domain.aggregate.Game;
 import be.kdg.platform.platformcorebackend.gameRegistry.domain.enums.GameStatus;
@@ -53,7 +54,8 @@ public class UpdateGameStatusUseCaseImpl implements UpdateGameStatusUseCase {
         if (updatedGame.getStatus() == GameStatus.ACTIVE) {
             log.info("[{}] Game is ACTIVE. Publishing event to sync Store Catalog...", CLASS_NAME);
 
-            GameApprovedEvent event = new GameApprovedEvent(
+            /// Store BC
+            GameApprovedStoreEvent event = new GameApprovedStoreEvent(
                     updatedGame.getId().id(),
                     updatedGame.getDeveloperId().id(),
                     updatedGame.getName(),
@@ -64,6 +66,20 @@ public class UpdateGameStatusUseCaseImpl implements UpdateGameStatusUseCase {
                     updatedGame.getIconUrl(),
                     Instant.now()
             );
+
+            /// Player BC
+            eventPublisher.publish(new GameApprovedPlayerEvent(
+                    updatedGame.getId().id(),
+                    updatedGame.getName(),
+                    updatedGame.getDescription(),
+                    updatedGame.getRules(),
+                    updatedGame.getGenre(),
+                    updatedGame.getIconUrl(),
+                    updatedGame.getInboundChannel(),
+                    updatedGame.getOutboundChannel(),
+                    updatedGame.getPrice(),
+                    Instant.now()
+            ));
 
             eventPublisher.publish(event);
         }

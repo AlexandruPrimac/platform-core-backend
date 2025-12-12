@@ -1,6 +1,6 @@
 package be.kdg.platform.platformcorebackend.store.adapater.in.messaging;
 
-import be.kdg.platform.platformcorebackend.common.events.GameApprovedEvent;
+import be.kdg.platform.platformcorebackend.common.events.gameRegistry.GameApprovedStoreEvent;
 import be.kdg.platform.platformcorebackend.store.adapater.out.catalog.StoreCatalogJpaEntity;
 import be.kdg.platform.platformcorebackend.store.adapater.out.catalog.StoreCatalogJpaRepository;
 import lombok.RequiredArgsConstructor;
@@ -16,7 +16,7 @@ public class StoreCatalogListener {
     private final StoreCatalogJpaRepository catalogRepository;
 
     @EventListener
-    public void onGameApproved(GameApprovedEvent event) {
+    public void onGameApproved(GameApprovedStoreEvent event) {
         log.info("Store Module received new game: {}", event.name());
 
         // Map Event -> Store Catalog Entity
