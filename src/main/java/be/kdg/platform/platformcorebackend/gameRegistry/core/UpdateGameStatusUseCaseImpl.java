@@ -3,6 +3,7 @@ package be.kdg.platform.platformcorebackend.gameRegistry.core;
 import be.kdg.platform.platformcorebackend.common.events.gameRegistry.GameApprovedPlayerEvent;
 import be.kdg.platform.platformcorebackend.common.events.gameRegistry.GameApprovedStoreEvent;
 import be.kdg.platform.platformcorebackend.common.events.SpringDomainEventPublisher;
+import be.kdg.platform.platformcorebackend.common.events.gameRegistry.GameDisabledStoreEvent;
 import be.kdg.platform.platformcorebackend.gameRegistry.domain.aggregate.Game;
 import be.kdg.platform.platformcorebackend.gameRegistry.domain.enums.GameStatus;
 import be.kdg.platform.platformcorebackend.gameRegistry.domain.valueObjects.GameId;
@@ -82,6 +83,15 @@ public class UpdateGameStatusUseCaseImpl implements UpdateGameStatusUseCase {
             ));
 
             eventPublisher.publish(event);
+        }
+
+        if (updatedGame.getStatus() == GameStatus.DISABLED) {
+            log.info("[{}] Game is DISABLED. Publishing event to sync Store Catalog...", CLASS_NAME);
+
+            eventPublisher.publish(new GameDisabledStoreEvent(
+                    updatedGame.getId().id(),
+                    Instant.now()
+            ));
         }
 
         return updatedGame;

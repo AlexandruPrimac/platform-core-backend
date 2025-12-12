@@ -1,6 +1,7 @@
 package be.kdg.platform.platformcorebackend.store.adapater.in.messaging;
 
 import be.kdg.platform.platformcorebackend.common.events.gameRegistry.GameApprovedStoreEvent;
+import be.kdg.platform.platformcorebackend.common.events.gameRegistry.GameDisabledStoreEvent;
 import be.kdg.platform.platformcorebackend.store.adapater.out.catalog.StoreCatalogJpaEntity;
 import be.kdg.platform.platformcorebackend.store.adapater.out.catalog.StoreCatalogJpaRepository;
 import lombok.RequiredArgsConstructor;
@@ -29,9 +30,24 @@ public class StoreCatalogListener {
         entity.setGenre(event.genre());
         entity.setPrice(event.price());
         entity.setIconUrl(event.iconUrl());
+        entity.setActive(true);
 
         // Save to Store DB
         catalogRepository.save(entity);
         log.info("Game '{}' successfully added to Store Catalog.", event.name());
+    }
+
+    @EventListener
+    public void onGameDisabled(GameDisabledStoreEvent event) {
+
+        StoreCatalogJpaEntity entity = catalogRepository.findById(event.gameId())
+                .orElseThrow(() ->
+                        new IllegalStateException("Game not found in store catalog")
+                );
+
+        entity.setActive(false);
+        catalogRepository.save(entity);
+
+        log.info("Game {} disabled in Store Catalog", event.gameId());
     }
 }

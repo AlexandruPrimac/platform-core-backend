@@ -17,4 +17,6 @@ public interface LoadStoreCatalogPort {
         return findById(id).isPresent();
     }
 
+    List<StoreCatalogEntry> findAllActive();
+
 }
