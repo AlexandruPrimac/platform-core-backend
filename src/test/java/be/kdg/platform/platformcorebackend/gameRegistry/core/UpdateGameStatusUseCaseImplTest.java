@@ -1,5 +1,6 @@
 package be.kdg.platform.platformcorebackend.gameRegistry.core;
 
+import be.kdg.platform.platformcorebackend.common.events.SpringDomainEventPublisher;
 import be.kdg.platform.platformcorebackend.gameRegistry.domain.aggregate.Game;
 import be.kdg.platform.platformcorebackend.gameRegistry.domain.enums.GameStatus;
 import be.kdg.platform.platformcorebackend.gameRegistry.domain.valueObjects.DeveloperId;
@@ -27,6 +28,9 @@ class UpdateGameStatusUseCaseImplTest {
 
     @Mock
     private GameRegistryPort gameRegistryPort;
+
+    @Mock
+    private SpringDomainEventPublisher eventPublisher;
 
     @InjectMocks
     private UpdateGameStatusUseCaseImpl updateGameStatusUseCase;
