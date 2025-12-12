@@ -1,5 +1,8 @@
 package be.kdg.platform.platformcorebackend.gameRegistry.adapter.in;
 
+import be.kdg.platform.platformcorebackend.gameRegistry.adapter.in.request.RegisterGameRequestDto;
+import be.kdg.platform.platformcorebackend.gameRegistry.adapter.in.request.UpdateGameStatusRequestDto;
+import be.kdg.platform.platformcorebackend.gameRegistry.adapter.in.response.GameResponse;
 import be.kdg.platform.platformcorebackend.gameRegistry.domain.aggregate.Game;
 import be.kdg.platform.platformcorebackend.gameRegistry.domain.enums.GameStatus;
 import be.kdg.platform.platformcorebackend.gameRegistry.port.in.*;

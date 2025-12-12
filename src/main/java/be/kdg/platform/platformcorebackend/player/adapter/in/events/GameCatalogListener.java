@@ -1,7 +1,6 @@
-package be.kdg.platform.platformcorebackend.player.adapter.in.messaging;
+package be.kdg.platform.platformcorebackend.player.adapter.in.events;
 
 import be.kdg.platform.platformcorebackend.common.events.gameRegistry.GameApprovedPlayerEvent;
-import be.kdg.platform.platformcorebackend.common.events.gameRegistry.GameApprovedStoreEvent;
 import be.kdg.platform.platformcorebackend.player.adapter.out.catalog.GameCatalogJpaEntity;
 import be.kdg.platform.platformcorebackend.player.adapter.out.catalog.GameCatalogJpaRepository;
 import lombok.RequiredArgsConstructor;

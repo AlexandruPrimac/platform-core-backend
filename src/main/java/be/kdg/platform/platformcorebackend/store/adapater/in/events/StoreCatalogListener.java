@@ -1,4 +1,4 @@
-package be.kdg.platform.platformcorebackend.store.adapater.in.messaging;
+package be.kdg.platform.platformcorebackend.store.adapater.in.events;
 
 import be.kdg.platform.platformcorebackend.common.events.gameRegistry.GameApprovedStoreEvent;
 import be.kdg.platform.platformcorebackend.common.events.gameRegistry.GameDisabledStoreEvent;

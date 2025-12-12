@@ -1,4 +1,4 @@
-package be.kdg.platform.platformcorebackend.gameRegistry.adapter.in;
+package be.kdg.platform.platformcorebackend.gameRegistry.adapter.in.request;
 
 import be.kdg.platform.platformcorebackend.gameRegistry.domain.enums.GameStatus;
 
