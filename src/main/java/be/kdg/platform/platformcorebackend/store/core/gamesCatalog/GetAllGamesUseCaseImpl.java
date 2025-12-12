@@ -24,7 +24,7 @@ public class GetAllGamesUseCaseImpl implements GetAllGamesUseCase {
     @Override
     public List<StoreCatalogEntry> handle() {
         log.info("Fetching all games from store catalog");
-        List<StoreCatalogEntry> games = loadStoreCatalogPort.findAll();
+        List<StoreCatalogEntry> games = loadStoreCatalogPort.findAllActive();
         log.info("Found {} games in catalog", games.size());
         return games;
     }

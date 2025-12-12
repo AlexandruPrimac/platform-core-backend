@@ -42,4 +42,7 @@ public class StoreCatalogJpaEntity {
 
     @Column(name = "genre")
     private String genre;
+
+    @Column(name = "active", nullable = false)
+    private boolean active;
 }

@@ -1,10 +1,12 @@
-package be.kdg.platform.platformcorebackend.common.events;
+package be.kdg.platform.platformcorebackend.common.events.gameRegistry;
+
+import be.kdg.platform.platformcorebackend.common.events.DomainEvent;
 
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.UUID;
 
-public record GameApprovedEvent(
+public record GameApprovedStoreEvent(
         UUID gameId,
         UUID developerId,
         String name,

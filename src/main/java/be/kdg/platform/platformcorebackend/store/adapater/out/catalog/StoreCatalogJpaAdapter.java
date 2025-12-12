@@ -61,6 +61,25 @@ public class StoreCatalogJpaAdapter implements LoadStoreCatalogPort {
                     return toDomain(entity);
                 });
     }
+    /**
+     * Only find all games that are active.
+     */
+    @Override
+    public List<StoreCatalogEntry> findAllActive() {
+        log.info("Loading ACTIVE store catalog entries");
+
+        List<StoreCatalogEntry> entries = jpaRepository.findByActiveTrue()
+                .stream()
+                .map(entity -> {
+                    log.debug("Converting ACTIVE StoreCatalogJpaEntity {} to domain object",
+                            entity.getGameId());
+                    return toDomain(entity);
+                })
+                .toList();
+
+        log.info("Loaded {} ACTIVE catalog entries", entries.size());
+        return entries;
+    }
 
     /**
      * Converts a JPA entity into the domain {@link StoreCatalogEntry}.
