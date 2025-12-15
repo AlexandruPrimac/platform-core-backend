@@ -3,10 +3,14 @@ package be.kdg.platform.platformcorebackend.player.adapter.in.rabbitmq;
 import be.kdg.platform.platformcorebackend.player.adapter.in.request.gameSession.FinishGameSessionRequest;
 import be.kdg.platform.platformcorebackend.player.domain.aggregate.GameMessage;
 import be.kdg.platform.platformcorebackend.player.domain.aggregate.GameSession;
+import be.kdg.platform.platformcorebackend.player.domain.enums.AchievementType;
 import be.kdg.platform.platformcorebackend.player.domain.enums.GameMessageType;
 import be.kdg.platform.platformcorebackend.player.domain.valueObjects.GameSessionPlayer;
+import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.GameId;
 import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.GameMatchId;
 import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.PlayerId;
+import be.kdg.platform.platformcorebackend.player.port.in.achievement.UnlockAchievementUseCase;
+import be.kdg.platform.platformcorebackend.player.port.in.achievement.UpdateAchievementProgressUseCase;
 import be.kdg.platform.platformcorebackend.player.port.in.gameSession.FinishGameSessionUseCase;
 import be.kdg.platform.platformcorebackend.player.port.out.gameSession.LoadGameSessionPort;
 import be.kdg.platform.platformcorebackend.player.port.out.gameSession.UpdateGameSessionPort;
@@ -38,7 +42,12 @@ public class GameEventListener {
     private final LoadGameSessionPort loadGameSessionPort;
     private final UpdateGameSessionPort updateGameSessionPort;
     private final SimpMessagingTemplate messagingTemplate;
+
     private final FinishGameSessionUseCase finishGameSessionUseCase;
+    private final UnlockAchievementUseCase unlockAchievementUseCase;
+    private final UpdateAchievementProgressUseCase updateAchievementProgressUseCase;
+    private final AchievementPayloadParser achievementPayloadParser;
+
 
     /**
      * Listens to the inbound queue for messages from Python games.
@@ -190,29 +199,88 @@ public class GameEventListener {
 
     /**
      * Process achievement unlocks from game results.
+     * <p>
+     * Parses and validates the payload, then processes each valid achievement.
      */
     private void processAchievements(Map<String, Object> payload) {
-        List<Map<String, Object>> achievements =
-                (List<Map<String, Object>>) payload.get("achievements");
+        achievementPayloadParser.parse(payload)
+                .ifPresent(this::processValidatedAchievements);
+    }
 
-        String gameId = (String) payload.get("gameId");
+    /**
+     * Processes a validated achievement payload.
+     *
+     * @param payload Parsed and validated achievement payload
+     */
+    private void processValidatedAchievements(AchievementPayload payload) {
+        payload.achievements().forEach(achievement ->
+                processAchievement(payload.gameId(), achievement)
+        );
+    }
 
-        if (achievements == null || achievements.isEmpty()) {
+    /**
+     * Processes a single validated achievement.
+     *
+     * @param gameId      The game ID
+     * @param achievement The validated achievement data
+     */
+    private void processAchievement(GameId gameId, AchievementData achievement) {
+        log.info("[{}] Processing achievement [{}] (type={}) for player [{}] in game [{}]",
+                CLASS_NAME,
+                achievement.achievementKey(),
+                achievement.type(),
+                achievement.playerId().id(),
+                gameId.id());
+
+        switch (achievement.type()) {
+            case BINARY -> processBinaryAchievement(gameId, achievement);
+            case CUMULATIVE -> processCumulativeAchievement(gameId, achievement);
+        }
+    }
+
+    /**
+     * Processes a BINARY achievement.
+     * <p>
+     * Only unlocks if completed flag is true or absent.
+     *
+     * @param gameId      The game ID
+     * @param achievement The achievement data
+     */
+    private void processBinaryAchievement(GameId gameId, AchievementData achievement) {
+        if (achievement.completed().isPresent() && !achievement.completed().get()) {
+            log.debug("[{}] Skipping BINARY achievement [{}] because completed=false",
+                    CLASS_NAME, achievement.achievementKey());
             return;
         }
 
-        for (Map<String, Object> achievement : achievements) {
-            String playerIdStr = (String) achievement.get("playerId");
-            String achievementId = (String) achievement.get("achievementId");
-            String unlockedAt = (String) achievement.get("unlockedAt");
-
-            log.info("[{}] Player {} unlocked achievement: {} for game {}",
-                    CLASS_NAME, playerIdStr, achievementId, gameId);
-
-            // TODO: Save achievement to database
-            // achievementService.unlockAchievement(playerId, achievementId, unlockedAt);
-        }
+        unlockAchievementUseCase.unlockAchievement(
+                gameId,
+                achievement.achievementKey(),
+                achievement.playerId()
+        );
     }
+
+    /**
+     * Processes a CUMULATIVE achievement.
+     * <p>
+     * Updates progress if present, otherwise skips.
+     *
+     * @param gameId      The game ID
+     * @param achievement The achievement data
+     */
+    private void processCumulativeAchievement(GameId gameId, AchievementData achievement) {
+        achievement.progress().ifPresentOrElse(
+                progress -> updateAchievementProgressUseCase.updateProgress(
+                        gameId,
+                        achievement.achievementKey(),
+                        achievement.playerId(),
+                        progress
+                ),
+                () -> log.debug("[{}] Skipping CUMULATIVE achievement [{}] because progress is missing",
+                        CLASS_NAME, achievement.achievementKey())
+        );
+    }
+
 
     /**
      * Send GAME_ENDED event to frontend via WebSocket.
