@@ -6,6 +6,5 @@ import java.util.List;
 import java.util.UUID;
 
 public interface StoreCatalogJpaRepository extends JpaRepository<StoreCatalogJpaEntity, UUID> {
-
-    List<StoreCatalogJpaEntity> findByNameContainingIgnoreCase(String namePart);
+    List<StoreCatalogJpaEntity> findByActiveTrue();
 }

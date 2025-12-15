@@ -1,4 +1,4 @@
-package be.kdg.platform.platformcorebackend.gameRegistry.adapter.in;
+package be.kdg.platform.platformcorebackend.gameRegistry.adapter.in.response;
 
 import be.kdg.platform.platformcorebackend.gameRegistry.domain.aggregate.Game;
 import java.math.BigDecimal;

@@ -22,7 +22,7 @@ public class Game {
     private final DeveloperId developerId;
     private final String name;
     private final String description;
-    private final String rules; // "As a developer I want to add rules"
+    private final String rules;
     private final String genre;
     private final String iconUrl;
     private final BigDecimal price;
