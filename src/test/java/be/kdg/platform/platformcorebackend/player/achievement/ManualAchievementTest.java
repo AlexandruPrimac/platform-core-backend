@@ -44,6 +44,7 @@ class ManualAchievementTest {
     private final PlayerId testPlayerId = new PlayerId(UUID.fromString("b9a82b4e-f3da-43c7-baf6-86534dfcc0d4"));
 
     @Test
+    @Disabled("Manual test - requires local database setup")
     @DisplayName("Manual Test: Unlock BINARY achievement 'first_win'")
     void testUnlockBinaryAchievement() throws Exception {
         System.out.println("🎯 Testing BINARY achievement unlock...");
@@ -76,6 +77,7 @@ class ManualAchievementTest {
     }
 
     @Test
+    @Disabled("Manual test - requires local database setup")
     @DisplayName("Manual Test: Update CUMULATIVE achievement progress")
     void testUpdateCumulativeAchievement() {
         System.out.println("🎯 Testing CUMULATIVE achievement progress update...");
@@ -96,6 +98,7 @@ class ManualAchievementTest {
     }
 
     @Test
+    @Disabled("Manual test - requires local database setup")
     @DisplayName("Manual Test: Unlock multiple achievements")
     void testUnlockMultipleAchievements() {
         System.out.println("🎯 Testing multiple achievement unlocks...");
@@ -146,6 +149,7 @@ class ManualAchievementTest {
     }
 
     @Test
+    @Disabled("Manual test - requires local database setup")
     @DisplayName("Manual Test: View all data in database")
     void testViewAllData() {
         // This test doesn't modify anything - just prints helpful queries
