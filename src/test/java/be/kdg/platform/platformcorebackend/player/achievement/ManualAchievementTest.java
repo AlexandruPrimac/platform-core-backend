@@ -8,7 +8,9 @@ import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.test.context.ActiveProfiles;
 
 import java.util.UUID;
@@ -25,6 +27,8 @@ import java.util.UUID;
  */
 @SpringBootTest
 @ActiveProfiles("test")
+@AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
+@Import(TestDatabaseConfig.class)
 class ManualAchievementTest {
 
     @Autowired
@@ -33,15 +37,36 @@ class ManualAchievementTest {
     @Autowired
     private UpdateAchievementProgressUseCaseImpl updateAchievementProgressUseCase;
 
+    @Autowired
+    private javax.sql.DataSource dataSource;
+
     private final GameId testGameId = new GameId(UUID.fromString("11111111-1111-1111-1111-111111111111"));
     private final PlayerId testPlayerId = new PlayerId(UUID.fromString("b9a82b4e-f3da-43c7-baf6-86534dfcc0d4"));
 
     @Test
     @DisplayName("Manual Test: Unlock BINARY achievement 'first_win'")
-    void testUnlockBinaryAchievement() {
+    void testUnlockBinaryAchievement() throws Exception {
         System.out.println("🎯 Testing BINARY achievement unlock...");
         System.out.println("Player ID: " + testPlayerId.id());
         System.out.println("Game ID: " + testGameId.id());
+
+        // Debug: Print actual database connection
+        System.out.println("=== DATABASE CONNECTION INFO ===");
+        if (dataSource instanceof org.springframework.jdbc.datasource.DelegatingDataSource) {
+            var hikari = ((org.springframework.jdbc.datasource.DelegatingDataSource) dataSource).getTargetDataSource();
+            System.out.println("DataSource type: " + hikari.getClass().getName());
+            if (hikari instanceof com.zaxxer.hikari.HikariDataSource) {
+                System.out.println("JDBC URL: " + ((com.zaxxer.hikari.HikariDataSource) hikari).getJdbcUrl());
+            }
+        } else if (dataSource instanceof com.zaxxer.hikari.HikariDataSource) {
+            System.out.println("JDBC URL: " + ((com.zaxxer.hikari.HikariDataSource) dataSource).getJdbcUrl());
+        } else {
+            System.out.println("DataSource type: " + dataSource.getClass().getName());
+            try (var conn = dataSource.getConnection()) {
+                System.out.println("JDBC URL: " + conn.getMetaData().getURL());
+            }
+        }
+        System.out.println("================================");
 
         // Unlock the achievement
         unlockAchievementUseCase.unlockAchievement(testGameId, "first_win", testPlayerId);
@@ -51,7 +76,6 @@ class ManualAchievementTest {
     }
 
     @Test
-    @Disabled("Remove this annotation to run the test manually")
     @DisplayName("Manual Test: Update CUMULATIVE achievement progress")
     void testUpdateCumulativeAchievement() {
         System.out.println("🎯 Testing CUMULATIVE achievement progress update...");
@@ -72,7 +96,6 @@ class ManualAchievementTest {
     }
 
     @Test
-    @Disabled("Remove this annotation to run the test manually")
     @DisplayName("Manual Test: Unlock multiple achievements")
     void testUnlockMultipleAchievements() {
         System.out.println("🎯 Testing multiple achievement unlocks...");
@@ -123,7 +146,6 @@ class ManualAchievementTest {
     }
 
     @Test
-    @Disabled("Remove this annotation to run the test manually")
     @DisplayName("Manual Test: View all data in database")
     void testViewAllData() {
         // This test doesn't modify anything - just prints helpful queries
