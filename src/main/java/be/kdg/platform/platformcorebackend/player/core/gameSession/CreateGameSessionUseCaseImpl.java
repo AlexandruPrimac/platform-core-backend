@@ -1,10 +1,7 @@
 package be.kdg.platform.platformcorebackend.player.core.gameSession;
 
 import be.kdg.platform.platformcorebackend.player.adapter.out.lobby.dto.LobbyEvent;
-import be.kdg.platform.platformcorebackend.player.domain.aggregate.GameMessage;
-import be.kdg.platform.platformcorebackend.player.domain.aggregate.GameSession;
-import be.kdg.platform.platformcorebackend.player.domain.aggregate.Lobby;
-import be.kdg.platform.platformcorebackend.player.domain.aggregate.Player;
+import be.kdg.platform.platformcorebackend.player.domain.aggregate.*;
 import be.kdg.platform.platformcorebackend.player.domain.enums.AIDifficulty;
 import be.kdg.platform.platformcorebackend.player.domain.enums.GameMessageType;
 import be.kdg.platform.platformcorebackend.player.domain.enums.LobbyStatus;
@@ -21,6 +18,7 @@ import be.kdg.platform.platformcorebackend.player.port.in.gameSession.CreateGame
 import be.kdg.platform.platformcorebackend.player.port.in.gameSession.CreateGameSessionUseCase;
 import be.kdg.platform.platformcorebackend.player.port.out.gameSession.CreateGameSessionPort;
 import be.kdg.platform.platformcorebackend.player.port.out.gameSession.UpdateGameSessionPort;
+import be.kdg.platform.platformcorebackend.player.port.out.gameStats.LoadPlayerGameStatsPort;
 import be.kdg.platform.platformcorebackend.player.port.out.lobby.LoadLobbyPort;
 import be.kdg.platform.platformcorebackend.player.port.out.player.LoadPlayerPort;
 import be.kdg.platform.platformcorebackend.player.core.messageQueue.GameMessagePublisher;
@@ -53,6 +51,7 @@ public class CreateGameSessionUseCaseImpl implements CreateGameSessionUseCase {
     private final GameMessagePublisher gameMessagePublisher;
     private final LoadPlayerPort loadPlayerPort;
     private final LoadLobbyPort loadLobbyPort;
+    private final LoadPlayerGameStatsPort loadPlayerGameStatsPort;
 
     @Override
     public CreateGameSessionResult CreateGameSession(CreateGameSessionCommand command) {
@@ -211,7 +210,8 @@ public class CreateGameSessionUseCaseImpl implements CreateGameSessionUseCase {
     private void sendGameSetupMessage(GameSession session, GameSessionMode mode, AIDifficulty aiDifficulty) {
         try {
             // Build player payload with names and details
-            List<Map<String, Object>> playerPayload = buildPlayerPayload(session.getPlayers());
+
+            List<Map<String, Object>> playerPayload = buildPlayerPayload(session.getPlayers(), session.getGameId());
 
             // Build complete message payload
             Map<String, Object> payload = new HashMap<>();
@@ -265,7 +265,7 @@ public class CreateGameSessionUseCaseImpl implements CreateGameSessionUseCase {
      * Build player payload for RabbitMQ message.
      * Includes player ID, name, side, and type.
      */
-    private List<Map<String, Object>> buildPlayerPayload(List<GameSessionPlayer> players) {
+    private List<Map<String, Object>> buildPlayerPayload(List<GameSessionPlayer> players, GameId gameId) {
         return players.stream()
                 .map(player -> {
                     Map<String, Object> playerData = new HashMap<>();
@@ -277,15 +277,27 @@ public class CreateGameSessionUseCaseImpl implements CreateGameSessionUseCase {
                                         "Player not found: " + player.playerId().id()
                                 ));
 
-                        playerData.put("playerId", player.playerId().id().toString());
+                        PlayerId playerId = player.playerId();
+
+                        playerData.put("playerId", playerId.id().toString());
                         playerData.put("playerName", fullPlayer.getPlayerInfo().name());
+                        playerData.put("playerDiscriminator", fullPlayer.getPlayerInfo().discriminator());
+                        playerData.put("playerPfpUrl", fullPlayer.getPlayerInfo().avatarUrl());
+
+                        //LoadPlayerStats for Achievements
+                        PlayerGameStats pgs = loadPlayerGameStatsPort.loadByPlayerIdAndGameId(playerId, gameId)
+                                .orElse(null);
+
+                        playerData.put("playerWins", pgs != null ? pgs.getWins() : 0);
+                        playerData.put("playerGamesPlayed", pgs != null ? pgs.getGamesPlayed() : 0);
                     } else {
                         // AI player
                         playerData.put("playerId", null);
-                        playerData.put("playerName", "AI Opponent");
+                        playerData.put("playerName", "AI Opponent ["+player.difficulty()+"]" );
                     }
 
-                    playerData.put("side", player.side().toString());
+                    playerData.put("side", player.side().getNumber());
+
                     playerData.put("playerType", player.type().toString());
 
                     // Include AI difficulty information
@@ -294,6 +306,8 @@ public class CreateGameSessionUseCaseImpl implements CreateGameSessionUseCase {
                         playerData.put("aiDifficultyValue", player.difficulty().getValue());
                     }
 
+
+                    log.debug("[{}] playerData: {}", CLASS_NAME, playerData);
                     return playerData;
                 })
                 .toList();

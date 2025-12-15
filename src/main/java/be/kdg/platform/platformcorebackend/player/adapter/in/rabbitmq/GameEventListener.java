@@ -1,11 +1,13 @@
 package be.kdg.platform.platformcorebackend.player.adapter.in.rabbitmq;
 
+import be.kdg.platform.platformcorebackend.player.adapter.in.request.gameSession.FinishGameSessionRequest;
 import be.kdg.platform.platformcorebackend.player.domain.aggregate.GameMessage;
 import be.kdg.platform.platformcorebackend.player.domain.aggregate.GameSession;
 import be.kdg.platform.platformcorebackend.player.domain.enums.GameMessageType;
 import be.kdg.platform.platformcorebackend.player.domain.valueObjects.GameSessionPlayer;
 import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.GameMatchId;
 import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.PlayerId;
+import be.kdg.platform.platformcorebackend.player.port.in.gameSession.FinishGameSessionUseCase;
 import be.kdg.platform.platformcorebackend.player.port.out.gameSession.LoadGameSessionPort;
 import be.kdg.platform.platformcorebackend.player.port.out.gameSession.UpdateGameSessionPort;
 import be.kdg.platform.platformcorebackend.player.adapter.out.lobby.LobbySocketPublisher;
@@ -36,6 +38,7 @@ public class GameEventListener {
     private final LoadGameSessionPort loadGameSessionPort;
     private final UpdateGameSessionPort updateGameSessionPort;
     private final SimpMessagingTemplate messagingTemplate;
+    private final FinishGameSessionUseCase finishGameSessionUseCase;
 
     /**
      * Listens to the inbound queue for messages from Python games.
@@ -155,6 +158,7 @@ public class GameEventListener {
         UUID matchId = UUID.fromString(matchIdStr);
 
         log.info("[{}] Processing GAME_ENDED for match {}", CLASS_NAME, matchId);
+        log.debug("[{}] Payload: {}", CLASS_NAME, message);
 
         // 1. Load game session
         GameSession session = loadGameSessionPort.loadById(new GameMatchId(matchId))
@@ -162,22 +166,24 @@ public class GameEventListener {
 
         // 2. Extract game results
         String outcome = (String) message.getPayload().get("outcome");
+        String status = (String) message.getPayload().get("status");
         Map<String, Object> stats = (Map<String, Object>) message.getPayload().get("stats");
         Map<String, Object> winnerData = (Map<String, Object>) message.getPayload().get("winner");
+        String winnerId = winnerData != null ? (String) winnerData.get("playerId") : null;
+        List<Map<String, Object>> achievements = (List<Map<String, Object>>) message.getPayload().get("achievements");
+
+        log.debug("[{}] Outputs {}, {}, {}", CLASS_NAME, outcome, stats, winnerData);
 
         // 3. Update session with results
-        PlayerId winnerId = winnerData != null
-                ? new PlayerId(UUID.fromString((String) winnerData.get("playerId")))
-                : null;
-
-        session.finish(outcome, winnerId, stats);
-        updateGameSessionPort.update(session);
+        FinishGameSessionRequest request = new FinishGameSessionRequest(outcome, winnerId, stats, status, winnerData, achievements);
+        finishGameSessionUseCase.finish(matchId, request);
 
         // 4. Process achievements (if any)
         processAchievements(message.getPayload());
 
         // 5. Notify frontend
         notifyGameEnded(session, outcome, stats);
+
 
         log.info("[{}] Game {} ended with outcome: {}", CLASS_NAME, matchId, outcome);
     }
@@ -189,6 +195,8 @@ public class GameEventListener {
         List<Map<String, Object>> achievements =
                 (List<Map<String, Object>>) payload.get("achievements");
 
+        String gameId = (String) payload.get("gameId");
+
         if (achievements == null || achievements.isEmpty()) {
             return;
         }
@@ -198,8 +206,8 @@ public class GameEventListener {
             String achievementId = (String) achievement.get("achievementId");
             String unlockedAt = (String) achievement.get("unlockedAt");
 
-            log.info("[{}] Player {} unlocked achievement: {}",
-                    CLASS_NAME, playerIdStr, achievementId);
+            log.info("[{}] Player {} unlocked achievement: {} for game {}",
+                    CLASS_NAME, playerIdStr, achievementId, gameId);
 
             // TODO: Save achievement to database
             // achievementService.unlockAchievement(playerId, achievementId, unlockedAt);

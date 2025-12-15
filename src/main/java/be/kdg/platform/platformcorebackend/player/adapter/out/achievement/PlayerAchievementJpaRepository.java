@@ -1,0 +1,18 @@
+package be.kdg.platform.platformcorebackend.player.adapter.out.achievement;
+
+import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.PlayerAchievementId;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+import java.util.List;
+import java.util.UUID;
+
+public interface PlayerAchievementJpaRepository extends JpaRepository<PlayerAchievementJpaEntity, PlayerAchievementId> {
+
+    @Query("SELECT p FROM PlayerAchievementJpaEntity p WHERE p.id.playerId = :playerId AND p.id.gameId = :gameId")
+    List<PlayerAchievementJpaEntity> findAllByPlayerIdAndGameId(
+            @Param("playerId") UUID playerId,
+            @Param("gameId") UUID gameId
+    );
+}

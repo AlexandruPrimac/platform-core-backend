@@ -1,0 +1,169 @@
+### Game Stats Testing - ConnectX Platform
+### This file contains HTTP requests to test the game stats endpoints
+### Replace {{playerId}} and {{gameId}} with actual UUIDs from your database
+
+### Variables (Replace these with actual values)
+@baseUrl = http://localhost:8080
+@playerId = 00000000-0000-0000-0000-000000000001
+@gameId = 00000000-0000-0000-0000-000000000001
+@bearerToken = your-jwt-token-here
+
+### =====================================
+### 1. Get All Stats for a Player
+### =====================================
+GET {{baseUrl}}/api/players/{{playerId}}/stats
+Accept: application/json
+Authorization: Bearer {{bearerToken}}
+
+### Expected Response:
+# [
+#   {
+#     "playerId": "uuid",
+#     "gameId": "uuid",
+#     "gamesPlayed": 10,
+#     "totalPlaytimeSeconds": 3600,
+#     "totalPlaytimeHours": 1.0,
+#     "wins": 7,
+#     "losses": 2,
+#     "draws": 1,
+#     "winRate": 0.7,
+#     "averagePlaytimeMinutes": 6.0,
+#     "lastPlayedAt": "2025-12-01T10:30:00Z",
+#     "aggregatedStats": {
+#       "avgMoves": 24.5,
+#       "totalMoves": 245,
+#       "avgScore": 1500.0,
+#       "totalScore": 15000.0
+#     }
+#   }
+# ]
+
+### =====================================
+### 2. Get Stats Ordered by Most Played
+### =====================================
+GET {{baseUrl}}/api/players/{{playerId}}/stats/most-played
+Accept: application/json
+Authorization: Bearer {{bearerToken}}
+
+### Returns stats sorted by gamesPlayed (descending)
+### Shows which games the player plays most frequently
+
+### =====================================
+### 3. Get Stats Ordered by Most Playtime
+### =====================================
+GET {{baseUrl}}/api/players/{{playerId}}/stats/most-playtime
+Accept: application/json
+Authorization: Bearer {{bearerToken}}
+
+### Returns stats sorted by totalPlaytimeSeconds (descending)
+### Shows which games the player has spent the most time on
+
+### =====================================
+### TESTING WORKFLOW
+### =====================================
+
+### Step 1: Create a game session (existing endpoint)
+### Step 2: Finish the game session with stats (triggers event)
+### Step 3: Query stats endpoints to see updated statistics
+
+### =====================================
+### Example: Finish a Game Session
+### (This triggers the stats update)
+### =====================================
+@gameSessionId = 00000000-0000-0000-0000-000000000001
+
+POST {{baseUrl}}/api/game-sessions/{{gameSessionId}}/finish
+Content-Type: application/json
+
+{
+  "outcome": "PLAYER_1_WIN",
+  "winnerPlayerId": "{{playerId}}",
+  "stats": {
+    "moves": 42,
+    "score": 1500,
+    "duration": 300,
+    "pieces_captured": 5
+  }
+}
+
+### After this request completes:
+### 1. GameSessionFinishedEvent is published
+### 2. GameStatsEventListener catches the event
+### 3. PlayerGameStats is updated automatically
+### 4. You can query the stats endpoints above to see the updated data
+
+### =====================================
+### VERIFICATION QUERIES
+### =====================================
+
+### Check if player exists
+GET {{baseUrl}}/api/players/{{playerId}}
+Accept: application/json
+Authorization: Bearer {{bearerToken}}
+
+###
+
+### Get player's game library (to see owned games)
+GET {{baseUrl}}/api/players/{{playerId}}/games
+Accept: application/json
+Authorization: Bearer {{bearerToken}}
+
+###
+
+### =====================================
+### EXPECTED WORKFLOW FOR FRONTEND
+### =====================================
+
+# 1. Player Profile Page:
+#    GET /api/players/{playerId}/stats
+#    - Display all game stats
+#    - Show win/loss records
+#    - Display total playtime per game
+
+# 2. Most Played Games Widget:
+#    GET /api/players/{playerId}/stats/most-played
+#    - Show top 5 most played games
+#    - Display games played count
+
+# 3. Time Spent Widget:
+#    GET /api/players/{playerId}/stats/most-playtime
+#    - Show games with most hours
+#    - Display total playtime in hours
+
+# 4. Game-Specific Stats:
+#    - Filter the stats array by gameId
+#    - Show average moves, score, etc. from aggregatedStats
+
+### =====================================
+### SAMPLE DATA STRUCTURE
+### =====================================
+
+# aggregatedStats map can contain any game-specific metrics:
+# - avgMoves / totalMoves (strategy games)
+# - avgScore / totalScore (arcade games)
+# - avgKills / totalKills (shooter games)
+# - avgTime / totalTime (puzzle games)
+# - Any numeric stat from the game
+
+### =====================================
+### TROUBLESHOOTING
+### =====================================
+
+# If stats are not updating:
+# 1. Check that game sessions are finishing successfully
+# 2. Verify the event is being published (check logs for "GameSessionFinishedEvent")
+# 3. Confirm the event listener is running (check logs for "Processing GameSessionFinishedEvent")
+# 4. Verify database table exists: platform_core_player.player_game_stats
+
+# Database Query to Check Stats:
+# SELECT * FROM platform_core_player.player_game_stats WHERE player_id = '{{playerId}}';
+
+### =====================================
+### NOTES
+### =====================================
+
+# - Stats are updated automatically when games finish
+# - No manual API calls needed to update stats
+# - Stats are per-player, per-game (unique constraint)
+# - All numeric stats from game sessions are averaged automatically
+# - Playtime is calculated from startedAt to finishedAt timestamps
