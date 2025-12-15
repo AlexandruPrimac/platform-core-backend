@@ -1,8 +1,10 @@
 package be.kdg.platform.platformcorebackend.player.adapter.out.achievement;
 
 import be.kdg.platform.platformcorebackend.player.domain.aggregate.AchievementCatalog;
+import be.kdg.platform.platformcorebackend.player.domain.enums.AchievementType;
 import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.AchievementCatalogId;
 import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.GameId;
+import be.kdg.platform.platformcorebackend.player.port.in.achievement.UpsertAchievementCatalogCommand;
 import be.kdg.platform.platformcorebackend.player.port.out.achievement.CreateAchievementCatalogPort;
 import be.kdg.platform.platformcorebackend.player.port.out.achievement.LoadAchievementCatalogPort;
 import lombok.RequiredArgsConstructor;
@@ -43,6 +45,39 @@ public class AchievementCatalogJpaAdapter implements LoadAchievementCatalogPort,
         return toDomain(saved);
     }
 
+    /**
+     * Upserts achievement catalog entries for a game.
+     * Natural key is (game_id, achievement_key).
+     */
+    @Override
+    @Transactional
+    public List<AchievementCatalog> upsert(UpsertAchievementCatalogCommand command) {
+        if (command.achievements() == null || command.achievements().isEmpty()) {
+            return List.of();
+        }
+
+        GameId gameId = new GameId(command.gameId());
+
+        return command.achievements().stream()
+                .map(item -> {
+                    AchievementCatalog domain = new AchievementCatalog(
+                            gameId,
+                            item.achievementKey(),
+                            item.name(),
+                            item.description(),
+                            AchievementType.valueOf(item.achievementType()),
+                            item.targetValue(),
+                            item.iconUrl(),
+                            item.points(),
+                            true
+                    );
+
+                    AchievementCatalogJpaEntity saved = jpaRepository.save(toEntity(domain));
+                    return toDomain(saved);
+                })
+                .toList();
+    }
+
     private AchievementCatalog toDomain(AchievementCatalogJpaEntity jpa) {
         return new AchievementCatalog(
                 new GameId(jpa.getId().getGameId()),
@@ -53,7 +88,7 @@ public class AchievementCatalogJpaAdapter implements LoadAchievementCatalogPort,
                 jpa.getTargetValue(),
                 jpa.getIconUrl(),
                 jpa.getPoints(),
-                true // skipValidation for reconstruction
+                true
         );
     }
 
