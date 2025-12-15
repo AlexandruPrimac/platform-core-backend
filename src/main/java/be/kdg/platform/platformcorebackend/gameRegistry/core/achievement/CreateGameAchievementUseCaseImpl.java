@@ -7,9 +7,9 @@ import be.kdg.platform.platformcorebackend.gameRegistry.port.in.achievement.Crea
 import be.kdg.platform.platformcorebackend.gameRegistry.port.in.achievement.CreateGameAchievementUseCase;
 import be.kdg.platform.platformcorebackend.gameRegistry.port.out.achievement.CreateGameAchievementPort;
 import be.kdg.platform.platformcorebackend.gameRegistry.port.out.achievement.LoadGameAchievementPort;
+import be.kdg.platform.platformcorebackend.gameRegistry.port.out.achievement.UpdateGameAchievementPort;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -29,8 +29,14 @@ import java.util.List;
  *
  * This use case ensures:
  * <ul>
- *     <li>Achievements are unique per achievementKey</li>
+ *     <li>Achievements are unique per (gameId, achievementKey)</li>
  *     <li>All bulk-created achievements belong to the same game</li>
+ * </ul>
+ *
+ * Bulk behavior is idempotent:
+ * <ul>
+ *     <li>If (gameId, achievementKey) exists -> update</li>
+ *     <li>If it does not exist -> create</li>
  * </ul>
  */
 @Slf4j
@@ -44,13 +50,14 @@ public class CreateGameAchievementUseCaseImpl implements CreateGameAchievementUs
 
     private final CreateGameAchievementPort createPort;
     private final LoadGameAchievementPort loadPort;
+    private final UpdateGameAchievementPort updatePort;
 
     /**
      * Creates a single game achievement.
      *
      * @param command command containing achievement data
      * @return the created {@link GameAchievement}
-     * @throws IllegalArgumentException if an achievement with the same key already exists
+     * @throws IllegalArgumentException if an achievement with the same (gameId, key) already exists
      */
     @Override
     @Transactional
@@ -61,13 +68,14 @@ public class CreateGameAchievementUseCaseImpl implements CreateGameAchievementUs
                 command.gameId()
         );
 
-        loadPort.loadByKey(command.achievementKey()).ifPresent(existing -> {
-            log.warn("[{}] GameAchievement with key [{}] already exists",
+        loadPort.loadByGameIdAndKey(command.gameId(), command.achievementKey()).ifPresent(existing -> {
+            log.warn("[{}] GameAchievement with key [{}] already exists for game [{}]",
                     CLASS_NAME,
-                    command.achievementKey()
+                    command.achievementKey(),
+                    command.gameId()
             );
             throw new IllegalArgumentException(
-                    "Achievement key already exists: " + command.achievementKey()
+                    "Achievement key already exists for this game: " + command.achievementKey()
             );
         });
 
@@ -84,9 +92,10 @@ public class CreateGameAchievementUseCaseImpl implements CreateGameAchievementUs
 
         GameAchievement created = createPort.create(achievement);
 
-        log.info("[{}] Successfully created GameAchievement [{}]",
+        log.info("[{}] Successfully created GameAchievement [{}] for game [{}]",
                 CLASS_NAME,
-                created.getAchievementKey()
+                created.getAchievementKey(),
+                command.gameId()
         );
 
         eventPublisher.publishEvent(new GameAchievementsCreatedEvent(
@@ -111,37 +120,41 @@ public class CreateGameAchievementUseCaseImpl implements CreateGameAchievementUs
     }
 
     /**
-     * Creates multiple game achievements in a single operation.
+     * Creates or updates multiple game achievements in a single operation (idempotent upsert).
      *
      * All achievements must:
      * <ul>
      *     <li>Belong to the same game</li>
-     *     <li>Have a unique achievementKey</li>
+     * </ul>
+     *
+     * For each achievement:
+     * <ul>
+     *     <li>If (gameId, achievementKey) exists -> update</li>
+     *     <li>Else -> create</li>
      * </ul>
      *
      * @param command bulk creation command
-     * @return list of created {@link GameAchievement}
+     * @return list of created/updated {@link GameAchievement}
      */
     @Override
     @Transactional
     public List<GameAchievement> createMany(BulkCreateGameAchievementsCommand command) {
-        log.info("[{}] Creating [{}] GameAchievements for game [{}]",
+        log.info("[{}] Upserting [{}] GameAchievements for game [{}]",
                 CLASS_NAME,
                 command.achievements() != null ? command.achievements().size() : 0,
                 command.gameId()
         );
 
         if (command.achievements() == null || command.achievements().isEmpty()) {
-            log.info("[{}] No achievements provided for bulk creation", CLASS_NAME);
+            log.info("[{}] No achievements provided for bulk upsert", CLASS_NAME);
             return List.of();
         }
 
-        List<GameAchievement> created = new ArrayList<>();
+        List<GameAchievement> persisted = new ArrayList<>();
 
         for (CreateGameAchievementCommand item : command.achievements()) {
-
             if (item.gameId() == null || !item.gameId().equals(command.gameId())) {
-                log.error("[{}] GameId mismatch in bulk creation. Expected [{}] but found [{}]",
+                log.error("[{}] GameId mismatch in bulk upsert. Expected [{}] but found [{}]",
                         CLASS_NAME,
                         command.gameId(),
                         item.gameId()
@@ -150,16 +163,6 @@ public class CreateGameAchievementUseCaseImpl implements CreateGameAchievementUs
                         "All achievements must have the same gameId as the bulk request."
                 );
             }
-
-            loadPort.loadByKey(item.achievementKey()).ifPresent(existing -> {
-                log.warn("[{}] Duplicate GameAchievement key [{}] detected during bulk creation",
-                        CLASS_NAME,
-                        item.achievementKey()
-                );
-                throw new IllegalArgumentException(
-                        "Achievement key already exists: " + item.achievementKey()
-                );
-            });
 
             GameAchievement achievement = GameAchievement.create(
                     item.gameId(),
@@ -172,18 +175,36 @@ public class CreateGameAchievementUseCaseImpl implements CreateGameAchievementUs
                     item.points()
             );
 
-            created.add(createPort.create(achievement));
+            GameAchievement saved = loadPort.loadByGameIdAndKey(item.gameId(), item.achievementKey())
+                    .map(existing -> {
+                        log.info("[{}] Updating existing GameAchievement key [{}] for game [{}]",
+                                CLASS_NAME,
+                                item.achievementKey(),
+                                item.gameId()
+                        );
+                        return updatePort.update(achievement);
+                    })
+                    .orElseGet(() -> {
+                        log.info("[{}] Creating new GameAchievement key [{}] for game [{}]",
+                                CLASS_NAME,
+                                item.achievementKey(),
+                                item.gameId()
+                        );
+                        return createPort.create(achievement);
+                    });
+
+            persisted.add(saved);
         }
 
-        log.info("[{}] Successfully created [{}] GameAchievements for game [{}]",
+        log.info("[{}] Successfully upserted [{}] GameAchievements for game [{}]",
                 CLASS_NAME,
-                created.size(),
+                persisted.size(),
                 command.gameId()
         );
 
         eventPublisher.publishEvent(new GameAchievementsCreatedEvent(
                 command.gameId().id(),
-                created.stream()
+                persisted.stream()
                         .map(a -> new GameAchievementsCreatedEvent.AchievementCreatedItem(
                                 a.getAchievementKey(),
                                 a.getName(),
@@ -198,9 +219,9 @@ public class CreateGameAchievementUseCaseImpl implements CreateGameAchievementUs
         ));
 
         log.info("[{}] Published GameAchievementsCreatedEvent for game [{}] (count=[{}])",
-                CLASS_NAME, command.gameId(), created.size()
+                CLASS_NAME, command.gameId(), persisted.size()
         );
 
-        return created;
+        return persisted;
     }
 }

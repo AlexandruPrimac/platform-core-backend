@@ -35,6 +35,13 @@ public class GameAchievementJpaAdapter implements
     }
 
     @Override
+    public Optional<GameAchievement> loadByGameIdAndKey(GameId gameId, String achievementKey) {
+        return repository
+                .findByGameIdAndAchievementKey(gameId.id(), achievementKey)
+                .map(this::toDomain);
+    }
+
+    @Override
     public List<GameAchievement> loadByGameId(GameId gameId) {
         return repository.findAllByGameId(gameId.id())
                 .stream()

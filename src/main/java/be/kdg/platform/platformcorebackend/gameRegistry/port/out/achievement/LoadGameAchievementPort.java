@@ -10,5 +10,8 @@ public interface LoadGameAchievementPort {
 
     Optional<GameAchievement> loadByKey(String achievementKey);
 
+    Optional<GameAchievement> loadByGameIdAndKey(GameId gameId, String achievementKey);
+
     List<GameAchievement> loadByGameId(GameId gameId);
 }
+
