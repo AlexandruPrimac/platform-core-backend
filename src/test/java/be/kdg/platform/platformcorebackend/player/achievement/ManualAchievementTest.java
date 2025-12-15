@@ -20,11 +20,12 @@ import java.util.UUID;
  *
  * INSTRUCTIONS:
  * 1. First run test-achievements-setup.sql to populate the achievement_catalog
- * 2. Remove @Disabled annotation from the test you want to run
+ * 2. Remove @Disabled annotation from the CLASS to enable these tests
  * 3. Run the test
  * 4. Check the database to see the results:
  *    SELECT * FROM platform_core_player.player_achievements;
  */
+@Disabled("Manual tests - requires local database setup. Remove this annotation to run manually.")
 @SpringBootTest
 @ActiveProfiles("test")
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
