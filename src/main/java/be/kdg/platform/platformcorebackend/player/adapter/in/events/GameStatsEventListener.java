@@ -1,9 +1,11 @@
 package be.kdg.platform.platformcorebackend.player.adapter.in.events;
 
-import be.kdg.platform.platformcorebackend.common.domain.exceptions.DomainException;
 import be.kdg.platform.platformcorebackend.player.domain.aggregate.PlayerGameStats;
 import be.kdg.platform.platformcorebackend.player.domain.enums.PlayerSide;
+import be.kdg.platform.platformcorebackend.player.domain.enums.gameSession.GameSessionPlayerType;
+import be.kdg.platform.platformcorebackend.player.domain.enums.gameSession.GameSessionSide;
 import be.kdg.platform.platformcorebackend.player.domain.events.GameSessionFinishedEvent;
+import be.kdg.platform.platformcorebackend.player.domain.valueObjects.GameSessionPlayer;
 import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.PlayerId;
 import be.kdg.platform.platformcorebackend.player.port.out.gameStats.LoadPlayerGameStatsPort;
 import be.kdg.platform.platformcorebackend.player.port.out.gameStats.UpdatePlayerGameStatsPort;
@@ -12,8 +14,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.List;
 
 @Slf4j
 @Component
@@ -26,19 +26,29 @@ public class GameStatsEventListener {
     @EventListener
     @Transactional
     public void onGameSessionFinished(GameSessionFinishedEvent event) {
-        log.info("Processing GameSessionFinishedEvent for match {} with {} players",
-                event.gameMatchId().id(), event.playerIds().size());
+        log.info("Processing GameSessionFinishedEvent for match {} with {} total players (including AI)",
+                event.gameMatchId().id(), event.players().size());
 
-        // Update stats for each player in the game session
-        for (PlayerId playerId : event.playerIds()) {
-            updatePlayerStats(event, playerId);
+        // Update stats only for human players
+        long humanPlayerCount = event.players().stream()
+                .filter(player -> player.type() == GameSessionPlayerType.HUMAN)
+                .count();
+
+        for (GameSessionPlayer player : event.players()) {
+            if (player.type() == GameSessionPlayerType.HUMAN) {
+                updatePlayerStats(event, player);
+            } else {
+                log.debug("Skipping stats update for AI player on side {}", player.side());
+            }
         }
 
-        log.info("Successfully updated stats for {} players in game {}",
-                event.playerIds().size(), event.gameId().id());
+        log.info("Successfully updated stats for {} human players in game {}",
+                humanPlayerCount, event.gameId().id());
     }
 
-    private void updatePlayerStats(GameSessionFinishedEvent event, PlayerId playerId) {
+    private void updatePlayerStats(GameSessionFinishedEvent event, GameSessionPlayer player) {
+        PlayerId playerId = player.playerId();
+
         // Load or create stats for this player-game combination
         PlayerGameStats stats = loadPort.loadByPlayerIdAndGameId(playerId, event.gameId())
                 .orElseGet(() -> PlayerGameStats.create(playerId, event.gameId()));
@@ -47,8 +57,8 @@ public class GameStatsEventListener {
         boolean playerWon = event.didPlayerWin(playerId);
         boolean wasDraw = event.isDraw();
 
-        // Determine which side this player was on
-        PlayerSide side = determinePlayerSide(event, playerId);
+        // Convert GameSessionSide to PlayerSide
+        PlayerSide side = convertToPlayerSide(player.side());
 
         // Record the game session
         stats.recordGameSession(
@@ -63,28 +73,20 @@ public class GameStatsEventListener {
         // Save updated stats
         updatePort.update(stats);
 
-        log.debug("Updated stats for player {} in game {}: {} games played, {} wins",
-                playerId.id(), event.gameId().id(), stats.getGamesPlayed(), stats.getWins());
+        log.debug("Updated stats for player {} in game {} (side: {}): {} games played, {} wins",
+                playerId.id(), event.gameId().id(), side, stats.getGamesPlayed(), stats.getWins());
     }
 
 
-    private PlayerSide determinePlayerSide(GameSessionFinishedEvent event, PlayerId playerId) {
-        List<PlayerId> players = event.playerIds();
-        if (players == null || players.size() < 2) {
-            throw new DomainException("Expected at least 2 players in GameSessionFinishedEvent for game "
-                    + event.gameId().id());
-        }
-
-        if (players.get(0).equals(playerId)) {
-            return PlayerSide.PLAYER_1;
-        }
-        if (players.get(1).equals(playerId)) {
-            return PlayerSide.PLAYER_2;
-        }
-
-        throw new DomainException("Player " + playerId.id() + " not found in playerIds for game "
-                + event.gameId().id());
+    /**
+     * Converts GameSessionSide to PlayerSide.
+     * This mapping allows us to track which side the player was on in their stats.
+     */
+    private PlayerSide convertToPlayerSide(GameSessionSide side) {
+        return switch (side) {
+            case P1 -> PlayerSide.PLAYER_1;
+            case P2 -> PlayerSide.PLAYER_2;
+        };
     }
-
 
 }

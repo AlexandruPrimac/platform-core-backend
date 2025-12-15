@@ -13,7 +13,6 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -41,11 +40,9 @@ public class FinishGameSessionUseCaseImpl implements FinishGameSessionUseCase {
         GameSessionFinishedEvent event = new GameSessionFinishedEvent(
                 session.getGameMatchId(),
                 session.getGameId(),
-                session.getPlayers().stream()
-                        .map(p -> p.playerId())
-                        .filter(id -> id != null)
-                        .collect(Collectors.toList()),
+                session.getPlayers(),
                 winnerId,
+                request.outcome(),
                 session.getStartedAt(),
                 session.getFinishedAt(),
                 request.stats()
