@@ -1,4 +1,4 @@
-package be.kdg.platform.platformcorebackend.player.port.out.achievement;
+package be.kdg.platform.platformcorebackend.player.port.out.achievement.catalog;
 
 import be.kdg.platform.platformcorebackend.player.domain.aggregate.AchievementCatalog;
 import be.kdg.platform.platformcorebackend.player.port.in.achievement.UpsertAchievementCatalogCommand;

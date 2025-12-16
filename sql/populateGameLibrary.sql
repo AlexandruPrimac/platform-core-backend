@@ -1,6 +1,6 @@
 DO $$
 DECLARE
-player_uuid UUID := 'd1b23809-7247-4de7-bd53-909d8f0641f9';
+player_uuid UUID := 'bb88837e-cd98-40be-bf17-e145ab29a726';
 BEGIN
 
 INSERT INTO platform_core_player.player_game_library_entry
