@@ -1,3 +1,3 @@
 ### Create Stripe Checkout Session
-POST http://localhost:8080/api/payments/33b16605-536e-40ad-898b-d4c51dfbf97b/session
+POST http://localhost:6969/api/payments/33b16605-536e-40ad-898b-d4c51dfbf97b/session
 Content-Type: application/json

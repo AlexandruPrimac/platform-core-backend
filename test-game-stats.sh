@@ -5,7 +5,7 @@
 
 set -e  # Exit on error
 
-BASE_URL="http://localhost:8080"
+BASE_URL="http://localhost:6969"
 BLUE='\033[0;34m'
 GREEN='\033[0;32m'
 RED='\033[0;31m'
@@ -48,7 +48,7 @@ INSERT INTO platform_core_player.game_sessions (
     'STARTED',
     NOW() - INTERVAL '10 minutes',
     NOW() - INTERVAL '10 minutes',
-    'http://localhost:8080/api/game-sessions/${SESSION_ID}/callback',
+    'http://localhost:6969/api/game-sessions/${SESSION_ID}/callback',
     '[{"playerId":"${PLAYER1_ID}","type":"HUMAN","side":"PLAYER_1","playerUrl":null},{"playerId":"${PLAYER2_ID}","type":"HUMAN","side":"PLAYER_2","playerUrl":null}]'
 );
 EOF
