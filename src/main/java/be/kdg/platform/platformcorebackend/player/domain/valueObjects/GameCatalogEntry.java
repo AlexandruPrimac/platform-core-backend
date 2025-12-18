@@ -14,11 +14,15 @@ public record GameCatalogEntry(
         BigDecimal price,
         String genre,
         String inboundChannel,
-        String outboundChannel
+        String outboundChannel,
+        Boolean externalAcl
 ) {
     public GameCatalogEntry {
         Objects.requireNonNull(id, "game id cannot be null");
         Objects.requireNonNull(name, "name cannot be null");
         Objects.requireNonNull(hostUrl, "hostUrl cannot be null");
+        if (externalAcl == null) {
+            externalAcl = false;
+        }
     }
 }

@@ -10,5 +10,6 @@ public record PlayerGameView(
         String description,
         String iconUrl,
         boolean favourite,
-        Instant purchasedAt
+        Instant purchasedAt,
+        Boolean externalAcl
 ) {}

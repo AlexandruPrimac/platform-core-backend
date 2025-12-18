@@ -52,8 +52,12 @@ public class GameEventListener {
     /**
      * Listens to the inbound queue for messages from Python games.
      * Queue name should be configured dynamically per game.
+     * Uses the default virtual host (/) connection factory.
      */
-    @RabbitListener(queues = "${game.queues.platform-inbound}")
+    @RabbitListener(
+            queues = "${game.queues.platform-inbound}",
+            containerFactory = "defaultRabbitListenerContainerFactory"
+    )
     public void handleGameEvent(GameMessage message) {
         log.info("[{}] Received game event: type={}, gameId={}",
                 CLASS_NAME, message.getType(), message.getGameId());
@@ -87,16 +91,24 @@ public class GameEventListener {
         GameSession session = loadGameSessionPort.loadById(new GameMatchId(matchId))
                 .orElseThrow(() -> new IllegalStateException("Session not found: " + matchId));
 
-        // 2. Extract player URLs from Python's response
+        // 2. Extract player URLs from Python's response (if present)
         List<Map<String, String>> pythonPlayers =
                 (List<Map<String, String>>) message.getPayload().get("players");
 
-        // 3. Update session with player URLs
-        updatePlayerUrls(session, pythonPlayers);
+        // 3. Update session with player URLs (only if provided by the game)
+        if (pythonPlayers != null) {
+            updatePlayerUrls(session, pythonPlayers);
+        } else {
+            log.debug("[{}] No player URLs provided in GAME_READY message (external ACL game)", CLASS_NAME);
+        }
 
-        // 4. Mark session as ready
-        session.markAsReady();
-        updateGameSessionPort.update(session);
+        // 4. Mark session as ready (only if not already ready)
+        if (!session.isReady()) {
+            session.markAsReady();
+            updateGameSessionPort.update(session);
+        } else {
+            log.debug("[{}] Session {} is already ready, skipping status update", CLASS_NAME, matchId);
+        }
 
         // 5. Notify frontend via WebSocket
         notifyGameReady(session);
@@ -177,8 +189,49 @@ public class GameEventListener {
         String outcome = (String) message.getPayload().get("outcome");
         String status = (String) message.getPayload().get("status");
         Map<String, Object> stats = (Map<String, Object>) message.getPayload().get("stats");
-        Map<String, Object> winnerData = (Map<String, Object>) message.getPayload().get("winner");
-        String winnerId = winnerData != null ? (String) winnerData.get("playerId") : null;
+
+        // Handle winner field - can be either a String (chess) or a Map (Python games)
+        Object winnerObj = message.getPayload().get("winner");
+        Map<String, Object> winnerData = null;
+        String winnerId = null;
+
+        if (winnerObj instanceof Map) {
+            // Python game format: winner is a Map with playerId
+            winnerData = (Map<String, Object>) winnerObj;
+            winnerId = winnerData != null ? (String) winnerData.get("playerId") : null;
+        } else if (winnerObj instanceof String) {
+            // Chess game format: winner is just a String ("WHITE", "BLACK", "DRAW")
+            String winnerString = (String) winnerObj;
+            winnerData = new HashMap<>();
+            winnerData.put("winner", winnerString);
+
+            // Map chess winner to platform player ID
+            // White player is always the real player (P1), black is AI
+            if ("WHITE".equals(winnerString)) {
+                // Real player won - find the white player from session
+                winnerId = session.getPlayers().stream()
+                        .filter(p -> p.playerId() != null) // Real player, not AI
+                        .findFirst()
+                        .map(p -> p.playerId().id().toString())
+                        .orElse(null);
+            } else {
+                // BLACK won or DRAW - no winner ID (player lost or draw)
+                winnerId = null;
+            }
+
+            // Build basic stats for chess games if not provided
+            if (stats == null) {
+                stats = new HashMap<>();
+                Object totalMoves = message.getPayload().get("totalMoves");
+                Object finalFen = message.getPayload().get("finalFen");
+                Object endReason = message.getPayload().get("endReason");
+
+                if (totalMoves != null) stats.put("totalMoves", totalMoves);
+                if (finalFen != null) stats.put("finalFen", finalFen);
+                if (endReason != null) stats.put("endReason", endReason);
+            }
+        }
+
         List<Map<String, Object>> achievements = (List<Map<String, Object>>) message.getPayload().get("achievements");
 
         log.debug("[{}] Outputs {}, {}, {}", CLASS_NAME, outcome, stats, winnerData);

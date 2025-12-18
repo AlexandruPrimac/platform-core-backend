@@ -33,8 +33,12 @@ public class ExternalGameAclListener {
 
     /**
      * Listens to chess game events and routes them based on routing key.
+     * Uses the chess virtual host connection factory.
      */
-    @RabbitListener(queues = "${platform.messaging.chess.inbound-queue}")
+    @RabbitListener(
+            queues = "${platform.messaging.chess.inbound-queue}",
+            containerFactory = "chessRabbitListenerContainerFactory"
+    )
     public void handleChessGameEvent(Message message) {
         String routingKey = message.getMessageProperties().getReceivedRoutingKey();
         log.info("Received chess game event with routing key: {}", routingKey);
