@@ -41,7 +41,7 @@ class ClearBasketUseCaseImplTest {
         ClearBasketCommand command = new ClearBasketCommand(basketId);
 
         Basket basket = new Basket(basketId);
-        basket.addItem(new BasketItem(new GameId(UUID.randomUUID()), "Chess", BigDecimal.TEN));
+        basket.addItem(new BasketItem(new GameId(UUID.randomUUID()), "Chess", BigDecimal.TEN, ));
 
         when(loadBasketPort.load(basketId)).thenReturn(basket);
 

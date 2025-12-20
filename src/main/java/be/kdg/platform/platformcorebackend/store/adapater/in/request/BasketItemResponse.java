@@ -6,6 +6,7 @@ import java.util.UUID;
 public record BasketItemResponse(
         UUID gameId,
         String name,
-        BigDecimal price
+        BigDecimal price,
+        String iconUrl
 ) {
 }

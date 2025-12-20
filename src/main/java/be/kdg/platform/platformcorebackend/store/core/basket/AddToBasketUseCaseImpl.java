@@ -56,7 +56,7 @@ public class AddToBasketUseCaseImpl implements AddToBasketUseCase {
                 command.gameId(), game.name(), game.price());
 
         /// Create basket item using catalog data
-        BasketItem item = new BasketItem(game.id(), game.name(), game.price());
+        BasketItem item = new BasketItem(game.id(), game.name(), game.price(), game.iconUrl());
 
         /// Add item to basket
         basket.addItem(item);
