@@ -40,7 +40,6 @@ public class SecurityConfig {
                         .requestMatchers("/api/store/games/**").permitAll()
                         .requestMatchers("/api/players/**").permitAll()
                         .requestMatchers("/ws/**").permitAll()
-                        .requestMatchers("/api/players/*/stats/**").permitAll()  // Temporary: for testing game stats
 
                         // -------- EVERYTHING ELSE PROTECTED --------
                         .anyRequest().authenticated()

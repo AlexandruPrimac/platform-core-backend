@@ -24,6 +24,7 @@ public interface BasketMapper {
 
     // map BasketItem aggregate to response DTO
     @Mapping(target = "gameId", source = "gameId.id")
+    @Mapping(target = "iconUrl", source = "iconUrl")
     BasketItemResponse toItemResponse(BasketItem item);
 
     List<BasketItemResponse> toItemResponseList(List<BasketItem> items);
