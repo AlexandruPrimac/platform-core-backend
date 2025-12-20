@@ -2,7 +2,7 @@ package be.kdg.platform.platformcorebackend.player.adapter.in.events;
 
 import be.kdg.platform.platformcorebackend.common.events.gameRegistry.GameAchievementsCreatedEvent;
 import be.kdg.platform.platformcorebackend.player.port.in.achievement.UpsertAchievementCatalogCommand;
-import be.kdg.platform.platformcorebackend.player.port.out.achievement.CreateAchievementCatalogPort;
+import be.kdg.platform.platformcorebackend.player.port.out.achievement.catalog.CreateAchievementCatalogPort;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.event.EventListener;

@@ -1,7 +1,7 @@
 @kcUrl = http://localhost:8180
 @realm = platform-core
 @adminClientId = backend-admin
-@adminSecret = ong1My1T6Cfp3RuZbtZwbWXiyeRQEoqB
+@adminSecret = qYn71UoAs8yb0GgadoPEr79CCH2cLZvT
 
 ### Get admin access token
 POST {{kcUrl}}/realms/{{realm}}/protocol/openid-connect/token

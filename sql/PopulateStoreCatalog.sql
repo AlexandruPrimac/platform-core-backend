@@ -23,8 +23,8 @@ VALUES
  'Strategic board game between two armies of pieces',
  'Each piece moves in a specific way; checkmate the opponent’s king to win.',
  'https://cdn-icons-png.flaticon.com/512/8936/8936577.png', -- small chess board icon :contentReference[oaicite:1]{index=1}
- 4.99, 'Strategy'),
-
+ 4.99, 'Strategy')
+,
 -- Checkers
 ('44444444-4444-4444-4444-444444444444', 'dddddddd-dddd-dddd-dddd-dddddddddddd',
  'Checkers',

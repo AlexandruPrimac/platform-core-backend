@@ -4,9 +4,9 @@ import be.kdg.platform.platformcorebackend.player.domain.aggregate.PlayerAchieve
 import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.GameId;
 import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.PlayerAchievementId;
 import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.PlayerId;
-import be.kdg.platform.platformcorebackend.player.port.out.achievement.CreatePlayerAchievementPort;
-import be.kdg.platform.platformcorebackend.player.port.out.achievement.LoadPlayerAchievementPort;
-import be.kdg.platform.platformcorebackend.player.port.out.achievement.UpdatePlayerAchievementPort;
+import be.kdg.platform.platformcorebackend.player.port.out.achievement.player.CreatePlayerAchievementPort;
+import be.kdg.platform.platformcorebackend.player.port.out.achievement.player.LoadPlayerAchievementPort;
+import be.kdg.platform.platformcorebackend.player.port.out.achievement.player.UpdatePlayerAchievementPort;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
