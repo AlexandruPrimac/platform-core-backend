@@ -52,7 +52,9 @@ public class GameRegistryController {
                 request.iconUrl(),
                 request.price(),
                 request.inboundChannel(),
-                request.outboundChannel()
+                request.outboundChannel(),
+                request.externalAcl(),
+                request.hostUrl()
         );
 
         Game game = registerGameUseCase.registerGame(command);

@@ -64,7 +64,8 @@ public class GameCatalogJpaAdapter implements LoadGameCatalogPort {
                 jpa.getPrice(),
                 jpa.getGenre(),
                 jpa.getInboundChannel(),
-                jpa.getOutboundChannel()
+                jpa.getOutboundChannel(),
+                jpa.getExternalAcl() != null ? jpa.getExternalAcl() : false
         );
     }
 }

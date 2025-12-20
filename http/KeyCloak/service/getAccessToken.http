@@ -1,6 +1,6 @@
-@clientSecret = qYn71UoAs8yb0GgadoPEr79CCH2cLZvT
-@email = alexprimac74@gmail.com
-@password = test
+@clientSecret = AqdUeha4KzyBdc8Lgyi8Ejh83EjYZmFk
+@email = admin@example.com
+@password = password
 
 ### Get access token from Keycloak
 POST http://localhost:8180/realms/platform-core/protocol/openid-connect/token

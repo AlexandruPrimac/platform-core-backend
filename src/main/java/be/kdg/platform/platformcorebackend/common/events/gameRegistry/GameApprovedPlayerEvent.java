@@ -16,6 +16,8 @@ public record GameApprovedPlayerEvent(
         String inboundChannel,
         String outboundChannel,
         BigDecimal price,
+        Boolean externalAcl,
+        String hostUrl,
         Instant occurredAt
 ) implements DomainEvent {
 }

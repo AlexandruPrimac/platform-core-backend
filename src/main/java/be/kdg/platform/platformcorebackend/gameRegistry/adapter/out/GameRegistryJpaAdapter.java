@@ -65,6 +65,8 @@ public class GameRegistryJpaAdapter implements GameRegistryPort {
         e.setStatus(game.getStatus());
         e.setInboundChannel(game.getInboundChannel());
         e.setOutboundChannel(game.getOutboundChannel());
+        e.setExternalAcl(game.getExternalAcl());
+        e.setHostUrl(game.getHostUrl());
         return e;
     }
 
@@ -80,7 +82,9 @@ public class GameRegistryJpaAdapter implements GameRegistryPort {
                 e.getPrice(),
                 e.getStatus(),
                 e.getInboundChannel(),
-                e.getOutboundChannel()
+                e.getOutboundChannel(),
+                e.getExternalAcl(),
+                e.getHostUrl()
         );
     }
 }

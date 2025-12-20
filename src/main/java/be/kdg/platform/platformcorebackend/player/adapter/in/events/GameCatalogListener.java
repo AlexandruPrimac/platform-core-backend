@@ -29,7 +29,8 @@ public class GameCatalogListener {
         entity.setGenre(event.genre());
         entity.setInboundChannel(event.inboundChannel());
         entity.setOutboundChannel(event.outboundChannel());
-        entity.setHostUrl("placeholder for the moment");
+        entity.setExternalAcl(event.externalAcl());
+        entity.setHostUrl(event.hostUrl());
 
         // Save to Store DB
         catalogRepository.save(entity);

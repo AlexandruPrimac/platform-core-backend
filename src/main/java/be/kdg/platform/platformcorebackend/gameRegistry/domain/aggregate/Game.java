@@ -30,6 +30,8 @@ public class Game {
     // Communication Channels for RabbitMQ (Required for integration)
     private final String inboundChannel;
     private final String outboundChannel;
+    private final Boolean externalAcl;
+    private final String hostUrl;
 
 
 
@@ -43,7 +45,9 @@ public class Game {
                 BigDecimal price,
                 GameStatus status,
                 String inboundChannel,
-                String outboundChannel) {
+                String outboundChannel,
+                Boolean externalAcl,
+                String hostUrl) {
         this.id = Objects.requireNonNull(id, "GameId is required");
         this.developerId = Objects.requireNonNull(developerId, "DeveloperId is required");
         this.name = Objects.requireNonNull(name, "Name is required");
@@ -55,6 +59,8 @@ public class Game {
         this.status = Objects.requireNonNull(status, "Status is required"); // Validate status
         this.inboundChannel = Objects.requireNonNull(inboundChannel, "Inbound channel is required");
         this.outboundChannel = Objects.requireNonNull(outboundChannel, "Outbound channel is required");
+        this.externalAcl = externalAcl == null ? false : externalAcl;
+        this.hostUrl = hostUrl;
     }
 
 
@@ -66,7 +72,9 @@ public class Game {
                                 String iconUrl,
                                 BigDecimal price,
                                 String inboundChannel,
-                                String outboundChannel) {
+                                String outboundChannel,
+                                Boolean externalAcl,
+                                String hostUrl) {
 
         if (name.isBlank()) throw new IllegalArgumentException("Game name cannot be empty");
         if (rules.isBlank()) throw new IllegalArgumentException("Game rules cannot be empty");
@@ -82,7 +90,9 @@ public class Game {
                 price,
                 GameStatus.DISABLED, // Default to DISABLED cause admin has to approve
                 inboundChannel,
-                outboundChannel
+                outboundChannel,
+                externalAcl,
+                hostUrl
         );
     }
 

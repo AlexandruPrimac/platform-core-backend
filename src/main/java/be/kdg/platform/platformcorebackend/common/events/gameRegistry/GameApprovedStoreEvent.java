@@ -15,6 +15,8 @@ public record GameApprovedStoreEvent(
         String genre,
         BigDecimal price,
         String iconUrl,
+        Boolean externalAcl,
+        String hostUrl,
         Instant occurredAt
 ) implements DomainEvent {
 }

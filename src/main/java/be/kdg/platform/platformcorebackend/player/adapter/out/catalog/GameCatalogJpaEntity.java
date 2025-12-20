@@ -42,4 +42,7 @@ public class GameCatalogJpaEntity {
 
     @Column(name = "outbound_channel")
     private String outboundChannel;
+
+    @Column(name = "external_acl", nullable = false, columnDefinition = "BOOLEAN DEFAULT FALSE")
+    private Boolean externalAcl = false;
 }
