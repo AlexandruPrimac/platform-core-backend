@@ -58,7 +58,9 @@ class UpdateGameStatusUseCaseImplTest {
                 BigDecimal.TEN,
                 GameStatus.ACTIVE,
                 "in",
-                "out"
+                "out",
+                false,
+                "http://localhost:8080"
         );
 
         when(gameRegistryPort.loadById(gameId)).thenReturn(Optional.of(mockGame));
