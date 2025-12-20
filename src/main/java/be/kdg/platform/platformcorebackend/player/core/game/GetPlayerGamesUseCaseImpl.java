@@ -71,7 +71,8 @@ public class GetPlayerGamesUseCaseImpl implements GetPlayerGamesUseCase {
                 catalogEntry.description(),
                 catalogEntry.iconUrl(),
                 entry.isFavourite(),
-                entry.getPurchasedAt()
+                entry.getPurchasedAt(),
+                catalogEntry.externalAcl()
         );
     }
 }

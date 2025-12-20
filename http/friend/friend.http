@@ -2,7 +2,7 @@
 ### Inline “environment” variables
 ###
 # CHANGE localhost to 127.0.0.1 to avoid IPv6 errors
-@backend_host = 127.0.0.1:8080
+@backend_host = 127.0.0.1:6969
 @kc_host      = 127.0.0.1:8180
 @realm        = platform-core
 

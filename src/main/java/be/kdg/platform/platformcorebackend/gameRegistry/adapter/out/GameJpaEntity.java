@@ -43,4 +43,10 @@ public class GameJpaEntity {
 
     @Column(name = "outbound_channel")
     private String outboundChannel;
+
+    @Column(name = "external_acl", nullable = false, columnDefinition = "BOOLEAN DEFAULT FALSE")
+    private Boolean externalAcl = false;
+
+    @Column(name = "host_url")
+    private String hostUrl;
 }

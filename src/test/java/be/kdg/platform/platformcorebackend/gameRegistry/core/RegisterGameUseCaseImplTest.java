@@ -41,7 +41,9 @@ class RegisterGameUseCaseImplTest {
                 "http://icon.png",
                 BigDecimal.TEN,
                 "game.connect4.in",
-                "game.connect4.out"
+                "game.connect4.out",
+                false,
+                "http://localhost:8080"
         );
 
         // Mock the save to return the same game object passed to it

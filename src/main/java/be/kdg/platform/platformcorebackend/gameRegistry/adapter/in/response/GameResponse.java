@@ -10,7 +10,9 @@ public record GameResponse(
         String developerId,
         String genre,
         BigDecimal price,
-        String status
+        String status,
+        Boolean externalAcl,
+        String hostUrl
 ) {
 
     public static GameResponse from(Game game) {
@@ -21,7 +23,9 @@ public record GameResponse(
                 game.getDeveloperId().id().toString(),
                 game.getGenre(),
                 game.getPrice(),
-                game.getStatus().name()
+                game.getStatus().name(),
+                game.getExternalAcl(),
+                game.getHostUrl()
         );
     }
 }

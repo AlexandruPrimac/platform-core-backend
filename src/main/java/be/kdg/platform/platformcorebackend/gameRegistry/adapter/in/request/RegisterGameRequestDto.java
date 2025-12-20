@@ -10,5 +10,7 @@ public record RegisterGameRequestDto(
         String iconUrl,
         BigDecimal price,
         String inboundChannel,
-        String outboundChannel
+        String outboundChannel,
+        Boolean externalAcl,
+        String hostUrl
 ) {}

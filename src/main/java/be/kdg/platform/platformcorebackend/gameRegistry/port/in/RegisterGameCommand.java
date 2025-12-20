@@ -16,5 +16,7 @@ public record RegisterGameCommand(
         String iconUrl,
         BigDecimal price,
         String inboundChannel,
-        String outboundChannel
+        String outboundChannel,
+        Boolean externalAcl,
+        String hostUrl
 ) {}

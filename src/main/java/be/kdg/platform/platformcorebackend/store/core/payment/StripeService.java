@@ -21,13 +21,19 @@ import java.math.BigDecimal;
 public class StripeService {
 
     private final String webhookSecret;
+    private final String successUrl;
+    private final String cancelUrl;
 
     /// Initializes the Stripe API with the provided secret key. (I store it in .env locally and I added paulschwarz:spring-dotenv dependency, to reference it here)
     public StripeService(
             @Value("${STRIPE_API_KEY}") String apiKey,
-            @Value("${STRIPE_WEBHOOK_SECRET:}") String webhookSecret) {
+            @Value("${STRIPE_WEBHOOK_SECRET:}") String webhookSecret,
+            @Value("${stripe.success-url}") String successUrl,
+            @Value("${stripe.cancel-url}") String cancelUrl) {
         Stripe.apiKey = apiKey;
         this.webhookSecret = webhookSecret;
+        this.successUrl = successUrl;
+        this.cancelUrl = cancelUrl;
     }
 
     /**
@@ -44,8 +50,8 @@ public class StripeService {
         try {
             SessionCreateParams params = SessionCreateParams.builder()
                     .setMode(SessionCreateParams.Mode.PAYMENT)
-                    .setSuccessUrl("http://localhost:5173/success?orderId=" + basketId + "&session_id={CHECKOUT_SESSION_ID}")
-                    .setCancelUrl("http://localhost:5173/cancel")
+                    .setSuccessUrl(successUrl + "?orderId=" + basketId + "&session_id={CHECKOUT_SESSION_ID}")
+                    .setCancelUrl(cancelUrl)
                     // Add metadata to retrieve in webhook
                     .putMetadata("basketId", basketId)
                     .putMetadata("playerId", playerId)

@@ -3,7 +3,7 @@
 ### Replace {{playerId}} and {{gameId}} with actual UUIDs from your database
 
 ### Variables (Replace these with actual values)
-@baseUrl = http://localhost:8080
+@baseUrl = http://localhost:6969
 @playerId = 00000000-0000-0000-0000-000000000001
 @gameId = 00000000-0000-0000-0000-000000000001
 @bearerToken = your-jwt-token-here

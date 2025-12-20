@@ -65,6 +65,8 @@ public class UpdateGameStatusUseCaseImpl implements UpdateGameStatusUseCase {
                     updatedGame.getGenre(),
                     updatedGame.getPrice(),
                     updatedGame.getIconUrl(),
+                    updatedGame.getExternalAcl(),
+                    updatedGame.getHostUrl(),
                     Instant.now()
             );
 
@@ -79,6 +81,8 @@ public class UpdateGameStatusUseCaseImpl implements UpdateGameStatusUseCase {
                     updatedGame.getInboundChannel(),
                     updatedGame.getOutboundChannel(),
                     updatedGame.getPrice(),
+                    updatedGame.getExternalAcl(),
+                    updatedGame.getHostUrl(),
                     Instant.now()
             ));
 

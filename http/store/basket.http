@@ -1,19 +1,19 @@
 @accessToken = eyJhbGciOiJSUzI1NiIsInR5cCIgOiAiSldUIiwia2lkIiA6ICJrN0RpeE9DcFQzYmlMVVdZcll0a3BTcjR5MW1EY2pWalM5VE5xWlMtV1hnIn0.eyJleHAiOjE3NjQxODY3NjQsImlhdCI6MTc2NDE4NjQ2NCwianRpIjoib25ydHJvOjFhODc2ZTdiLTBjYmItNDhjNi0xNjdhLTE0YjM3ZThlOWQ4ZiIsImlzcyI6Imh0dHA6Ly9sb2NhbGhvc3Q6ODE4MC9yZWFsbXMvcGxhdGZvcm0tY29yZSIsImF1ZCI6ImFjY291bnQiLCJzdWIiOiJkZDBlMTg3MC03NDNiLTQwM2YtOGE4OS1hOGM5N2VhOWExMzMiLCJ0eXAiOiJCZWFyZXIiLCJhenAiOiJiYWNrZW5kLWNsaWVudCIsInNpZCI6ImM1ODFiNjlkLWNlMGUtNGIzMy05NDg4LWQ1NDBjYTc1ZmYzNiIsImFjciI6IjEiLCJhbGxvd2VkLW9yaWdpbnMiOlsiaHR0cDovL2xvY2FsaG9zdDo4MDgwIl0sInJlYWxtX2FjY2VzcyI6eyJyb2xlcyI6WyJkZWZhdWx0LXJvbGVzLWtlZXBkaXNoZXNnb2luZyIsIm5vX3JvbGUiLCJvZmZsaW5lX2FjY2VzcyIsInVtYV9hdXRob3JpemF0aW9uIiwicGxheWVyIl19LCJyZXNvdXJjZV9hY2Nlc3MiOnsiYWNjb3VudCI6eyJyb2xlcyI6WyJtYW5hZ2UtYWNjb3VudCIsIm1hbmFnZS1hY2NvdW50LWxpbmtzIiwidmlldy1wcm9maWxlIl19fSwic2NvcGUiOiJlbWFpbCBwcm9maWxlIiwiZW1haWxfdmVyaWZpZWQiOmZhbHNlLCJuYW1lIjoiQWxleGFuZHJ1IFByaW1hYyIsInByZWZlcnJlZF91c2VybmFtZSI6ImFsZXhwcmltYWM3NEBnbWFpbC5jb20iLCJnaXZlbl9uYW1lIjoiQWxleGFuZHJ1IiwiZmFtaWx5X25hbWUiOiJQcmltYWMiLCJlbWFpbCI6ImFsZXhwcmltYWM3NEBnbWFpbC5jb20ifQ.EH-TGD3KCQqOXEolsInPEdNhYWTLOdUM3a8wP95Q8DiVuSWnOHfRBfu1iaHx9cTGPHYItR7e8HkDUPpzhA262vP--tc0NsApLO0LWxf8UswzTNIZDRVus4grm1la--H23cOTg1YNt3_P273NYC1CsoC7dPoFgTNIDIVcza73Sfgo7kALB9mE7y2A2f7ympLlxwMf0dMpDCC_py0gd2b8wwjz8-8mPiTX_tf7IYjWnXJT006ywPOWiXU1d0Eq1mQojF3G5Wx0fW5mXUWlb4IxYkPf3maTexpw7bkDOavePiB6EYPpZpHzve1VEfijN0aIkT1nyhhD8UycL2Y8p_PPdQ
 
 ### Create a new basket
-POST http://localhost:8080/api/store
+POST http://localhost:6969/api/store
 Authorization: Bearer {{accessToken}}
 Accept: application/json
 Content-Type: application/json\
 
 ### Get Basket
-GET http://localhost:8080/api/store/15cb8075-6e39-4fdc-995d-85b59d73f984
+GET http://localhost:6969/api/store/15cb8075-6e39-4fdc-995d-85b59d73f984
 Authorization: Bearer {{accessToken}}
 Content-Type: application/json
 
 
 ### Add item to basket
-POST http://localhost:8080/api/store/33b16605-536e-40ad-898b-d4c51dfbf97b/items
+POST http://localhost:6969/api/store/33b16605-536e-40ad-898b-d4c51dfbf97b/items
 Authorization: Bearer {{accessToken}}
 Accept: application/json
 Content-Type: application/json
@@ -23,7 +23,7 @@ Content-Type: application/json
 }
 
 ### Add another item to basket
-POST http://localhost:8080/api/store/9028bdc4-42a6-4872-9960-cfab148418f7/items
+POST http://localhost:6969/api/store/9028bdc4-42a6-4872-9960-cfab148418f7/items
 Authorization: Bearer {{accessToken}}
 Accept: application/json
 Content-Type: application/json
@@ -33,11 +33,11 @@ Content-Type: application/json
 }
 
 ### Remove item from basket
-DELETE http://localhost:8080/api/store/9028bdc4-42a6-4872-9960-cfab148418f7/items/55555555-5555-5555-5555-555555555555
+DELETE http://localhost:6969/api/store/9028bdc4-42a6-4872-9960-cfab148418f7/items/55555555-5555-5555-5555-555555555555
 Authorization: Bearer {{accessToken}}
 Content-Type: application/json
 
 ### Clear all items from basket
-DELETE http://localhost:8080/api/store/9028bdc4-42a6-4872-9960-cfab148418f7/items
+DELETE http://localhost:6969/api/store/9028bdc4-42a6-4872-9960-cfab148418f7/items
 Authorization: Bearer {{accessToken}}
 Content-Type: application/json

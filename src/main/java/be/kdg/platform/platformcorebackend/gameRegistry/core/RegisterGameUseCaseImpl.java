@@ -39,7 +39,9 @@ public class RegisterGameUseCaseImpl implements RegisterGameUseCase {
                 command.iconUrl(),
                 command.price(),
                 command.inboundChannel(),
-                command.outboundChannel()
+                command.outboundChannel(),
+                command.externalAcl(),
+                command.hostUrl()
         );
 
         // 2. Persist

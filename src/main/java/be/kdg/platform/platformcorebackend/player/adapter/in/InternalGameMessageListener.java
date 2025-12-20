@@ -17,7 +17,14 @@ public class InternalGameMessageListener {
     // private final AchievementService achievementService;
     // private final LobbyService lobbyService;
 
-    @RabbitListener(queues = "${platform.messaging.internal-game.inbound-queue}")
+    /**
+     * Listens to messages from internal game instances.
+     * Uses the default virtual host (/) connection factory.
+     */
+    @RabbitListener(
+            queues = "${platform.messaging.internal-game.inbound-queue}",
+            containerFactory = "defaultRabbitListenerContainerFactory"
+    )
     public void handleGameMessage(GameMessage message) {
         log.info("Received GameMessage from internal game: gameId={}, type={}",
                 message.getGameId(), message.getType());

@@ -112,7 +112,8 @@ public class GetFavouriteGamesUseCaseImpl implements GetFavouriteGamesUseCase {
                 entry.description(),
                 entry.iconUrl(),
                 true,
-                purchasedAt
+                purchasedAt,
+                entry.externalAcl()
         );
     }
 }
