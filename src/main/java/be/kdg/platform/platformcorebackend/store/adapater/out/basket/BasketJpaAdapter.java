@@ -96,7 +96,7 @@ public class BasketJpaAdapter implements CreateBasketPort, LoadBasketPort, Updat
         Basket basket = new Basket(new BasketId(entity.getId()));
         entity.getItems().forEach(i -> {
             BasketItem item = new BasketItem(
-                    new GameId(i.getId()),
+                    new GameId(i.getGameId()),
                     i.getName(),
                     i.getPrice(),
                     i.getIconUrl()
