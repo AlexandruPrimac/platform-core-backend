@@ -1,8 +1,8 @@
 package be.kdg.platform.platformcorebackend.store.adapater.in;
 
 import be.kdg.platform.platformcorebackend.store.adapater.in.mapper.BasketMapper;
-import be.kdg.platform.platformcorebackend.store.adapater.in.request.BasketResponse;
-import be.kdg.platform.platformcorebackend.store.adapater.in.response.basket.AddToBasketRequest;
+import be.kdg.platform.platformcorebackend.store.adapater.in.response.basket.BasketResponse;
+import be.kdg.platform.platformcorebackend.store.adapater.in.request.AddToBasketRequest;
 import be.kdg.platform.platformcorebackend.store.domain.aggregate.Basket;
 import be.kdg.platform.platformcorebackend.store.domain.valueObjects.ids.BasketId;
 import be.kdg.platform.platformcorebackend.store.domain.valueObjects.ids.GameId;

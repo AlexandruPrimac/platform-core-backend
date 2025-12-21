@@ -1,4 +1,4 @@
-package be.kdg.platform.platformcorebackend.gameRegistry.port.in;
+package be.kdg.platform.platformcorebackend.gameRegistry.port.in.game;
 
 import be.kdg.platform.platformcorebackend.gameRegistry.domain.aggregate.Game;
 import java.util.List;

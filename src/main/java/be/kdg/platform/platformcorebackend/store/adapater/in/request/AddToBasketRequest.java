@@ -4,9 +4,9 @@ import java.math.BigDecimal;
 import java.util.UUID;
 
 /**
- * Response DTO representing a single item in a basket.
+ * Request DTO for adding a game to a basket.
  */
-public record BasketItemResponse(
+public record AddToBasketRequest(
         UUID gameId,
         String name,
         BigDecimal price,

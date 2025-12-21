@@ -1,4 +1,4 @@
-package be.kdg.platform.platformcorebackend.gameRegistry.core;
+package be.kdg.platform.platformcorebackend.gameRegistry.core.games;
 
 import be.kdg.platform.platformcorebackend.common.events.gameRegistry.GameApprovedPlayerEvent;
 import be.kdg.platform.platformcorebackend.common.events.gameRegistry.GameApprovedStoreEvent;
@@ -7,9 +7,9 @@ import be.kdg.platform.platformcorebackend.common.events.gameRegistry.GameDisabl
 import be.kdg.platform.platformcorebackend.gameRegistry.domain.aggregate.Game;
 import be.kdg.platform.platformcorebackend.gameRegistry.domain.enums.GameStatus;
 import be.kdg.platform.platformcorebackend.gameRegistry.domain.valueObjects.GameId;
-import be.kdg.platform.platformcorebackend.gameRegistry.port.in.UpdateGameStatusCommand;
-import be.kdg.platform.platformcorebackend.gameRegistry.port.in.UpdateGameStatusUseCase;
-import be.kdg.platform.platformcorebackend.gameRegistry.port.out.GameRegistryPort;
+import be.kdg.platform.platformcorebackend.gameRegistry.port.in.game.update.UpdateGameStatusCommand;
+import be.kdg.platform.platformcorebackend.gameRegistry.port.in.game.update.UpdateGameStatusUseCase;
+import be.kdg.platform.platformcorebackend.gameRegistry.port.out.game.LoadGameRegistryPort;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -32,7 +32,7 @@ public class UpdateGameStatusUseCaseImpl implements UpdateGameStatusUseCase {
     private static final String CLASS_NAME = UpdateGameStatusUseCaseImpl.class.getSimpleName();
 
     /// Ports
-    private final GameRegistryPort gameRegistryPort;
+    private final LoadGameRegistryPort gameRegistryPort;
 
     /// Events
     private final SpringDomainEventPublisher eventPublisher;

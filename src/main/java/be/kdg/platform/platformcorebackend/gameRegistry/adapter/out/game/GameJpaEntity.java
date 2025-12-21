@@ -1,4 +1,4 @@
-package be.kdg.platform.platformcorebackend.gameRegistry.adapter.out;
+package be.kdg.platform.platformcorebackend.gameRegistry.adapter.out.game;
 
 import be.kdg.platform.platformcorebackend.gameRegistry.domain.enums.GameStatus;
 import jakarta.persistence.*;

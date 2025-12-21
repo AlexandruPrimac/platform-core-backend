@@ -1,11 +1,15 @@
 package be.kdg.platform.platformcorebackend.gameRegistry.adapter.in;
 
-import be.kdg.platform.platformcorebackend.gameRegistry.adapter.in.request.RegisterGameRequestDto;
-import be.kdg.platform.platformcorebackend.gameRegistry.adapter.in.request.UpdateGameStatusRequestDto;
+import be.kdg.platform.platformcorebackend.gameRegistry.adapter.in.request.RegisterGameRequest;
+import be.kdg.platform.platformcorebackend.gameRegistry.adapter.in.request.UpdateGameStatusRequest;
 import be.kdg.platform.platformcorebackend.gameRegistry.adapter.in.response.GameResponse;
 import be.kdg.platform.platformcorebackend.gameRegistry.domain.aggregate.Game;
 import be.kdg.platform.platformcorebackend.gameRegistry.domain.enums.GameStatus;
-import be.kdg.platform.platformcorebackend.gameRegistry.port.in.*;
+import be.kdg.platform.platformcorebackend.gameRegistry.port.in.game.*;
+import be.kdg.platform.platformcorebackend.gameRegistry.port.in.game.register.RegisterGameCommand;
+import be.kdg.platform.platformcorebackend.gameRegistry.port.in.game.register.RegisterGameUseCase;
+import be.kdg.platform.platformcorebackend.gameRegistry.port.in.game.update.UpdateGameStatusCommand;
+import be.kdg.platform.platformcorebackend.gameRegistry.port.in.game.update.UpdateGameStatusUseCase;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
@@ -44,7 +48,7 @@ public class GameRegistryController {
     @PreAuthorize("hasAnyAuthority('developer', 'admin')")
     public ResponseEntity<GameResponse> registerGame(
             @AuthenticationPrincipal Jwt jwt,
-            @RequestBody RegisterGameRequestDto request) {
+            @RequestBody RegisterGameRequest request) {
 
         UUID developerId = UUID.fromString(jwt.getSubject());
         log.info("[{}] User {} is registering a new game: {}", CLASS_NAME, developerId, request.name());
@@ -106,7 +110,7 @@ public class GameRegistryController {
     @PreAuthorize("hasAuthority('admin')")
     public ResponseEntity<GameResponse> updateGameStatus(
             @PathVariable UUID gameId,
-            @RequestBody UpdateGameStatusRequestDto request) {
+            @RequestBody UpdateGameStatusRequest request) {
 
         log.info("[{}] Admin updating status for game {}", CLASS_NAME, gameId);
 

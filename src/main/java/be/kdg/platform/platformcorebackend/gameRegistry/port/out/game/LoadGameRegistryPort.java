@@ -1,4 +1,4 @@
-package be.kdg.platform.platformcorebackend.gameRegistry.port.out;
+package be.kdg.platform.platformcorebackend.gameRegistry.port.out.game;
 
 import be.kdg.platform.platformcorebackend.gameRegistry.domain.aggregate.Game;
 import be.kdg.platform.platformcorebackend.gameRegistry.domain.valueObjects.DeveloperId;
@@ -12,7 +12,7 @@ import java.util.Optional;
  * <p>
  * Defines the contract for loading and saving games.
  */
-public interface GameRegistryPort {
+public interface LoadGameRegistryPort {
     Game save(Game game);
     List<Game> loadAll();
 

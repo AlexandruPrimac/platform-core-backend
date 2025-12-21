@@ -1,10 +1,10 @@
-package be.kdg.platform.platformcorebackend.gameRegistry.adapter.out;
+package be.kdg.platform.platformcorebackend.gameRegistry.adapter.out.game;
 
 import be.kdg.platform.platformcorebackend.gameRegistry.domain.aggregate.Game;
 import be.kdg.platform.platformcorebackend.gameRegistry.domain.enums.GameStatus;
 import be.kdg.platform.platformcorebackend.gameRegistry.domain.valueObjects.DeveloperId;
 import be.kdg.platform.platformcorebackend.gameRegistry.domain.valueObjects.GameId;
-import be.kdg.platform.platformcorebackend.gameRegistry.port.out.GameRegistryPort;
+import be.kdg.platform.platformcorebackend.gameRegistry.port.out.game.LoadGameRegistryPort;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
@@ -18,7 +18,7 @@ import java.util.Optional;
  */
 @Component
 @RequiredArgsConstructor
-public class GameRegistryJpaAdapter implements GameRegistryPort {
+public class GameRegistryJpaAdapter implements LoadGameRegistryPort {
 
     private final GameJpaRepository repository;
 

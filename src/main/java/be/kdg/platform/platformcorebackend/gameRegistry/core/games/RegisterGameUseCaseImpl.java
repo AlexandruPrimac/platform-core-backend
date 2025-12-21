@@ -1,10 +1,10 @@
-package be.kdg.platform.platformcorebackend.gameRegistry.core;
+package be.kdg.platform.platformcorebackend.gameRegistry.core.games;
 
 import be.kdg.platform.platformcorebackend.gameRegistry.domain.aggregate.Game;
 import be.kdg.platform.platformcorebackend.gameRegistry.domain.valueObjects.DeveloperId;
-import be.kdg.platform.platformcorebackend.gameRegistry.port.in.RegisterGameCommand;
-import be.kdg.platform.platformcorebackend.gameRegistry.port.in.RegisterGameUseCase;
-import be.kdg.platform.platformcorebackend.gameRegistry.port.out.GameRegistryPort;
+import be.kdg.platform.platformcorebackend.gameRegistry.port.in.game.register.RegisterGameCommand;
+import be.kdg.platform.platformcorebackend.gameRegistry.port.in.game.register.RegisterGameUseCase;
+import be.kdg.platform.platformcorebackend.gameRegistry.port.out.game.LoadGameRegistryPort;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -22,7 +22,7 @@ public class RegisterGameUseCaseImpl implements RegisterGameUseCase {
     private static final String CLASS_NAME = RegisterGameUseCaseImpl.class.getSimpleName();
 
     /// Ports
-    private final GameRegistryPort gameRegistryPort;
+    private final LoadGameRegistryPort gameRegistryPort;
 
     /**
      * Registers a new game on the platform.

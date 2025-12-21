@@ -1,8 +1,8 @@
-package be.kdg.platform.platformcorebackend.gameRegistry.core;
+package be.kdg.platform.platformcorebackend.gameRegistry.core.games;
 
 import be.kdg.platform.platformcorebackend.gameRegistry.domain.aggregate.Game;
-import be.kdg.platform.platformcorebackend.gameRegistry.port.in.GetAllGamesUseCase;
-import be.kdg.platform.platformcorebackend.gameRegistry.port.out.GameRegistryPort;
+import be.kdg.platform.platformcorebackend.gameRegistry.port.in.game.GetAllGamesUseCase;
+import be.kdg.platform.platformcorebackend.gameRegistry.port.out.game.LoadGameRegistryPort;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -21,7 +21,7 @@ public class GetAllGamesUseCaseImpl implements GetAllGamesUseCase {
     private static final String CLASS_NAME = GetAllGamesUseCaseImpl.class.getSimpleName();
 
     /// Ports
-    private final GameRegistryPort gameRegistryPort;
+    private final LoadGameRegistryPort gameRegistryPort;
 
     /**
      * Retrieves all games registered on the platform.

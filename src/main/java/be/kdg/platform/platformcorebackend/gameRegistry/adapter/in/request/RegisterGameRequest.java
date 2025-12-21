@@ -1,14 +1,11 @@
-package be.kdg.platform.platformcorebackend.gameRegistry.port.in;
+package be.kdg.platform.platformcorebackend.gameRegistry.adapter.in.request;
 
 import java.math.BigDecimal;
-import java.util.UUID;
 
 /**
- * Command DTO for registering a game.
- * Includes configuration for the message queues.
+ * Request DTO for registering a new game in the Game Registry.
  */
-public record RegisterGameCommand(
-        UUID developerId,
+public record RegisterGameRequest(
         String name,
         String description,
         String rules,

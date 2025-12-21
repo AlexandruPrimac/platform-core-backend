@@ -1,9 +1,9 @@
-package be.kdg.platform.platformcorebackend.gameRegistry.core;
+package be.kdg.platform.platformcorebackend.gameRegistry.core.games;
 
 import be.kdg.platform.platformcorebackend.gameRegistry.domain.aggregate.Game;
 import be.kdg.platform.platformcorebackend.gameRegistry.domain.valueObjects.DeveloperId;
-import be.kdg.platform.platformcorebackend.gameRegistry.port.in.GetDeveloperGamesUseCase;
-import be.kdg.platform.platformcorebackend.gameRegistry.port.out.GameRegistryPort;
+import be.kdg.platform.platformcorebackend.gameRegistry.port.in.game.GetDeveloperGamesUseCase;
+import be.kdg.platform.platformcorebackend.gameRegistry.port.out.game.LoadGameRegistryPort;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -23,7 +23,7 @@ public class GetDeveloperGamesUseCaseImpl implements GetDeveloperGamesUseCase {
     private static final String CLASS_NAME = GetDeveloperGamesUseCaseImpl.class.getSimpleName();
 
     /// Ports
-    private final GameRegistryPort gameRegistryPort;
+    private final LoadGameRegistryPort gameRegistryPort;
 
     /**
      * Retrieves all games registered by a specific developer.
