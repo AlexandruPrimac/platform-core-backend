@@ -30,7 +30,10 @@ public class GameCatalogListener {
         entity.setInboundChannel(event.inboundChannel());
         entity.setOutboundChannel(event.outboundChannel());
         entity.setExternalAcl(event.externalAcl());
-        entity.setHostUrl(event.hostUrl());
+        if (entity.getExternalAcl() == Boolean.TRUE){
+            entity.setHostUrl("http://localhost:3333");
+        }
+        entity.setHostUrl("http://localhost:9001/play");
 
         // Save to Store DB
         catalogRepository.save(entity);
