@@ -1,7 +1,7 @@
 package be.kdg.platform.platformcorebackend.player.core.messageQueue;
 
-import be.kdg.platform.platformcorebackend.player.domain.aggregate.GameMessage;
-import be.kdg.platform.platformcorebackend.player.domain.valueObjects.GameCatalogEntry;
+import be.kdg.platform.platformcorebackend.player.domain.valueObjects.game.GameMessage;
+import be.kdg.platform.platformcorebackend.player.domain.valueObjects.game.GameCatalogEntry;
 import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.GameId;
 import be.kdg.platform.platformcorebackend.player.port.out.catalog.LoadGameCatalogPort;
 import lombok.RequiredArgsConstructor;

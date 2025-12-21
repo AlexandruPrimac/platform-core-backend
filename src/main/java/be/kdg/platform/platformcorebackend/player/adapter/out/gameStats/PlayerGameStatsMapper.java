@@ -1,6 +1,6 @@
 package be.kdg.platform.platformcorebackend.player.adapter.out.gameStats;
 
-import be.kdg.platform.platformcorebackend.player.domain.aggregate.PlayerGameStats;
+import be.kdg.platform.platformcorebackend.player.domain.valueObjects.player.PlayerGameStats;
 import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.GameId;
 import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.PlayerId;
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -10,10 +10,10 @@ import org.springframework.stereotype.Component;
 
 import java.util.HashMap;
 import java.util.Map;
+
 /**
  * Mapper for player game stats conversions.
  */
-
 @Component
 @RequiredArgsConstructor
 public class PlayerGameStatsMapper {

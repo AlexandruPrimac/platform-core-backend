@@ -1,8 +1,9 @@
 package be.kdg.platform.platformcorebackend.player.core.game;
 
 import be.kdg.platform.platformcorebackend.common.domain.exceptions.DomainException;
-import be.kdg.platform.platformcorebackend.player.domain.valueObjects.PlayerGameView;
-import be.kdg.platform.platformcorebackend.player.domain.valueObjects.PlayerGamesView;
+import be.kdg.platform.platformcorebackend.player.domain.valueObjects.game.GameCatalogEntry;
+import be.kdg.platform.platformcorebackend.player.domain.valueObjects.player.PlayerGameView;
+import be.kdg.platform.platformcorebackend.player.domain.valueObjects.player.PlayerGamesView;
 import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.GameId;
 import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.PlayerId;
 import be.kdg.platform.platformcorebackend.player.domain.aggregate.PlayerGameLibrary;
@@ -66,7 +67,7 @@ public class GetPlayerGamesUseCaseImpl implements GetPlayerGamesUseCase {
 
         log.debug("[{}] Loading catalog entry for game {}", CLASS_NAME, gameId.id());
 
-        be.kdg.platform.platformcorebackend.player.domain.valueObjects.GameCatalogEntry catalogEntry =
+        GameCatalogEntry catalogEntry =
                 loadGameCatalogPort.findById(gameId)
                         .orElseThrow(() -> {
                             log.debug("[{}] Game {} not found in catalog", CLASS_NAME, gameId.id());

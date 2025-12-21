@@ -1,11 +1,11 @@
 package be.kdg.platform.platformcorebackend.player.core.friend;
 
-import be.kdg.platform.platformcorebackend.player.domain.aggregate.Friendship;
+import be.kdg.platform.platformcorebackend.player.domain.entities.Friendship;
 import be.kdg.platform.platformcorebackend.player.domain.aggregate.Player;
 import be.kdg.platform.platformcorebackend.player.domain.enums.FriendshipStatus;
-import be.kdg.platform.platformcorebackend.player.domain.exceptions.FriendshipAlreadyExistsException;
-import be.kdg.platform.platformcorebackend.player.domain.exceptions.FriendshipNotFoundException;
-import be.kdg.platform.platformcorebackend.player.domain.exceptions.InvalidFriendshipStateException;
+import be.kdg.platform.platformcorebackend.player.domain.exceptions.friendship.FriendshipAlreadyExistsException;
+import be.kdg.platform.platformcorebackend.player.domain.exceptions.friendship.FriendshipNotFoundException;
+import be.kdg.platform.platformcorebackend.player.domain.exceptions.friendship.InvalidFriendshipStateException;
 import be.kdg.platform.platformcorebackend.player.domain.exceptions.PlayerNotFoundException;
 import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.PlayerId;
 import be.kdg.platform.platformcorebackend.player.port.in.friend.ManageFriendshipUseCase;

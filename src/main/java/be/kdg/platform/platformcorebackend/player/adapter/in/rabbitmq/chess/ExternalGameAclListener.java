@@ -1,6 +1,12 @@
 package be.kdg.platform.platformcorebackend.player.adapter.in.rabbitmq.chess;
 
-import be.kdg.platform.platformcorebackend.player.adapter.in.rabbitmq.GameEventListener;
+import be.kdg.platform.platformcorebackend.player.adapter.in.rabbitmq.game.GameEventListener;
+import be.kdg.platform.platformcorebackend.player.adapter.in.rabbitmq.chess.achievement.ChessAchievementAcquiredMessage;
+import be.kdg.platform.platformcorebackend.player.adapter.in.rabbitmq.chess.achievement.ChessAchievementSyncService;
+import be.kdg.platform.platformcorebackend.player.adapter.in.rabbitmq.chess.game.ChessGameCreatedMessage;
+import be.kdg.platform.platformcorebackend.player.adapter.in.rabbitmq.chess.game.ChessGameEndedMessage;
+import be.kdg.platform.platformcorebackend.player.adapter.in.rabbitmq.chess.game.ChessGameRegisteredMessage;
+import be.kdg.platform.platformcorebackend.player.adapter.in.rabbitmq.chess.game.ChessMoveMadeMessage;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

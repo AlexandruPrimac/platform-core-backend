@@ -1,8 +1,8 @@
 package be.kdg.platform.platformcorebackend.player.adapter.out.lobby.dto;
 
 import be.kdg.platform.platformcorebackend.player.domain.enums.AIDifficulty;
-import be.kdg.platform.platformcorebackend.player.domain.enums.LobbyMode;
-import be.kdg.platform.platformcorebackend.player.domain.enums.LobbyStatus;
+import be.kdg.platform.platformcorebackend.player.domain.enums.lobby.LobbyMode;
+import be.kdg.platform.platformcorebackend.player.domain.enums.lobby.LobbyStatus;
 
 import java.util.UUID;
 

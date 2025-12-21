@@ -1,9 +1,14 @@
 package be.kdg.platform.platformcorebackend.player.achievement;
 
-import be.kdg.platform.platformcorebackend.player.adapter.out.achievement.*;
+import be.kdg.platform.platformcorebackend.player.adapter.out.achievement.catalog.AchievementCatalogJpaAdapter;
+import be.kdg.platform.platformcorebackend.player.adapter.out.achievement.catalog.AchievementCatalogJpaEntity;
+import be.kdg.platform.platformcorebackend.player.adapter.out.achievement.catalog.AchievementCatalogJpaRepository;
+import be.kdg.platform.platformcorebackend.player.adapter.out.achievement.player.PlayerAchievementJpaAdapter;
+import be.kdg.platform.platformcorebackend.player.adapter.out.achievement.player.PlayerAchievementJpaEntity;
+import be.kdg.platform.platformcorebackend.player.adapter.out.achievement.player.PlayerAchievementJpaRepository;
 import be.kdg.platform.platformcorebackend.player.core.achievement.UnlockAchievementUseCaseImpl;
 import be.kdg.platform.platformcorebackend.player.core.achievement.UpdateAchievementProgressUseCaseImpl;
-import be.kdg.platform.platformcorebackend.player.domain.aggregate.AchievementCatalog;
+import be.kdg.platform.platformcorebackend.player.domain.valueObjects.game.AchievementCatalog;
 import be.kdg.platform.platformcorebackend.player.domain.aggregate.PlayerAchievement;
 import be.kdg.platform.platformcorebackend.player.domain.enums.AchievementType;
 import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.AchievementCatalogId;

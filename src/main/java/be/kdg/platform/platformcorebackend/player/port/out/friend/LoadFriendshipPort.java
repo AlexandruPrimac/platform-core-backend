@@ -1,6 +1,6 @@
 package be.kdg.platform.platformcorebackend.player.port.out.friend;
 
-import be.kdg.platform.platformcorebackend.player.domain.aggregate.Friendship;
+import be.kdg.platform.platformcorebackend.player.domain.entities.Friendship;
 import be.kdg.platform.platformcorebackend.player.domain.enums.FriendshipStatus;
 import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.PlayerId;
 

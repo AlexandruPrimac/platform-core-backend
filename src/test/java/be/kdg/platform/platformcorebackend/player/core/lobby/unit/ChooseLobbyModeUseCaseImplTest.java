@@ -2,8 +2,8 @@ package be.kdg.platform.platformcorebackend.player.core.lobby.unit;
 
 import be.kdg.platform.platformcorebackend.player.core.lobby.ChooseLobbyModeUseCaseImpl;
 import be.kdg.platform.platformcorebackend.player.domain.aggregate.Lobby;
-import be.kdg.platform.platformcorebackend.player.domain.enums.LobbyMode;
-import be.kdg.platform.platformcorebackend.player.domain.enums.LobbyStatus;
+import be.kdg.platform.platformcorebackend.player.domain.enums.lobby.LobbyMode;
+import be.kdg.platform.platformcorebackend.player.domain.enums.lobby.LobbyStatus;
 import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.LobbyId;
 import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.PlayerId;
 import be.kdg.platform.platformcorebackend.player.fixtures.LobbyFixtures;

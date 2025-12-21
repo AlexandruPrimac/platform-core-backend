@@ -1,6 +1,10 @@
 package be.kdg.platform.platformcorebackend.player.adapter.in.rabbitmq.chess;
 
-import be.kdg.platform.platformcorebackend.player.domain.aggregate.GameMessage;
+import be.kdg.platform.platformcorebackend.player.adapter.in.rabbitmq.chess.achievement.ChessAchievementAcquiredMessage;
+import be.kdg.platform.platformcorebackend.player.adapter.in.rabbitmq.chess.game.ChessGameCreatedMessage;
+import be.kdg.platform.platformcorebackend.player.adapter.in.rabbitmq.chess.game.ChessGameEndedMessage;
+import be.kdg.platform.platformcorebackend.player.adapter.in.rabbitmq.chess.game.ChessMoveMadeMessage;
+import be.kdg.platform.platformcorebackend.player.domain.valueObjects.game.GameMessage;
 import be.kdg.platform.platformcorebackend.player.domain.enums.GameMessageType;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;

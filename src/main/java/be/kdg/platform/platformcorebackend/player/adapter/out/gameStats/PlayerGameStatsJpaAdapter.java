@@ -1,6 +1,6 @@
 package be.kdg.platform.platformcorebackend.player.adapter.out.gameStats;
 
-import be.kdg.platform.platformcorebackend.player.domain.aggregate.PlayerGameStats;
+import be.kdg.platform.platformcorebackend.player.domain.valueObjects.player.PlayerGameStats;
 import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.GameId;
 import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.PlayerId;
 import be.kdg.platform.platformcorebackend.player.port.out.gameStats.LoadPlayerGameStatsPort;

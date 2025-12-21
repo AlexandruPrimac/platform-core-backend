@@ -1,6 +1,5 @@
 package be.kdg.platform.platformcorebackend.player.core.lobby;
 
-import be.kdg.platform.platformcorebackend.player.adapter.in.LobbyController;
 import be.kdg.platform.platformcorebackend.player.domain.aggregate.Lobby;
 import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.LobbyId;
 import be.kdg.platform.platformcorebackend.player.port.in.lobby.GetLobbyUseCase;

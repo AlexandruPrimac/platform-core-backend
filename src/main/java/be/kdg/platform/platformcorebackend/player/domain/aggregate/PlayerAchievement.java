@@ -1,7 +1,6 @@
 package be.kdg.platform.platformcorebackend.player.domain.aggregate;
 
 import be.kdg.platform.platformcorebackend.common.domain.exceptions.DomainException;
-import be.kdg.platform.platformcorebackend.player.domain.enums.AchievementType;
 import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.GameId;
 import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.PlayerId;
 import lombok.Getter;
@@ -11,6 +10,11 @@ import java.time.Instant;
 
 /**
  * Domain aggregate representing a player's progress on an achievement.
+ *
+ * <p>
+ * Independent from players
+ * <p>
+ * Referenced by ID / type from player achievements
  */
 @Slf4j
 @Getter
@@ -102,7 +106,7 @@ public class PlayerAchievement {
     /**
      * Increments progress by a specified amount.
      *
-     * @param increment Amount to add to current progress
+     * @param increment   Amount to add to current progress
      * @param targetValue The target value to complete the achievement
      */
     public void incrementProgress(int increment, int targetValue) {

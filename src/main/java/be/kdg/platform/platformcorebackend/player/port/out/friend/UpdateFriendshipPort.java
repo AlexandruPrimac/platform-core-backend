@@ -1,6 +1,6 @@
 package be.kdg.platform.platformcorebackend.player.port.out.friend;
 
-import be.kdg.platform.platformcorebackend.player.domain.aggregate.Friendship;
+import be.kdg.platform.platformcorebackend.player.domain.entities.Friendship;
 
 /**
  * Port interface for update friendship operations.

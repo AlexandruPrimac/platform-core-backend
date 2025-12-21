@@ -1,12 +1,12 @@
 package be.kdg.platform.platformcorebackend.player.core.achievement;
 
 import be.kdg.platform.platformcorebackend.common.domain.exceptions.DomainException;
-import be.kdg.platform.platformcorebackend.player.domain.aggregate.AchievementCatalog;
+import be.kdg.platform.platformcorebackend.player.domain.valueObjects.game.AchievementCatalog;
 import be.kdg.platform.platformcorebackend.player.domain.aggregate.PlayerAchievement;
 import be.kdg.platform.platformcorebackend.player.domain.enums.AchievementType;
 import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.GameId;
 import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.PlayerId;
-import be.kdg.platform.platformcorebackend.player.port.in.achievement.UpdateAchievementProgressUseCase;
+import be.kdg.platform.platformcorebackend.player.port.in.achievement.update.UpdateAchievementProgressUseCase;
 import be.kdg.platform.platformcorebackend.player.port.out.achievement.player.CreatePlayerAchievementPort;
 import be.kdg.platform.platformcorebackend.player.port.out.achievement.catalog.LoadAchievementCatalogPort;
 import be.kdg.platform.platformcorebackend.player.port.out.achievement.player.LoadPlayerAchievementPort;

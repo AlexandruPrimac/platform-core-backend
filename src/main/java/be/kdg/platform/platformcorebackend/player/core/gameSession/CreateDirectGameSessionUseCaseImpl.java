@@ -1,23 +1,23 @@
 package be.kdg.platform.platformcorebackend.player.core.gameSession;
 
 import be.kdg.platform.platformcorebackend.player.core.messageQueue.GameMessagePublisher;
-import be.kdg.platform.platformcorebackend.player.domain.aggregate.GameMessage;
+import be.kdg.platform.platformcorebackend.player.domain.valueObjects.game.GameMessage;
 import be.kdg.platform.platformcorebackend.player.domain.aggregate.GameSession;
 import be.kdg.platform.platformcorebackend.player.domain.aggregate.Player;
-import be.kdg.platform.platformcorebackend.player.domain.aggregate.PlayerGameStats;
+import be.kdg.platform.platformcorebackend.player.domain.valueObjects.player.PlayerGameStats;
 import be.kdg.platform.platformcorebackend.player.domain.enums.AIDifficulty;
 import be.kdg.platform.platformcorebackend.player.domain.enums.GameMessageType;
 import be.kdg.platform.platformcorebackend.player.domain.enums.gameSession.GameSessionMode;
 import be.kdg.platform.platformcorebackend.player.domain.enums.gameSession.GameSessionPlayerType;
 import be.kdg.platform.platformcorebackend.player.domain.enums.gameSession.GameSessionSide;
-import be.kdg.platform.platformcorebackend.player.domain.valueObjects.DirectGameSessionResult;
-import be.kdg.platform.platformcorebackend.player.domain.valueObjects.GameCatalogEntry;
-import be.kdg.platform.platformcorebackend.player.domain.valueObjects.GameSessionPlayer;
+import be.kdg.platform.platformcorebackend.player.domain.valueObjects.gameSession.CreateDirectGameSessionResult;
+import be.kdg.platform.platformcorebackend.player.domain.valueObjects.game.GameCatalogEntry;
+import be.kdg.platform.platformcorebackend.player.domain.valueObjects.gameSession.GameSessionPlayer;
 import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.GameId;
 import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.GameMatchId;
 import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.PlayerId;
-import be.kdg.platform.platformcorebackend.player.port.in.gameSession.CreateDirectGameSessionCommand;
-import be.kdg.platform.platformcorebackend.player.port.in.gameSession.CreateDirectGameSessionUseCase;
+import be.kdg.platform.platformcorebackend.player.port.in.gameSession.createGameSessionExternalGame.CreateDirectGameSessionCommand;
+import be.kdg.platform.platformcorebackend.player.port.in.gameSession.createGameSessionExternalGame.CreateDirectGameSessionUseCase;
 import be.kdg.platform.platformcorebackend.player.port.out.catalog.LoadGameCatalogPort;
 import be.kdg.platform.platformcorebackend.player.port.out.gameSession.CreateGameSessionPort;
 import be.kdg.platform.platformcorebackend.player.port.out.gameSession.UpdateGameSessionPort;
@@ -63,7 +63,7 @@ public class CreateDirectGameSessionUseCaseImpl implements CreateDirectGameSessi
     private final RestTemplate restTemplate;
 
     @Override
-    public DirectGameSessionResult createDirectGameSession(CreateDirectGameSessionCommand command) {
+    public CreateDirectGameSessionResult createDirectGameSession(CreateDirectGameSessionCommand command) {
         GameId gameId = new GameId(command.gameId());
         PlayerId playerId = new PlayerId(command.playerId());
 
@@ -126,7 +126,7 @@ public class CreateDirectGameSessionUseCaseImpl implements CreateDirectGameSessi
         log.info("[{}] Direct GameSession {} created successfully. Game URL: {}",
                 CLASS_NAME, matchId, gameUrl);
 
-        return new DirectGameSessionResult(session, gameUrl);
+        return new CreateDirectGameSessionResult(session, gameUrl);
     }
 
     /**

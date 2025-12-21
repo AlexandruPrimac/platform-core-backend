@@ -1,6 +1,6 @@
 package be.kdg.platform.platformcorebackend.player.port.in.messageQueue;
 
-import be.kdg.platform.platformcorebackend.player.domain.valueObjects.GameCatalogEntry;
+import be.kdg.platform.platformcorebackend.player.domain.valueObjects.game.GameCatalogEntry;
 
 import java.util.UUID;
 

@@ -1,6 +1,6 @@
 package be.kdg.platform.platformcorebackend.player.core.playerAchievments;
 
-import be.kdg.platform.platformcorebackend.player.domain.aggregate.AchievementCatalog;
+import be.kdg.platform.platformcorebackend.player.domain.valueObjects.game.AchievementCatalog;
 import be.kdg.platform.platformcorebackend.player.domain.aggregate.PlayerAchievement;
 import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.GameId;
 import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.PlayerId;

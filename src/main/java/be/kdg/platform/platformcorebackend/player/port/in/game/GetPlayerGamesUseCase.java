@@ -1,6 +1,6 @@
 package be.kdg.platform.platformcorebackend.player.port.in.game;
 
-import be.kdg.platform.platformcorebackend.player.domain.valueObjects.PlayerGamesView;
+import be.kdg.platform.platformcorebackend.player.domain.valueObjects.player.PlayerGamesView;
 import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.PlayerId;
 
 /**

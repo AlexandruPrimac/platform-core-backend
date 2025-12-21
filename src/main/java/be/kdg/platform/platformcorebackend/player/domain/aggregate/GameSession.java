@@ -3,8 +3,8 @@ package be.kdg.platform.platformcorebackend.player.domain.aggregate;
 import be.kdg.platform.platformcorebackend.common.domain.exceptions.DomainException;
 import be.kdg.platform.platformcorebackend.player.domain.enums.gameSession.GameSessionMode;
 import be.kdg.platform.platformcorebackend.player.domain.enums.gameSession.GameSessionState;
-import be.kdg.platform.platformcorebackend.player.domain.valueObjects.GameSessionPlayer;
-import be.kdg.platform.platformcorebackend.player.domain.valueObjects.GameSessionResult;
+import be.kdg.platform.platformcorebackend.player.domain.valueObjects.gameSession.GameSessionPlayer;
+import be.kdg.platform.platformcorebackend.player.domain.valueObjects.gameSession.GameSessionResult;
 import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.GameId;
 import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.GameMatchId;
 import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.PlayerId;
@@ -17,6 +17,12 @@ import java.util.Map;
 
 /**
  * Domain class for game session.
+ * <p>
+ * Represents a single match/session
+ * <p>
+ * Has its own lifecycle and identity
+ * <p>
+ * Contains session-specific logic, results, and players
  */
 @Slf4j
 @Getter

@@ -1,9 +1,9 @@
 package be.kdg.platform.platformcorebackend.player.core.messageQueue;
 
-import be.kdg.platform.platformcorebackend.player.domain.valueObjects.GameCatalogEntry;
+import be.kdg.platform.platformcorebackend.player.domain.valueObjects.game.GameCatalogEntry;
 import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.GameId;
-import be.kdg.platform.platformcorebackend.player.port.in.messageQueue.ConfigureGameMessageChannelsCommand;
-import be.kdg.platform.platformcorebackend.player.port.in.messageQueue.ConfigureGameMessageChannelsUseCase;
+import be.kdg.platform.platformcorebackend.player.port.in.messageQueue.configureChannels.ConfigureGameMessageChannelsCommand;
+import be.kdg.platform.platformcorebackend.player.port.in.messageQueue.configureChannels.ConfigureGameMessageChannelsUseCase;
 import be.kdg.platform.platformcorebackend.player.port.in.messageQueue.GetGameMessageChannelsUseCase;
 import be.kdg.platform.platformcorebackend.player.port.in.messageQueue.ResetGameMessageChannelsUseCase;
 import be.kdg.platform.platformcorebackend.player.port.out.catalog.LoadGameCatalogPort;

@@ -1,6 +1,6 @@
 package be.kdg.platform.platformcorebackend.player.port.in.friend;
 
-import be.kdg.platform.platformcorebackend.player.domain.aggregate.Friendship;
+import be.kdg.platform.platformcorebackend.player.domain.entities.Friendship;
 import be.kdg.platform.platformcorebackend.player.domain.aggregate.Player;
 
 import java.util.List;
