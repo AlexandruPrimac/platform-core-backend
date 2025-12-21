@@ -10,7 +10,9 @@ import lombok.Setter;
 
 import java.math.BigDecimal;
 import java.util.UUID;
-
+/**
+ * JPA entity for basket item.
+ */
 @Entity
 @Table(name = "basket_item", schema = "platform_core_store")
 @Getter

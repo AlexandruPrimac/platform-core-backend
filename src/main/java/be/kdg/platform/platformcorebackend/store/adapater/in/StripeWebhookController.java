@@ -30,6 +30,8 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class StripeWebhookController {
 
+    private static final String CLASS_NAME = StripeWebhookController.class.getSimpleName();
+
     private final StripeService stripeService;
     private final SpringDomainEventPublisher eventPublisher;
     private final LoadBasketPort loadBasketPort;
@@ -48,26 +50,26 @@ public class StripeWebhookController {
             @RequestBody String payload,
             @RequestHeader("Stripe-Signature") String sigHeader) {
 
-        log.info("Received Stripe webhook");
+        log.info("[{}] Received Stripe webhook", CLASS_NAME);
 
         Event event;
         try {
             event = stripeService.constructEvent(payload, sigHeader);
         } catch (SignatureVerificationException e) {
-            log.error("Invalid signature on Stripe webhook", e);
+            log.error("[{}] Invalid signature on Stripe webhook", CLASS_NAME, e);
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Invalid signature");
         } catch (Exception e) {
-            log.error("Error processing Stripe webhook", e);
+            log.error("[{}] Error processing Stripe webhook", CLASS_NAME, e);
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Webhook processing failed");
         }
 
-        log.debug("Stripe event type: {}", event.getType());
+        log.debug("[{}] Stripe event type: {}", CLASS_NAME, event.getType());
 
         // Handle the checkout.session.completed event
         if ("checkout.session.completed".equals(event.getType())) {
             handleCheckoutSessionCompleted(event);
         } else {
-            log.debug("Unhandled event type: {}", event.getType());
+            log.debug("[{}] Unhandled event type: {}", CLASS_NAME, event.getType());
         }
 
         return ResponseEntity.ok("Webhook received");
@@ -90,11 +92,11 @@ public class StripeWebhookController {
             String playerIdString = metadata.get("playerId");
 
             if (basketIdString == null || playerIdString == null) {
-                log.error("Missing basketId or playerId in session metadata. Session ID: {}", session.getId());
+                log.error("[{}] Missing basketId or playerId in session metadata. Session ID: {}", CLASS_NAME, session.getId());
                 return;
             }
 
-            log.info("Processing successful payment for basket {} by player {}", basketIdString, playerIdString);
+            log.info("[{}] Processing successful payment for basket {} by player {}", CLASS_NAME, basketIdString, playerIdString);
 
             // Load basket to get game IDs
             BasketId basketId = BasketId.from(basketIdString);
@@ -106,7 +108,7 @@ public class StripeWebhookController {
                     .toList();
 
             if (gameIds.isEmpty()) {
-                log.warn("Basket {} has no items. Skipping event publication.", basketIdString);
+                log.warn("[{}] Basket {} has no items. Skipping event publication.", CLASS_NAME, basketIdString);
                 return;
             }
 
@@ -115,16 +117,16 @@ public class StripeWebhookController {
             PlayerGameBoughtEvent gameBoughtEvent = PlayerGameBoughtEvent.of(playerId, gameIds);
             eventPublisher.publish(gameBoughtEvent);
 
-            log.info("Published PlayerGameBoughtEvent for player {} with {} games", playerId, gameIds.size());
+            log.info("[{}] Published PlayerGameBoughtEvent for player {} with {} games", CLASS_NAME, playerId, gameIds.size());
 
             // Update basket status to CHECKED_OUT
             basket.checkout();
             updateBasketPort.update(basket);
 
-            log.info("Basket {} marked as checked out", basketIdString);
+            log.info("[{}] Basket {} marked as checked out", CLASS_NAME, basketIdString);
 
         } catch (Exception e) {
-            log.error("Error handling checkout.session.completed event", e);
+            log.error("[{}] Error handling checkout.session.completed event", CLASS_NAME, e);
         }
     }
 }

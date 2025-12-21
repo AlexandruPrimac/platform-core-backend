@@ -2,6 +2,9 @@ package be.kdg.platform.platformcorebackend.player.adapter.in.response.achieveme
 
 import java.time.Instant;
 
+/**
+ * Response DTO for player achievement operations.
+ */
 public record PlayerAchievementResponse(
         String achievementKey,
         String name,
@@ -12,4 +15,5 @@ public record PlayerAchievementResponse(
         Integer currentProgress,
         Integer targetValue,
         Instant completedAt
-) {}
+) {
+}

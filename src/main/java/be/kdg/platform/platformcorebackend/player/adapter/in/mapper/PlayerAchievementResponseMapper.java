@@ -5,6 +5,9 @@ import be.kdg.platform.platformcorebackend.player.port.in.playerAchievments.GetP
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 
+/**
+ * Mapper interface for player achievement response conversions.
+ */
 @Mapper(componentModel = "spring")
 public interface PlayerAchievementResponseMapper {
 

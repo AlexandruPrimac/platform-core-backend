@@ -3,11 +3,15 @@ package be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids;
 import java.util.Objects;
 import java.util.UUID;
 
-
+/**
+ * Record representing player id.
+ */
 public record PlayerId(UUID id) {
 
+    public static String CLASS_NAME = PlayerId.class.getName();
+
     public PlayerId {
-        Objects.requireNonNull(id, "PlayerId cannot be null");
+        Objects.requireNonNull(id, CLASS_NAME + " cannot be null");
     }
 
     public static PlayerId create() {

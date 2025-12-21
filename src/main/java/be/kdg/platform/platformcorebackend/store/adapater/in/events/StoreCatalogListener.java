@@ -9,16 +9,22 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 
+/**
+ * Event listener for game registry events affecting the store catalog.
+ * Handles game approval and disablement events by synchronizing the store catalog.
+ */
 @Slf4j
 @Component
 @RequiredArgsConstructor
 public class StoreCatalogListener {
 
+    private static final String CLASS_NAME = StoreCatalogListener.class.getSimpleName();
+
     private final StoreCatalogJpaRepository catalogRepository;
 
     @EventListener
     public void onGameApproved(GameApprovedStoreEvent event) {
-        log.info("Store Module received new game: {}", event.name());
+        log.info("[{}] Store Module received new game: {}", CLASS_NAME, event.name());
 
         // Map Event -> Store Catalog Entity
         StoreCatalogJpaEntity entity = new StoreCatalogJpaEntity();
@@ -34,7 +40,7 @@ public class StoreCatalogListener {
 
         // Save to Store DB
         catalogRepository.save(entity);
-        log.info("Game '{}' successfully added to Store Catalog.", event.name());
+        log.info("[{}] Game '{}' successfully added to Store Catalog.", CLASS_NAME, event.name());
     }
 
     @EventListener
@@ -48,6 +54,6 @@ public class StoreCatalogListener {
         entity.setActive(false);
         catalogRepository.save(entity);
 
-        log.info("Game {} disabled in Store Catalog", event.gameId());
+        log.info("[{}] Game {} disabled in Store Catalog", CLASS_NAME, event.gameId());
     }
 }

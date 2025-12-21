@@ -7,6 +7,9 @@ import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.Player
 import java.time.LocalDateTime;
 import java.util.Objects;
 
+/**
+ * Domain class for friendship.
+ */
 public class Friendship {
 
     private final FriendshipId id;
@@ -38,6 +41,7 @@ public class Friendship {
         }
         this.status = FriendshipStatus.ACCEPTED;
     }
+
     public FriendshipId getId() {
         return id;
     }

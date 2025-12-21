@@ -10,6 +10,9 @@ import lombok.NoArgsConstructor;
 import java.io.Serializable;
 import java.util.UUID;
 
+/**
+ * Domain class for library entry id.
+ */
 @Embeddable
 @Getter
 @NoArgsConstructor

@@ -36,6 +36,8 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class BasketController {
 
+    private static final String CLASS_NAME = BasketController.class.getSimpleName();
+
     /// UseCases
     private final AddToBasketUseCase addToBasketUseCase;
     private final CreateBasketUseCase createBasketUseCase;
@@ -57,12 +59,12 @@ public class BasketController {
             @PathVariable UUID basketId,
             @AuthenticationPrincipal Jwt jwt) {
 
-        log.info("GET basket {} requested by user {}", basketId,
+        log.info("[{}] GET basket {} requested by user {}", CLASS_NAME, basketId,
                 jwt.getClaimAsString(StandardClaimNames.EMAIL));
 
         Basket basket = getBasketUseCase.handle(basketId);
 
-        log.debug("Basket {} retrieved: {} items, status={}",
+        log.debug("[{}] Basket {} retrieved: {} items, status={}", CLASS_NAME,
                 basketId, basket.getItems().size(), basket.getStatus());
 
         return BasketMapper.INSTANCE.toResponse(basket);
@@ -83,7 +85,7 @@ public class BasketController {
             @RequestBody AddToBasketRequest request,
             @AuthenticationPrincipal Jwt jwt) {
 
-        log.info("Add item request: basket={}, game={}, user={}",
+        log.info("[{}] Add item request: basket={}, game={}, user={}", CLASS_NAME,
                 basketId, request.gameId(),
                 jwt.getClaimAsString(StandardClaimNames.EMAIL));
 
@@ -92,7 +94,7 @@ public class BasketController {
                 GameId.from(String.valueOf(request.gameId()))
         ));
 
-        log.info("Game {} added to basket {}", request.gameId(), basketId);
+        log.info("[{}] Game {} added to basket {}", CLASS_NAME, request.gameId(), basketId);
     }
 
 
@@ -110,7 +112,7 @@ public class BasketController {
             @PathVariable String gameId,
             @AuthenticationPrincipal Jwt jwt) {
 
-        log.info("Remove item request: basket={}, game={}, user={}",
+        log.info("[{}] Remove item request: basket={}, game={}, user={}", CLASS_NAME,
                 basketId, gameId,
                 jwt.getClaimAsString(StandardClaimNames.EMAIL));
 
@@ -119,7 +121,7 @@ public class BasketController {
                 GameId.from(gameId)
         ));
 
-        log.info("Game {} removed from basket {}", gameId, basketId);
+        log.info("[{}] Game {} removed from basket {}", CLASS_NAME, gameId, basketId);
     }
 
 
@@ -135,14 +137,14 @@ public class BasketController {
             @PathVariable UUID basketId,
             @AuthenticationPrincipal Jwt jwt) {
 
-        log.info("Clear basket request: basket={}, user={}",
+        log.info("[{}] Clear basket request: basket={}, user={}", CLASS_NAME,
                 basketId, jwt.getClaimAsString(StandardClaimNames.EMAIL));
 
         clearBasketUseCase.handle(new ClearBasketCommand(
                 BasketId.from(basketId.toString())
         ));
 
-        log.info("Basket {} cleared", basketId);
+        log.info("[{}] Basket {} cleared", CLASS_NAME, basketId);
     }
 
 
@@ -157,11 +159,11 @@ public class BasketController {
     public BasketResponse createBasket(@AuthenticationPrincipal Jwt jwt) {
 
         String user = jwt.getClaimAsString(StandardClaimNames.EMAIL);
-        log.info("Create basket request by user {}", user);
+        log.info("[{}] Create basket request by user {}", CLASS_NAME, user);
 
         Basket basket = createBasketUseCase.handle();
 
-        log.info("Basket {} created for user {}", basket.getId(), user);
+        log.info("[{}] Basket {} created for user {}", CLASS_NAME, basket.getId(), user);
 
         return BasketMapper.INSTANCE.toResponse(basket);
     }

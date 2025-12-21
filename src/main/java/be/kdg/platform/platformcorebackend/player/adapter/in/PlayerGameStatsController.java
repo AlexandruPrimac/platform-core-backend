@@ -28,7 +28,12 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class PlayerGameStatsController {
 
+    private static final String CLASS_NAME = PlayerGameStatsController.class.getSimpleName();
+
+    /// UseCases
     private final GetPlayerGameStatsUseCase getStatsUseCase;
+
+    /// Mappers
     private final PlayerGameStatsMapper mapper;
 
     /**
@@ -42,7 +47,7 @@ public class PlayerGameStatsController {
      */
     @GetMapping
     public List<PlayerGameStatsResponse> getAllStats(@PathVariable UUID playerId) {
-        log.debug("[PlayerGameStatsController] GET /api/players/{}/stats", playerId);
+        log.debug("[{}] GET /api/players/{}/stats", CLASS_NAME, playerId);
 
         List<PlayerGameStats> stats = getStatsUseCase.getAllStats(new PlayerId(playerId));
         return mapper.toResponseList(stats);
@@ -59,7 +64,7 @@ public class PlayerGameStatsController {
      */
     @GetMapping("/most-played")
     public List<PlayerGameStatsResponse> getStatsByMostPlayed(@PathVariable UUID playerId) {
-        log.debug("[PlayerGameStatsController] GET /api/players/{}/stats/most-played", playerId);
+        log.debug("[{}] GET /api/players/{}/stats/most-played", CLASS_NAME, playerId);
 
         List<PlayerGameStats> stats = getStatsUseCase.getStatsByMostPlayed(new PlayerId(playerId));
         return mapper.toResponseList(stats);
@@ -76,7 +81,7 @@ public class PlayerGameStatsController {
      */
     @GetMapping("/most-playtime")
     public List<PlayerGameStatsResponse> getStatsByMostPlaytime(@PathVariable UUID playerId) {
-        log.debug("[PlayerGameStatsController] GET /api/players/{}/stats/most-playtime", playerId);
+        log.debug("[{}] GET /api/players/{}/stats/most-playtime", CLASS_NAME, playerId);
 
         List<PlayerGameStats> stats = getStatsUseCase.getStatsByMostPlaytime(new PlayerId(playerId));
         return mapper.toResponseList(stats);

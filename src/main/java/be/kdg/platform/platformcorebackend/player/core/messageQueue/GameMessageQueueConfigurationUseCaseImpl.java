@@ -29,7 +29,7 @@ public class GameMessageQueueConfigurationUseCaseImpl
         GetGameMessageChannelsUseCase,
         ResetGameMessageChannelsUseCase {
 
-    public static final String CLASS_NAME = GameMessageQueueConfigurationUseCaseImpl.class.getName();
+    private static final String CLASS_NAME = GameMessageQueueConfigurationUseCaseImpl.class.getSimpleName();
 
     private final LoadGameCatalogPort loadGameCatalogPort;
     private final ConfigureGameMessagingInfrastructurePort messagingInfraPort;

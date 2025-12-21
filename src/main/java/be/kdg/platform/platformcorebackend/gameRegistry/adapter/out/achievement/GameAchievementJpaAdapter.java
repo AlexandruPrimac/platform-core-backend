@@ -8,10 +8,12 @@ import be.kdg.platform.platformcorebackend.gameRegistry.port.out.achievement.Upd
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
-import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
+/**
+ * Adapter for game achievement jpa persistence.
+ */
 @Component
 @RequiredArgsConstructor
 public class GameAchievementJpaAdapter implements
@@ -29,24 +31,10 @@ public class GameAchievementJpaAdapter implements
     }
 
     @Override
-    public Optional<GameAchievement> loadByKey(String achievementKey) {
-        return repository.findByAchievementKey(achievementKey)
-                .map(this::toDomain);
-    }
-
-    @Override
     public Optional<GameAchievement> loadByGameIdAndKey(GameId gameId, String achievementKey) {
         return repository
                 .findByGameIdAndAchievementKey(gameId.id(), achievementKey)
                 .map(this::toDomain);
-    }
-
-    @Override
-    public List<GameAchievement> loadByGameId(GameId gameId) {
-        return repository.findAllByGameId(gameId.id())
-                .stream()
-                .map(this::toDomain)
-                .toList();
     }
 
     @Override

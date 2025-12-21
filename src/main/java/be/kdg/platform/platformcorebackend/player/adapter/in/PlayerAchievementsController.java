@@ -17,11 +17,18 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 import java.util.UUID;
 
+/**
+ * REST controller for retrieving player achievements for specific games.
+ * <p>
+ * Provides endpoints to view all achievements earned by a player in a particular game.
+ */
 @Slf4j
 @RestController
 @RequestMapping("/api/players/{playerId}/games/{gameId}/achievements")
 @RequiredArgsConstructor
 public class PlayerAchievementsController {
+
+    private static final String CLASS_NAME = PlayerAchievementsController.class.getSimpleName();
 
     /// Use Cases
     private final GetPlayerAchievementsUseCase getPlayerAchievementsUseCase;
@@ -29,7 +36,7 @@ public class PlayerAchievementsController {
 
     @GetMapping
     public List<PlayerAchievementResponse> getAll(@AuthenticationPrincipal Jwt jwt,  @PathVariable UUID playerId, @PathVariable UUID gameId) {
-        log.debug("[PlayerController] GET /api/players/{}", jwt.getSubject());
+        log.debug("[{}] GET /api/players/{}/games/{}/achievements", CLASS_NAME, playerId, gameId);
 
         return getPlayerAchievementsUseCase
                 .getAll(new PlayerId(playerId), new GameId(gameId))

@@ -10,11 +10,18 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.UUID;
 
+/**
+ * REST controller for retrieving game session statistics and results.
+ * <p>
+ * Provides endpoints for external game services to query session information
+ * after a game has finished.
+ */
 @RestController
 @RequestMapping("/api/game-sessions")
 @RequiredArgsConstructor
 public class GameSessionCallbackController {
 
+    /// UseCases
     private final GetGameSessionStatsUseCase getGameSessionStatsUseCase;
 
     @GetMapping("/{matchId}/stats")

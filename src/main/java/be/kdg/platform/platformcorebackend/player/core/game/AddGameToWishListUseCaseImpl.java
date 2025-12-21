@@ -36,6 +36,8 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 public class AddGameToWishListUseCaseImpl implements AddGameToWishListUseCase {
 
+    private static final String CLASS_NAME = AddGameToWishListUseCaseImpl.class.getSimpleName();
+
     /**
      * Ports
      */
@@ -47,7 +49,6 @@ public class AddGameToWishListUseCaseImpl implements AddGameToWishListUseCase {
      * Adds a game to the wishlist of the player provided in the command.
      *
      * @param command contains the player ID and game ID to add to the wishlist
-     *
      * @throws DomainException if the catalog entry or player library cannot be found
      */
     @Override
@@ -56,30 +57,30 @@ public class AddGameToWishListUseCaseImpl implements AddGameToWishListUseCase {
         PlayerId playerId = command.playerId();
         GameId gameId = command.gameId();
 
-        log.debug("[AddGameToWishListUseCaseImpl] Request to add game {} to wishlist for player {}",
-                gameId.id(), playerId.id());
+        log.debug("[{}] Request to add game {} to wishlist for player {}",
+                CLASS_NAME, gameId.id(), playerId.id());
 
         if (!loadGameCatalogPort.exists(gameId)) {
-            log.debug("[AddGameToWishListUseCaseImpl] Game {} not found in catalog, aborting wishlist operation for player {}",
-                    gameId.id(), playerId.id());
+            log.debug("[{}] Game {} not found in catalog, aborting wishlist operation for player {}",
+                    CLASS_NAME, gameId.id(), playerId.id());
             throw new DomainException("Game not found in catalog: " + gameId.id());
         }
 
         PlayerGameLibrary pgl = loadPlayerLibraryPort
                 .loadLibrary(playerId)
                 .orElseThrow(() -> {
-                    log.debug("[AddGameToWishListUseCaseImpl] Player game library not found for player {}",
-                            playerId.id());
+                    log.debug("[{}] Player game library not found for player {}",
+                            CLASS_NAME, playerId.id());
                     return new DomainException("Player game library not found for player " + playerId.id());
                 });
 
-        log.debug("[AddGameToWishListUseCaseImpl] Loaded game library for player {}", playerId.id());
+        log.debug("[{}] Loaded game library for player {}", CLASS_NAME, playerId.id());
 
         pgl.addToWishlist(gameId);
 
         updatePlayerLibraryPort.updateLibrary(pgl);
 
-        log.debug("[AddGameToWishListUseCaseImpl] Game {} added to wishlist for player {}",
-                gameId.id(), playerId.id());
+        log.debug("[{}] Game {} added to wishlist for player {}",
+                CLASS_NAME, gameId.id(), playerId.id());
     }
 }

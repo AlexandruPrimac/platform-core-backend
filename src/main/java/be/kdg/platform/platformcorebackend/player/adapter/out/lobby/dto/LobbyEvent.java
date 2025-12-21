@@ -7,9 +7,7 @@ import be.kdg.platform.platformcorebackend.player.domain.enums.LobbyStatus;
 import java.util.UUID;
 
 /**
- * Represents an event that describes a state change or action within a lobby.
- *
- * <p>
+ * Record representing are.
  * Instances of this record are sent over WebSocket to all subscribed clients,
  * allowing UIs to update in real time (e.g. player joined, game started).
  * </p>

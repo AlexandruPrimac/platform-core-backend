@@ -9,6 +9,9 @@ import lombok.Setter;
 
 import java.time.Instant;
 import java.util.UUID;
+/**
+ * JPA entity for library entry.
+ */
 
 @Entity
 @Table(name = "player_game_library_entry", schema = "platform_core_player")

@@ -14,12 +14,6 @@ public class Player {
 
     private final PlayerId id;
     private final PlayerInfo playerInfo;
-    //To-Do
-    //List of games
-    //List of friends
-    //list of request
-    //private final List<DomainEvent> domainEvents = new ArrayList<>();
-
 
     /**
      * Constructor for new players
@@ -29,14 +23,4 @@ public class Player {
         this.id = Objects.requireNonNull(id, "id cannot be null");
         this.playerInfo = Objects.requireNonNull(playerInfo, "playerInfo cannot be null");
     }
-
-    /**
-     * For Jpa Adapter
-     */
-//    public Player(PlayerId id,
-//                  PlayerInfo playerInfo) {
-//        this.id = id;
-//        this.playerInfo = playerInfo;
-//    }
-
 }

@@ -41,7 +41,7 @@ import java.security.Principal;
 @RequiredArgsConstructor
 public class JwtStompChannelInterceptor implements ChannelInterceptor {
 
-    public static final String CLASS_NAME = JwtStompChannelInterceptor.class.getName();
+    private static final String CLASS_NAME = JwtStompChannelInterceptor.class.getSimpleName();
 
     private final JwtDecoder jwtDecoder;
 

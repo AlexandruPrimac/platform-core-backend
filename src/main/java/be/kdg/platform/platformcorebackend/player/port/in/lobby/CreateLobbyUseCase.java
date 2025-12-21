@@ -6,7 +6,9 @@ import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.Player
 
 import java.util.UUID;
 
-
+/**
+ * Use case interface for create lobby use operations.
+ */
 public interface CreateLobbyUseCase {
     Lobby createLobby(GameId gameId, PlayerId playerId);
 }

@@ -9,10 +9,19 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 
+/**
+ * Use case implementation for retrieving player game statistics.
+ * <p>
+ * Supports multiple ordering options including most played games
+ * and most playtime across all games for a player.
+ */
 @Service
 @RequiredArgsConstructor
 public class GetPlayerGameStatsUseCaseImpl implements GetPlayerGameStatsUseCase {
 
+    /**
+     * Ports
+     */
     private final LoadPlayerGameStatsPort loadPort;
 
     @Override

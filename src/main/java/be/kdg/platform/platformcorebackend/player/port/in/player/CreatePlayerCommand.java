@@ -1,6 +1,9 @@
 package be.kdg.platform.platformcorebackend.player.port.in.player;
 
 import java.util.UUID;
+/**
+ * Command for create player operations.
+ */
 
 public record CreatePlayerCommand(
         UUID playerId,

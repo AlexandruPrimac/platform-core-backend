@@ -3,6 +3,9 @@ package be.kdg.platform.platformcorebackend.store.domain.valueObjects.ids;
 import java.util.Objects;
 import java.util.UUID;
 
+/**
+ * Value object representing a game identifier in the store context.
+ */
 public record GameId(UUID id) {
 
     public GameId {

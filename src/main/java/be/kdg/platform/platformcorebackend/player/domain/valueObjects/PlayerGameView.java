@@ -4,6 +4,9 @@ import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.GameId
 
 import java.time.Instant;
 
+/**
+ * Record representing player game view.
+ */
 public record PlayerGameView(
         GameId gameId,
         String name,
@@ -12,4 +15,5 @@ public record PlayerGameView(
         boolean favourite,
         Instant purchasedAt,
         Boolean externalAcl
-) {}
+) {
+}

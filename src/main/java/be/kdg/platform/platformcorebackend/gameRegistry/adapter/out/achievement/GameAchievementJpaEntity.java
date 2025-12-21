@@ -8,11 +8,11 @@ import lombok.Setter;
 
 import java.util.UUID;
 
+/**
+ * JPA entity for game achievement.
+ */
 @Entity
-@Table(
-        name = "game_achievements",
-        schema = "platform_core_game_registry"
-)
+@Table(name = "game_achievements", schema = "platform_core_game_registry")
 @Getter
 @Setter
 @NoArgsConstructor

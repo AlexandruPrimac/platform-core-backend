@@ -4,7 +4,11 @@ import be.kdg.platform.platformcorebackend.gameRegistry.domain.valueObjects.Game
 
 import java.util.List;
 
+/**
+ * Command for bulk create game achievements operations.
+ */
 public record BulkCreateGameAchievementsCommand(
         GameId gameId,
         List<CreateGameAchievementCommand> achievements
-) { }
+) {
+}

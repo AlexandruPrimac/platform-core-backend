@@ -17,14 +17,20 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import java.util.UUID;
 
+/**
+ * REST controller for game registration and management.
+ * <p>
+ * Provides endpoints for developers to register games and for admins to manage game status.
+ */
 @Slf4j
 @RestController
 @RequestMapping("/api/game-registry")
 @RequiredArgsConstructor
 public class GameRegistryController {
 
-    public static final String CLASS_NAME = GameRegistryController.class.getName();
+    private static final String CLASS_NAME = GameRegistryController.class.getSimpleName();
 
+    /// UseCases
     private final RegisterGameUseCase registerGameUseCase;
     private final GetAllGamesUseCase getAllGamesUseCase;
     private final UpdateGameStatusUseCase updateGameStatusUseCase;

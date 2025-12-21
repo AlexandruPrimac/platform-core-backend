@@ -57,7 +57,7 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class LobbyWebSocketController {
 
-    public static final String CLASS_NAME = LobbyWebSocketController.class.getName();
+    private static final String CLASS_NAME = LobbyWebSocketController.class.getSimpleName();
 
     private final ChooseLobbyModeUseCase chooseLobbyModeUseCase;
     private final ChooseAIDifficultyUseCase chooseAIDifficultyUseCase;

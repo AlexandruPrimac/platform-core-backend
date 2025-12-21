@@ -9,13 +9,20 @@ import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
+/**
+ * Event handler for processing game achievement catalog creation events.
+ * <p>
+ * Listens to GameAchievementsCreatedEvent and synchronizes achievement
+ * definitions into the player bounded context's achievement catalog.
+ */
 @Slf4j
 @Component
 @RequiredArgsConstructor
 public class GameAchievementsCreatedEventHandler {
 
-    public static final String CLASS_NAME = GameAchievementsCreatedEventHandler.class.getName();
+    private static final String CLASS_NAME = GameAchievementsCreatedEventHandler.class.getSimpleName();
 
+    /// Ports
     private final CreateAchievementCatalogPort createAchievementCatalogPort;
 
     /**

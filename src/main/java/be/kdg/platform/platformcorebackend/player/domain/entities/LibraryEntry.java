@@ -8,8 +8,13 @@ import lombok.Getter;
 
 import java.time.Instant;
 
+/**
+ * Domain class for library entry.
+ */
 @Getter
 public final class LibraryEntry {
+
+    private static final String CLASS_NAME = LibraryEntry.class.getSimpleName();
 
     private final GameId gameId;
     private LibraryState state;

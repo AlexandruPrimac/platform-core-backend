@@ -5,7 +5,7 @@ import be.kdg.platform.platformcorebackend.player.domain.aggregate.Player;
 import be.kdg.platform.platformcorebackend.player.domain.enums.FriendshipStatus;
 import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.PlayerId;
 import be.kdg.platform.platformcorebackend.player.port.in.friend.GetFriendsUseCase;
-import be.kdg.platform.platformcorebackend.player.port.out.LoadFriendshipPort;
+import be.kdg.platform.platformcorebackend.player.port.out.friend.LoadFriendshipPort;
 import be.kdg.platform.platformcorebackend.player.port.out.player.LoadPlayerPort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -14,9 +14,18 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
+/**
+ * Use case implementation for retrieving a player's friends and friend requests.
+ * <p>
+ * Provides read-only access to friendship data including accepted friends,
+ * pending incoming requests, and sent outgoing requests.
+ */
 @Service
 public class GetFriendsUseCaseImpl implements GetFriendsUseCase {
 
+    /**
+     * Ports
+     */
     private final LoadFriendshipPort loadFriendshipPort;
     private final LoadPlayerPort loadPlayerPort;
 

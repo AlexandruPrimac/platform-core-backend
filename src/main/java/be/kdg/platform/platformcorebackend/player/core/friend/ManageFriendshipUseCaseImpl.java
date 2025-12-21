@@ -8,21 +8,30 @@ import be.kdg.platform.platformcorebackend.player.domain.exceptions.FriendshipNo
 import be.kdg.platform.platformcorebackend.player.domain.exceptions.InvalidFriendshipStateException;
 import be.kdg.platform.platformcorebackend.player.domain.exceptions.PlayerNotFoundException;
 import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.PlayerId;
-import be.kdg.platform.platformcorebackend.player.port.in.friend.*;
+import be.kdg.platform.platformcorebackend.player.port.in.friend.ManageFriendshipUseCase;
 import be.kdg.platform.platformcorebackend.player.port.in.friend.command.*;
-import be.kdg.platform.platformcorebackend.player.port.out.LoadFriendshipPort;
-import be.kdg.platform.platformcorebackend.player.port.out.UpdateFriendshipPort;
+import be.kdg.platform.platformcorebackend.player.port.out.friend.LoadFriendshipPort;
+import be.kdg.platform.platformcorebackend.player.port.out.friend.UpdateFriendshipPort;
 import be.kdg.platform.platformcorebackend.player.port.out.player.LoadPlayerPort;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+/**
+ * Use case implementation for managing friendships between players.
+ * <p>
+ * Handles sending, accepting, declining, and removing friend requests,
+ * enforcing business rules around friendship states and permissions.
+ */
+@Slf4j
 @Service
 public class ManageFriendshipUseCaseImpl implements ManageFriendshipUseCase {
 
-    private static final Logger LOGGER = LoggerFactory.getLogger(ManageFriendshipUseCaseImpl.class);
+    private static final String CLASS_NAME = ManageFriendshipUseCaseImpl.class.getSimpleName();
 
+    /**
+     * Ports
+     */
     private final LoadFriendshipPort loadFriendshipPort;
     private final LoadPlayerPort loadPlayerPort;
     private final UpdateFriendshipPort updateFriendshipPort;
@@ -61,7 +70,7 @@ public class ManageFriendshipUseCaseImpl implements ManageFriendshipUseCase {
         Friendship friendship = Friendship.pending(requester, target);
         updateFriendshipPort.save(friendship);
 
-        LOGGER.info("Friend request sent from {} to {} discriminator {}", requester, command.targetName(), command.targetDiscriminator());
+        log.info("[{}] Friend request sent from {} to {} discriminator {}", CLASS_NAME, requester, command.targetName(), command.targetDiscriminator());
     }
 
     @Override
@@ -80,7 +89,7 @@ public class ManageFriendshipUseCaseImpl implements ManageFriendshipUseCase {
         friendship.accept();
         updateFriendshipPort.save(friendship);
 
-        LOGGER.info("Friend request accepted between {} and {}", sender, accepter);
+        log.info("[{}] Friend request accepted between {} and {}", CLASS_NAME, sender, accepter);
     }
 
     @Override
@@ -97,7 +106,7 @@ public class ManageFriendshipUseCaseImpl implements ManageFriendshipUseCase {
         }
 
         updateFriendshipPort.delete(friendship);
-        LOGGER.info("Friend request declined from {} to {}", sender, decliner);
+        log.info("[{}] Friend request declined from {} to {}", CLASS_NAME, sender, decliner);
     }
 
     @Override
@@ -114,7 +123,7 @@ public class ManageFriendshipUseCaseImpl implements ManageFriendshipUseCase {
         }
 
         updateFriendshipPort.delete(friendship);
-        LOGGER.info("Friendship removed between {} and {}", me, other);
+        log.info("[{}] Friendship removed between {} and {}", CLASS_NAME, me, other);
     }
 
     @Override
@@ -134,6 +143,6 @@ public class ManageFriendshipUseCaseImpl implements ManageFriendshipUseCase {
         }
 
         updateFriendshipPort.delete(friendship);
-        LOGGER.info("Friend request canceled by sender {}", requester);
+        log.info("[{}] Friend request canceled by sender {}", CLASS_NAME, requester);
     }
 }

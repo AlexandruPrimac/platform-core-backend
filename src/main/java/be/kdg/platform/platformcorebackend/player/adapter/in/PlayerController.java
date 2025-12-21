@@ -37,6 +37,7 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class PlayerController {
 
+    private static final String CLASS_NAME = PlayerController.class.getSimpleName();
 
     /**
      * UseCases
@@ -63,7 +64,7 @@ public class PlayerController {
      */
     @GetMapping
     public List<PlayerResponse> getAllPlayers() {
-        log.debug("[PlayerController] GET /api/players");
+        log.debug("[{}] GET /api/players", CLASS_NAME);
 
         return getPlayersUseCase.getAllPlayers().stream()
                 .map(playerMapper::toPlayerResponse)
@@ -82,7 +83,7 @@ public class PlayerController {
      */
     @GetMapping("/{playerId}")
     public PlayerResponse getPlayerById(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID playerId) {
-        log.debug("[PlayerController] GET /api/players/{}", jwt.getSubject());
+        log.debug("[{}] GET /api/players/{}", CLASS_NAME, playerId);
 
         return playerMapper.toPlayerResponse(
                 getPlayerUseCase.getPlayerById(playerId)
@@ -106,7 +107,7 @@ public class PlayerController {
             @AuthenticationPrincipal Jwt jwt,
             @RequestBody CreatePlayerRequest request
     ) {
-        log.debug("[PlayerController] POST /api/players {}", jwt.getSubject());
+        log.debug("[{}] POST /api/players {}", CLASS_NAME, jwt.getSubject());
 
         String keycloakUserId = jwt.getSubject();
 
@@ -119,7 +120,7 @@ public class PlayerController {
 
     @GetMapping("/search")
     public List<PlayerResponse> searchPlayers(@RequestParam String query) {
-        log.debug("[PlayerController] GET /api/players/search?query={}", query);
+        log.debug("[{}] GET /api/players/search?query={}", CLASS_NAME, query);
         return searchPlayersUseCase.searchPlayers(query).stream()
                 .map(playerMapper::toPlayerResponse)
                 .toList();

@@ -41,7 +41,7 @@ public class StripeService {
      *
      * @param basketId    the ID of the order to be paid
      * @param playerId    the ID of the player making the purchase
-     * @param totalPrice the total price of the order
+     * @param totalPrice  the total price of the order
      * @param description description of the items being purchased
      * @return a URL that redirects the customer to Stripe's hosted checkout page
      * @throws RuntimeException if session creation fails
@@ -84,7 +84,7 @@ public class StripeService {
     /**
      * Verifies the Stripe webhook signature and constructs the event.
      *
-     * @param payload the raw payload from the webhook request
+     * @param payload   the raw payload from the webhook request
      * @param sigHeader the Stripe-Signature header value
      * @return the verified Event object
      * @throws SignatureVerificationException if signature verification fails

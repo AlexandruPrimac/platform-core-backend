@@ -1,5 +1,8 @@
 package be.kdg.platform.platformcorebackend.player.domain.enums;
 
+/**
+ * Enumeration for lobby status.
+ */
 public enum LobbyStatus {
     OPEN,
     WAITING_FOR_PLAYER,

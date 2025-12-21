@@ -15,12 +15,14 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.HashMap;
 import java.util.Optional;
 
+/**
+ * Adapter for player game library jpa persistence.
+ */
 @Repository
 @RequiredArgsConstructor
 public class PlayerGameLibraryJpaAdapter implements LoadPlayerLibraryPort, UpdatePlayerLibraryPort, CreatePlayerLibraryPort {
 
     private final PlayerGameLibraryJpaRepository jpaRepository;
-
 
     @Override
     @Transactional(readOnly = true)
@@ -46,7 +48,7 @@ public class PlayerGameLibraryJpaAdapter implements LoadPlayerLibraryPort, Updat
     }
 
     /**
-     *  Mapping: JPA → Domain
+     * Mapping: JPA → Domain
      */
     private PlayerGameLibrary toDomain(PlayerGameLibraryJpaEntity jpa) {
         PlayerGameLibrary domain = new PlayerGameLibrary(new PlayerId(jpa.getPlayerId()));
@@ -76,7 +78,7 @@ public class PlayerGameLibraryJpaAdapter implements LoadPlayerLibraryPort, Updat
 
 
     /**
-     *  Mapping: Domain → JPA
+     * Mapping: Domain → JPA
      */
     private PlayerGameLibraryJpaEntity toEntity(PlayerGameLibrary library) {
         PlayerGameLibraryJpaEntity jpa =

@@ -15,11 +15,14 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Domain class for game session.
+ */
 @Slf4j
 @Getter
 public class GameSession {
 
-    public static final String CLASS_NAME = GameSession.class.getName();
+    private static final String CLASS_NAME = GameSession.class.getSimpleName();
 
     private final GameMatchId gameMatchId;
     private final GameId gameId;
@@ -128,9 +131,23 @@ public class GameSession {
     }
 
 
-    public boolean isCreated() { return state == GameSessionState.CREATED; }
-    public boolean isStarted() { return state == GameSessionState.STARTED; }
-    public boolean isReady() { return state == GameSessionState.GAME_READY; }
-    public boolean isFinished() { return state == GameSessionState.FINISHED; }
-    public boolean isFailed() { return state == GameSessionState.FAILED; }
+    public boolean isCreated() {
+        return state == GameSessionState.CREATED;
+    }
+
+    public boolean isStarted() {
+        return state == GameSessionState.STARTED;
+    }
+
+    public boolean isReady() {
+        return state == GameSessionState.GAME_READY;
+    }
+
+    public boolean isFinished() {
+        return state == GameSessionState.FINISHED;
+    }
+
+    public boolean isFailed() {
+        return state == GameSessionState.FAILED;
+    }
 }

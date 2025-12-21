@@ -32,6 +32,7 @@ public class DirectGameController {
 
     private static final String CLASS_NAME = DirectGameController.class.getSimpleName();
 
+    /// UseCases
     private final CreateDirectGameSessionUseCase createDirectGameSessionUseCase;
 
     /**

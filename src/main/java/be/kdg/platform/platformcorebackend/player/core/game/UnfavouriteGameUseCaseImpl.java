@@ -34,6 +34,8 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 public class UnfavouriteGameUseCaseImpl implements UnfavouriteGameUseCase {
 
+    private static final String CLASS_NAME = UnfavouriteGameUseCaseImpl.class.getSimpleName();
+
     /**
      * Ports
      */
@@ -54,25 +56,25 @@ public class UnfavouriteGameUseCaseImpl implements UnfavouriteGameUseCase {
         PlayerId playerId = command.playerId();
         GameId gameId = command.gameId();
 
-        log.debug("[UnfavoriteGameUseCaseImpl] Request to unfavourite game {} for player {}",
-                gameId.id(), playerId.id());
+        log.debug("[{}] Request to unfavourite game {} for player {}",
+                CLASS_NAME, gameId.id(), playerId.id());
 
         PlayerGameLibrary pgl = loadPlayerLibraryPort
                 .loadLibrary(playerId)
                 .orElseThrow(() -> {
-                    log.debug("[UnfavoriteGameUseCaseImpl] Player game library not found for player {}",
-                            playerId.id());
+                    log.debug("[{}] Player game library not found for player {}",
+                            CLASS_NAME, playerId.id());
                     return new DomainException("Player game library not found for player " + playerId.id());
                 });
 
-        log.debug("[UnfavoriteGameUseCaseImpl] Loaded game library for player {}", playerId.id());
+        log.debug("[{}] Loaded game library for player {}", CLASS_NAME, playerId.id());
 
         pgl.unmarkFavourite(gameId);
 
         updatePlayerLibraryPort.updateLibrary(pgl);
 
-        log.debug("[UnfavoriteGameUseCaseImpl] Game {} unfavoured for player {}",
-                gameId.id(), playerId.id());
+        log.debug("[{}] Game {} unfavoured for player {}",
+                CLASS_NAME, gameId.id(), playerId.id());
     }
 
 }

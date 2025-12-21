@@ -2,6 +2,9 @@ package be.kdg.platform.platformcorebackend.player.port.out.messageQueue;
 
 import java.util.UUID;
 
+/**
+ * Port interface for configure game messaging infrastructure operations.
+ */
 public interface ConfigureGameMessagingInfrastructurePort {
 
     /**

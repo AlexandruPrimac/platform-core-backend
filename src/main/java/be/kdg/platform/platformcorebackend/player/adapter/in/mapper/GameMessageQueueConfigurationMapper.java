@@ -9,10 +9,12 @@ import org.mapstruct.Mapper;
 
 import java.util.UUID;
 
+/**
+ * Mapper interface for game message queue configuration conversions.
+ */
 @Mapper(componentModel = "spring")
 public interface GameMessageQueueConfigurationMapper {
 
-    // This one is simple enough that we just do it manually as a default method
     default ConfigureGameMessageChannelsCommand toCommand(
             UUID gameId,
             ConfigureGameMessageChannelsRequest request
@@ -28,7 +30,6 @@ public interface GameMessageQueueConfigurationMapper {
         return value.id();
     }
 
-    // Map GameCatalogEntry to response (only extract queue config fields)
     default GameMessageQueueConfigurationResponse toResponse(GameCatalogEntry catalog) {
         return new GameMessageQueueConfigurationResponse(
                 catalog.id().id(),

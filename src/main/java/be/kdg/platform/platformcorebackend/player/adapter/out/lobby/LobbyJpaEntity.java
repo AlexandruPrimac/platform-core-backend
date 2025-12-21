@@ -10,6 +10,9 @@ import lombok.Setter;
 import java.time.Instant;
 import java.util.UUID;
 
+/**
+ * JPA entity for lobby.
+ */
 @Entity
 @Table(name = "lobbies", schema = "platform_core_player")
 @Getter

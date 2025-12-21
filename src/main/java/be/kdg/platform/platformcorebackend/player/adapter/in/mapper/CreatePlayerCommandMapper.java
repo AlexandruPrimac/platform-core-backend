@@ -7,6 +7,9 @@ import org.mapstruct.Mapping;
 
 import java.util.UUID;
 
+/**
+ * Mapper interface for create player command conversions.
+ */
 @Mapper(componentModel = "spring", imports = {UUID.class})
 public interface CreatePlayerCommandMapper {
 

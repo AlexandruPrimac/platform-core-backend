@@ -1,6 +1,5 @@
 package be.kdg.platform.platformcorebackend.player.core.game;
 
-import be.kdg.platform.platformcorebackend.player.adapter.in.GameMessageQueueConfigurationController;
 import be.kdg.platform.platformcorebackend.player.domain.aggregate.PlayerGameLibrary;
 import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.GameId;
 import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.PlayerId;
@@ -23,9 +22,11 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 public class AddPurchasedGamesToLibraryUseCaseImpl implements AddPurchasedGamesToLibraryUseCase {
 
-    public static final String CLASS_NAME = AddPurchasedGamesToLibraryUseCaseImpl.class.getName();
+    private static final String CLASS_NAME = AddPurchasedGamesToLibraryUseCaseImpl.class.getSimpleName();
 
-
+    /**
+     * Ports
+     */
     private final LoadPlayerLibraryPort loadLibraryPort;
     private final UpdatePlayerLibraryPort updateLibraryPort;
     private final CreatePlayerLibraryPort createLibraryPort;

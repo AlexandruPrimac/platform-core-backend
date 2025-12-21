@@ -5,6 +5,9 @@ import be.kdg.platform.platformcorebackend.player.domain.aggregate.Lobby;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 
+/**
+ * Mapper interface for lobby conversions.
+ */
 @Mapper(componentModel = "spring")
 public interface LobbyMapper {
 

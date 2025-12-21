@@ -10,6 +10,9 @@ import org.springframework.stereotype.Component;
 
 import java.util.HashMap;
 import java.util.Map;
+/**
+ * Mapper for player game stats conversions.
+ */
 
 @Component
 @RequiredArgsConstructor

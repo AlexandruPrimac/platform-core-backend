@@ -45,8 +45,6 @@ import org.springframework.web.socket.config.annotation.WebSocketMessageBrokerCo
 @RequiredArgsConstructor
 public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
 
-    public static final String CLASS_NAME = WebSocketConfig.class.getName();
-
     private final JwtStompChannelInterceptor jwtStompChannelInterceptor;
 
     /**

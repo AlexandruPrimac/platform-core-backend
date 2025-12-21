@@ -203,7 +203,7 @@ public class ChessMessageTranslator {
             if (decimalPlaces > 6) {
                 // Truncate to 6 decimal places
                 processedTimestamp = processedTimestamp.substring(0, dotIndex + 7) +
-                                   processedTimestamp.substring(endIndex);
+                        processedTimestamp.substring(endIndex);
             }
         }
 

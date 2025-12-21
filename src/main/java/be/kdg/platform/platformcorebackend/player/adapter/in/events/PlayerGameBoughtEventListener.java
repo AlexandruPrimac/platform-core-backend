@@ -18,7 +18,7 @@ import org.springframework.stereotype.Component;
 @RequiredArgsConstructor
 public class PlayerGameBoughtEventListener {
 
-    public static final String CLASS_NAME = PlayerGameBoughtEventListener.class.getName();
+    private static final String CLASS_NAME = PlayerGameBoughtEventListener.class.getSimpleName();
 
     private final AddPurchasedGamesToLibraryUseCase addPurchasedGamesToLibraryUseCase;
 

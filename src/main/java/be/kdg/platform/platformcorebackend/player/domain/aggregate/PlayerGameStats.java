@@ -13,11 +13,16 @@ import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+/**
+ * Domain class for player game stats.
+ */
+
 @Slf4j
 @Getter
 public class PlayerGameStats {
 
-    public static final String CLASS_NAME = PlayerGameStats.class.getName();
+
+    private static final String CLASS_NAME = PlayerGameStats.class.getSimpleName();
 
     private final PlayerId playerId;
     private final GameId gameId;
@@ -60,11 +65,11 @@ public class PlayerGameStats {
     /**
      * Records a completed game session and updates aggregated statistics.
      *
-     * @param startedAt When the game started
+     * @param startedAt  When the game started
      * @param finishedAt When the game finished
-     * @param playerWon Whether this player won the game
-     * @param wasDraw Whether the game was a draw
-     * @param gameStats Raw stats from the game (moves, score, etc.)
+     * @param playerWon  Whether this player won the game
+     * @param wasDraw    Whether the game was a draw
+     * @param gameStats  Raw stats from the game (moves, score, etc.)
      */
     public void recordGameSession(
             Instant startedAt,

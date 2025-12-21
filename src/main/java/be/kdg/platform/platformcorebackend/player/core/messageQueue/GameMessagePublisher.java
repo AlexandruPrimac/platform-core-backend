@@ -11,12 +11,27 @@ import org.springframework.stereotype.Service;
 
 import java.util.UUID;
 
+/**
+ * Service for publishing game messages to RabbitMQ queues.
+ * <p>
+ * Routes messages to game-specific queues using the outbound channel
+ * configuration from the game catalog.
+ */
 @Slf4j
 @Service
 @RequiredArgsConstructor
 public class GameMessagePublisher {
 
+    private static final String CLASS_NAME = GameMessagePublisher.class.getSimpleName();
+
+    /**
+     * Templates
+     */
     private final RabbitTemplate rabbitTemplate;
+
+    /**
+     * Ports
+     */
     private final LoadGameCatalogPort loadGameCatalogPort;
 
     /**
@@ -31,8 +46,8 @@ public class GameMessagePublisher {
 
         String outboundQueue = catalog.outboundChannel();
 
-        log.info("Sending GameMessage to game {} via queue '{}', type={}",
-                gameId, outboundQueue, message.getType());
+        log.info("[{}] Sending GameMessage to game {} via queue '{}', type={}",
+                CLASS_NAME, gameId, outboundQueue, message.getType());
 
         rabbitTemplate.convertAndSend(outboundQueue, message);
     }

@@ -4,6 +4,9 @@ import be.kdg.platform.platformcorebackend.gameRegistry.domain.aggregate.GameAch
 
 import java.util.List;
 
+/**
+ * Use case interface for create game achievement use operations.
+ */
 public interface CreateGameAchievementUseCase {
 
     GameAchievement createOne(CreateGameAchievementCommand command);

@@ -29,10 +29,33 @@ import java.time.Instant;
 @RequiredArgsConstructor
 public class UpdateGameStatusUseCaseImpl implements UpdateGameStatusUseCase {
 
-    public static final String CLASS_NAME = UpdateGameStatusUseCaseImpl.class.getName();
+    private static final String CLASS_NAME = UpdateGameStatusUseCaseImpl.class.getSimpleName();
 
+    /// Ports
     private final GameRegistryPort gameRegistryPort;
+
+    /// Events
     private final SpringDomainEventPublisher eventPublisher;
+
+    /**
+     * Updates the lifecycle status of a game.
+     * <p>
+     * This use case loads the {@link Game} aggregate, delegates the state transition
+     * to the domain model, and persists the updated state. Depending on the new
+     * status, integration events are published to synchronize other bounded contexts.
+     * <p>
+     * Side effects:
+     * <ul>
+     *     <li>If the status becomes {@link GameStatus#ACTIVE}, events are published
+     *     to both the Store and Player bounded contexts.</li>
+     *     <li>If the status becomes {@link GameStatus#DISABLED}, an event is published
+     *     to the Store bounded context.</li>
+     * </ul>
+     *
+     * @param command the command containing the game identifier and the new status
+     * @return the updated {@link Game} aggregate
+     * @throws IllegalArgumentException if the game does not exist
+     */
 
     @Override
     @Transactional

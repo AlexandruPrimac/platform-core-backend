@@ -40,6 +40,8 @@ import java.util.List;
 @RequiredArgsConstructor
 public class GetGamesFromWishListUseCaseImpl implements GetGamesFromWishListUseCase {
 
+    private static final String CLASS_NAME = GetGamesFromWishListUseCaseImpl.class.getSimpleName();
+
     /**
      * Ports
      */
@@ -65,17 +67,17 @@ public class GetGamesFromWishListUseCaseImpl implements GetGamesFromWishListUseC
     @Override
     @Transactional
     public PlayerWishlistView getGamesFromWishList(PlayerId playerId) {
-        log.debug("[GetGamesFromWishListUseCaseImpl] Request to fetch wishlist for player {}", playerId.id());
+        log.debug("[{}] Request to fetch wishlist for player {}", CLASS_NAME, playerId.id());
 
         PlayerGameLibrary pgl = loadPlayerLibraryPort
                 .loadLibrary(playerId)
                 .orElseThrow(() -> {
-                    log.debug("[GetGamesFromWishListUseCaseImpl] Player game library not found for player {}",
-                            playerId.id());
+                    log.debug("[{}] Player game library not found for player {}",
+                            CLASS_NAME, playerId.id());
                     return new DomainException("Player game library not found for player " + playerId.id());
                 });
 
-        log.debug("[GetGamesFromWishListUseCaseImpl] Loaded game library for player {}", playerId.id());
+        log.debug("[{}] Loaded game library for player {}", CLASS_NAME, playerId.id());
 
         List<PlayerWishlistGameView> games = pgl.getWishlist().stream()
                 .map(GameId -> loadGameCatalogPort.findById(GameId)
@@ -84,8 +86,8 @@ public class GetGamesFromWishListUseCaseImpl implements GetGamesFromWishListUseC
                 )
                 .toList();
 
-        log.debug("[GetGamesFromWishListUseCaseImpl] Retrieved {} wishlist games for player {}",
-                games.size(), playerId.id());
+        log.debug("[{}] Retrieved {} wishlist games for player {}",
+                CLASS_NAME, games.size(), playerId.id());
 
         return new PlayerWishlistView(playerId, games);
     }

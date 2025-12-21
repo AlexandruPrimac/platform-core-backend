@@ -16,8 +16,10 @@ import java.util.UUID;
 @Value
 @Builder
 public class GameMessage {
+
+    private static final String CLASS_NAME = GameMessage.class.getSimpleName();
     UUID gameId;
-    UUID playerId;          // can be null for system events
+    UUID playerId;
     GameMessageType type;
     Instant timestamp;
     Map<String, Object> payload;

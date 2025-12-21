@@ -17,11 +17,19 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+/**
+ * REST controller for retrieving player game library information.
+ * <p>
+ * Provides endpoints to view all games in a player's library and details
+ * about specific games owned by a player.
+ */
 @Slf4j
 @RestController
 @RequestMapping("/api/players")
 @RequiredArgsConstructor
 public class PlayerGameLibraryController {
+
+    private static final String CLASS_NAME = PlayerGameLibraryController.class.getSimpleName();
 
     /**
      * UseCases
@@ -38,12 +46,12 @@ public class PlayerGameLibraryController {
     public ResponseEntity<PlayerGamesViewResponse> getPlayerGames(@PathVariable String playerId) {
 
         PlayerId id = PlayerId.from(playerId);
-        log.debug("[PlayerGameLibraryController] Request to view games for player {}", id.id());
+        log.debug("[{}] Request to view games for player {}", CLASS_NAME, id.id());
 
         PlayerGamesView domainView = getPlayerGamesUseCase.getPlayerGames(id);
         PlayerGamesViewResponse response = playerGamesMapper.toResponse(domainView);
 
-        log.debug("[PlayerGameLibraryController] Retrieved {} games for player {}", response.games().size(), id.id());
+        log.debug("[{}] Retrieved {} games for player {}", CLASS_NAME, response.games().size(), id.id());
         return ResponseEntity.ok(response);
     }
 
@@ -55,14 +63,14 @@ public class PlayerGameLibraryController {
         PlayerId pId = PlayerId.from(playerId);
         GameId gId = GameId.from(gameId);
 
-        log.debug("[PlayerGameLibraryController] Request to view game {} for player {}",
-                gId.id(), pId.id());
+        log.debug("[{}] Request to view game {} for player {}",
+                CLASS_NAME, gId.id(), pId.id());
 
         PlayerGameView domainView = getPlayerGameUseCase.getPlayerGame(pId, gId);
         PlayerGameViewResponse response = playerGamesMapper.toResponse(domainView);
 
-        log.debug("[PlayerGameLibraryController] Retrieved game {} ({}) for player {}",
-                gId.id(), response.name(), pId.id());
+        log.debug("[{}] Retrieved game {} ({}) for player {}",
+                CLASS_NAME, gId.id(), response.name(), pId.id());
 
         return ResponseEntity.ok(response);
     }

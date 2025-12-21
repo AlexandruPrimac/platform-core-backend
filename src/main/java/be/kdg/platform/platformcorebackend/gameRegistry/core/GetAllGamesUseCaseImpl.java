@@ -18,10 +18,20 @@ import java.util.List;
 @RequiredArgsConstructor
 public class GetAllGamesUseCaseImpl implements GetAllGamesUseCase {
 
-    public static final String CLASS_NAME = GetAllGamesUseCaseImpl.class.getName();
+    private static final String CLASS_NAME = GetAllGamesUseCaseImpl.class.getSimpleName();
 
+    /// Ports
     private final GameRegistryPort gameRegistryPort;
 
+    /**
+     * Retrieves all games registered on the platform.
+     * <p>
+     * This use case returns every {@link Game} currently stored in the game registry,
+     * regardless of their lifecycle status. The operation is read-only and does not
+     * modify any state.
+     *
+     * @return a list of all registered games
+     */
     @Override
     @Transactional(readOnly = true)
     public List<Game> getAllGames() {

@@ -51,6 +51,9 @@ public class CreateDirectGameSessionUseCaseImpl implements CreateDirectGameSessi
 
     private static final String CLASS_NAME = CreateDirectGameSessionUseCaseImpl.class.getSimpleName();
 
+    /**
+     * Ports
+     */
     private final LoadGameCatalogPort loadGameCatalogPort;
     private final CreateGameSessionPort createGameSessionPort;
     private final UpdateGameSessionPort updateGameSessionPort;
@@ -268,7 +271,7 @@ public class CreateDirectGameSessionUseCaseImpl implements CreateDirectGameSessi
      * Calls the external chess game API to set up player information.
      * White player = actual human player
      * Black player = dummy AI player (local play, stats not tracked)
-     *
+     * <p>
      * Note: The chess game uses our matchId as its gameId
      */
     private void setupExternalGame(GameSession session, PlayerId whitePlayerId) {

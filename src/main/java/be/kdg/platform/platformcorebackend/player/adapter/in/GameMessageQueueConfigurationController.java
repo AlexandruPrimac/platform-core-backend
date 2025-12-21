@@ -27,8 +27,9 @@ import java.util.UUID;
 @Slf4j
 public class GameMessageQueueConfigurationController {
 
-    public static final String CLASS_NAME = GameMessageQueueConfigurationController.class.getName();
+    private static final String CLASS_NAME = GameMessageQueueConfigurationController.class.getSimpleName();
 
+    /// UseCases
     private final ConfigureGameMessageChannelsUseCase configureUseCase;
     private final GetGameMessageChannelsUseCase getUseCase;
     private final ResetGameMessageChannelsUseCase resetUseCase;

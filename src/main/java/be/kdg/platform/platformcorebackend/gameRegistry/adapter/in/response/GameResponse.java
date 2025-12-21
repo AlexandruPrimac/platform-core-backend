@@ -1,8 +1,12 @@
 package be.kdg.platform.platformcorebackend.gameRegistry.adapter.in.response;
 
 import be.kdg.platform.platformcorebackend.gameRegistry.domain.aggregate.Game;
+
 import java.math.BigDecimal;
 
+/**
+ * Response DTO representing a game in the Game Registry.
+ */
 public record GameResponse(
         String id,
         String name,

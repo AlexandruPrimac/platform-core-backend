@@ -13,12 +13,21 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import java.util.UUID;
 
+/**
+ * REST controller for managing player friendships and friend requests.
+ * <p>
+ * Provides endpoints for sending, accepting, declining friend requests,
+ * removing friends, and viewing friends and pending requests.
+ */
 @RestController
 @RequestMapping("/api/players/me/friends")
 public class FriendController {
 
+    /// UseCases
     private final ManageFriendshipUseCase manageFriendshipUseCase;
     private final GetFriendsUseCase getFriendsUseCase;
+
+    /// Mappers
     private final PlayerMapper playerMapper;
 
     public FriendController(ManageFriendshipUseCase manageFriendshipUseCase,

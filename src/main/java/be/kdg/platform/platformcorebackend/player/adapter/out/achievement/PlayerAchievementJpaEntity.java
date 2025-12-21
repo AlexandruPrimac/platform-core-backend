@@ -8,6 +8,9 @@ import lombok.Setter;
 
 import java.time.Instant;
 import java.util.UUID;
+/**
+ * JPA entity for player achievement.
+ */
 
 @Entity
 @Table(name = "player_achievements", schema = "platform_core_player")
@@ -15,6 +18,8 @@ import java.util.UUID;
 @Setter
 @NoArgsConstructor
 public class PlayerAchievementJpaEntity {
+
+    private static final String CLASS_NAME = PlayerAchievementJpaEntity.class.getSimpleName();
 
     @EmbeddedId
     private PlayerAchievementId id;

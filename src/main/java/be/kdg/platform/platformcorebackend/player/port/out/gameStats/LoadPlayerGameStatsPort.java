@@ -7,6 +7,9 @@ import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.Player
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Port interface for load player game stats operations.
+ */
 public interface LoadPlayerGameStatsPort {
 
     Optional<PlayerGameStats> loadByPlayerIdAndGameId(PlayerId playerId, GameId gameId);

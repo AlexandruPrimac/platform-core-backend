@@ -12,6 +12,9 @@ import org.springframework.stereotype.Component;
 
 import java.util.Optional;
 import java.util.UUID;
+/**
+ * Adapter for lobby repository persistence.
+ */
 
 @Component
 @RequiredArgsConstructor
@@ -46,6 +49,9 @@ public class LobbyRepositoryAdapter implements CreateLobbyPort, UpdateLobbyPort,
         return toDomain(saved);
     }
 
+    /**
+     * To Entity
+     */
     private LobbyJpaEntity toEntity(Lobby lobby) {
         LobbyJpaEntity e = new LobbyJpaEntity();
 
@@ -64,6 +70,7 @@ public class LobbyRepositoryAdapter implements CreateLobbyPort, UpdateLobbyPort,
         return e;
     }
 
+    /// To Domain
     private Lobby toDomain(LobbyJpaEntity e) {
         return new Lobby(
                 new LobbyId(e.getId()),

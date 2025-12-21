@@ -8,16 +8,25 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 
+/**
+ * Event listener for game catalog synchronization in the player bounded context.
+ * <p>
+ * Maintains a projection of approved games from the game registry
+ * for use in player game libraries, wishlists, and session creation.
+ */
 @Slf4j
 @Component
 @RequiredArgsConstructor
 public class GameCatalogListener {
 
+    private static final String CLASS_NAME = GameCatalogListener.class.getSimpleName();
+
+    /// Repositories
     private final GameCatalogJpaRepository catalogRepository;
 
     @EventListener
     public void onGameApproved(GameApprovedPlayerEvent event) {
-        log.info("Player game catalog received new game: {}", event.name());
+        log.info("[{}] Player game catalog received new game: {}", CLASS_NAME, event.name());
 
         // Map Event -> Player Catalog Entity
         GameCatalogJpaEntity entity = new GameCatalogJpaEntity();
@@ -37,6 +46,6 @@ public class GameCatalogListener {
 
         // Save to Store DB
         catalogRepository.save(entity);
-        log.info("Game '{}' successfully added to Player Game Catalog.", event.name());
+        log.info("[{}] Game '{}' successfully added to Player Game Catalog.", CLASS_NAME, event.name());
     }
 }

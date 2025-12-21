@@ -6,6 +6,9 @@ import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.Player
 
 import java.util.UUID;
 
+/**
+ * Use case interface for choose lobby mode use operations.
+ */
 public interface ChooseLobbyModeUseCase {
     Lobby chooseMode(LobbyId lobbyId, PlayerId playerId, String mode);
 }

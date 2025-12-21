@@ -6,17 +6,14 @@ import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.GameId
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Port interface for load game catalog operations.
+ */
 public interface LoadGameCatalogPort {
 
-    List<GameCatalogEntry> findAll();
-
     Optional<GameCatalogEntry> findById(GameId id);
-
-    List<GameCatalogEntry> findByNameContainingIgnoreCase(String partialName);
 
     default boolean exists(GameId id) {
         return findById(id).isPresent();
     }
-
-    String findHostUrlById(GameId id);
 }

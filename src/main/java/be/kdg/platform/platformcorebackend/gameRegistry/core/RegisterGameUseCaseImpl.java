@@ -19,11 +19,21 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 public class RegisterGameUseCaseImpl implements RegisterGameUseCase {
 
-    // RULE 4: Class Name Logging Constant
-    public static final String CLASS_NAME = RegisterGameUseCaseImpl.class.getName();
+    private static final String CLASS_NAME = RegisterGameUseCaseImpl.class.getSimpleName();
 
+    /// Ports
     private final GameRegistryPort gameRegistryPort;
 
+    /**
+     * Registers a new game on the platform.
+     * <p>
+     * This use case creates a new {@link Game} aggregate using the provided
+     * registration details and persists it in the game registry. All domain
+     * validation and invariants are enforced within the aggregate during creation.
+     *
+     * @param command the command containing all data required to register the game
+     * @return the newly registered and persisted {@link Game}
+     */
     @Override
     @Transactional
     public Game registerGame(RegisterGameCommand command) {

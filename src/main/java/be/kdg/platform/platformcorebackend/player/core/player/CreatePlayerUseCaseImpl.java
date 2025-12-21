@@ -18,24 +18,35 @@ import org.springframework.transaction.annotation.Transactional;
 import java.security.SecureRandom;
 import java.util.Optional;
 
+/**
+ * Use case implementation for creating new player accounts.
+ * <p>
+ * Generates unique discriminators, creates player library, and
+ * assigns roles in Keycloak identity management system.
+ */
 @Slf4j
 @Service
 @RequiredArgsConstructor
 public class CreatePlayerUseCaseImpl implements CreatePlayerUseCase {
 
+    private static final String CLASS_NAME = CreatePlayerUseCaseImpl.class.getSimpleName();
     private static final int DISCRIMINATOR_LENGTH = 5;
     private static final int MAX_DISCRIMINATOR_ATTEMPTS = 20_000;
 
     private final SecureRandom random = new SecureRandom();
 
+    /**
+     * Ports
+     */
     private final CreatePlayerPort createPlayerPort;
     private final CreatePlayerLibraryPort createPlayerLibraryPort;
     private final LoadPlayerPort loadPlayerPort;
-    private final KeycloakAdminClient keycloakAdminClient;
 
-
-    //TEMP
+    /**
+     * Keycloak
+     */
     private final KeycloakAdminProperties props;
+    private final KeycloakAdminClient keycloakAdminClient;
 
     @Override
     @Transactional
@@ -74,12 +85,13 @@ public class CreatePlayerUseCaseImpl implements CreatePlayerUseCase {
             log.debug("[KC] Client ServerURL: {}", props.getServerUrl());
 
 
-            log.error("Failed to add realm role 'player' to user {}: {}", command.playerId(), e.getMessage());
+            log.error("[{}] Failed to add realm role 'player' to user {}: {}", CLASS_NAME, command.playerId(), e.getMessage());
         }
 
 
         log.info(
-                "Created player {}#{} for email={} with id={}",
+                "[{}] Created player {}#{} for email={} with id={}",
+                CLASS_NAME,
                 displayName,
                 discriminator,
                 email,

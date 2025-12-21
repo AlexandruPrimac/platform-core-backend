@@ -4,6 +4,9 @@ import be.kdg.platform.platformcorebackend.player.domain.aggregate.GameSession;
 
 import java.util.UUID;
 
+/**
+ * Use case interface for get game session stats use operations.
+ */
 public interface GetGameSessionStatsUseCase {
     /**
      * Get game session statistics by match ID.

@@ -13,11 +13,10 @@ import java.util.Objects;
  * <p>
  * This aggregate ensures that a game always has a valid name, rules, and owner.
  * It also holds the communication channels required for the platform to talk to the game.
- * </p>
  */
-
 @Getter
 public class Game {
+
     private final GameId id;
     private final DeveloperId developerId;
     private final String name;
@@ -27,7 +26,6 @@ public class Game {
     private final String iconUrl;
     private final BigDecimal price;
     private GameStatus status;
-    // Communication Channels for RabbitMQ (Required for integration)
     private final String inboundChannel;
     private final String outboundChannel;
     private final Boolean externalAcl;

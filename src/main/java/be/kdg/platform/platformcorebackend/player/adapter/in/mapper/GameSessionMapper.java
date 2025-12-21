@@ -7,6 +7,9 @@ import be.kdg.platform.platformcorebackend.player.domain.valueObjects.GameSessio
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 
+/**
+ * Mapper interface for game session conversions.
+ */
 @Mapper(componentModel = "spring")
 public interface GameSessionMapper {
 

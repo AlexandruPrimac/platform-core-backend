@@ -7,6 +7,9 @@ import lombok.Setter;
 
 import java.math.BigDecimal;
 import java.util.UUID;
+/**
+ * JPA entity for game catalog.
+ */
 
 @Entity
 @Table(name = "game_catalog", schema = "platform_core_player")

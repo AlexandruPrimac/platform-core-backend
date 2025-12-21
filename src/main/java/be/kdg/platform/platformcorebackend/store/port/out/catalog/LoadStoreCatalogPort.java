@@ -6,10 +6,10 @@ import be.kdg.platform.platformcorebackend.store.domain.valueObjects.ids.GameId;
 
 import java.util.List;
 import java.util.Optional;
-
+/**
+ * Port interface for load store catalog operations.
+ */
 public interface LoadStoreCatalogPort {
-
-    List<StoreCatalogEntry> findAll();
 
     Optional<StoreCatalogEntry> findById(GameId id);
 

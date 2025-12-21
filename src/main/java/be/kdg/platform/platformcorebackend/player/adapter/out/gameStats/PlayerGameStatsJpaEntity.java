@@ -19,7 +19,12 @@ import java.util.UUID;
         schema = "platform_core_player",
         uniqueConstraints = @UniqueConstraint(columnNames = {"player_id", "game_id"})
 )
+/**
+ * JPA entity for player game stats.
+ */
 public class PlayerGameStatsJpaEntity {
+
+    private static final String CLASS_NAME = PlayerGameStatsJpaEntity.class.getSimpleName();
 
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)

@@ -1,9 +1,11 @@
 package be.kdg.platform.platformcorebackend.player.adapter.in.response;
 
-
 import java.time.Instant;
 import java.util.UUID;
 
+/**
+ * Response DTO for player game view operations.
+ */
 public record PlayerGameViewResponse(
         UUID gameId,
         String name,
@@ -12,4 +14,5 @@ public record PlayerGameViewResponse(
         boolean favourite,
         Instant purchasedAt,
         Boolean externalAcl
-) { }
+) {
+}

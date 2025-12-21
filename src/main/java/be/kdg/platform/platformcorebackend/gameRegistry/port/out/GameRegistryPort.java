@@ -7,6 +7,11 @@ import be.kdg.platform.platformcorebackend.gameRegistry.domain.valueObjects.Game
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Port for game persistence operations in the Game Registry.
+ * <p>
+ * Defines the contract for loading and saving games.
+ */
 public interface GameRegistryPort {
     Game save(Game game);
     List<Game> loadAll();

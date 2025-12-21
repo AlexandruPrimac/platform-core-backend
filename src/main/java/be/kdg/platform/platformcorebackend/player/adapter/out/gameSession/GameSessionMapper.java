@@ -12,6 +12,9 @@ import org.springframework.stereotype.Component;
 
 import java.util.List;
 
+/**
+ * Mapper for game session conversions.
+ */
 @Component
 @RequiredArgsConstructor
 public class GameSessionMapper {

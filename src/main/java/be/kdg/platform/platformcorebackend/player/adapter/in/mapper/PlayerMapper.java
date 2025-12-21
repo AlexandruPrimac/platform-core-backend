@@ -7,6 +7,9 @@ import be.kdg.platform.platformcorebackend.player.domain.valueObjects.PlayerInfo
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 
+/**
+ * Mapper interface for player conversions.
+ */
 @Mapper(componentModel = "spring")
 public interface PlayerMapper {
 

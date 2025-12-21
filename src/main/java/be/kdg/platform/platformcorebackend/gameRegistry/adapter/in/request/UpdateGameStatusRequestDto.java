@@ -7,7 +7,7 @@ import be.kdg.platform.platformcorebackend.gameRegistry.domain.enums.GameStatus;
  *
  * @param status the new {@link GameStatus} to apply
  */
-
 public record UpdateGameStatusRequestDto(
         GameStatus status
-) {}
+) {
+}

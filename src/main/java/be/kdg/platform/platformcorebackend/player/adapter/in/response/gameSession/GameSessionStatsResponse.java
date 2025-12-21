@@ -4,6 +4,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
+/**
+ * Response DTO for game session stats operations.
+ */
 public record GameSessionStatsResponse(
         UUID matchId,
         UUID gameId,
@@ -12,4 +15,5 @@ public record GameSessionStatsResponse(
         Map<String, Object> stats,
         Map<String, Object> winner,
         List<Map<String, Object>> achievements
-) {}
+) {
+}

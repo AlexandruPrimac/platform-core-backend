@@ -10,6 +10,9 @@ import org.springframework.stereotype.Service;
 
 import java.util.UUID;
 
+/**
+ * Use case implementation for retrieving a basket by its ID.
+ */
 @Slf4j
 @Service
 @RequiredArgsConstructor

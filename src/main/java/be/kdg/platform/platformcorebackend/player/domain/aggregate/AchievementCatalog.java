@@ -12,7 +12,7 @@ import lombok.Getter;
 @Getter
 public class AchievementCatalog {
 
-    public static final String CLASS_NAME = AchievementCatalog.class.getName();
+    private static final String CLASS_NAME = AchievementCatalog.class.getSimpleName();
 
     private final GameId gameId;
     private final String achievementKey;

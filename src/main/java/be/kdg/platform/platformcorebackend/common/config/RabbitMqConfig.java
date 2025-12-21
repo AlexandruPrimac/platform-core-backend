@@ -1,6 +1,9 @@
 package be.kdg.platform.platformcorebackend.common.config;
 
-import org.springframework.amqp.core.*;
+import org.springframework.amqp.core.Binding;
+import org.springframework.amqp.core.BindingBuilder;
+import org.springframework.amqp.core.Queue;
+import org.springframework.amqp.core.TopicExchange;
 import org.springframework.amqp.rabbit.annotation.EnableRabbit;
 import org.springframework.amqp.rabbit.config.SimpleRabbitListenerContainerFactory;
 import org.springframework.amqp.rabbit.connection.CachingConnectionFactory;
@@ -17,6 +20,13 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Primary;
 
+/**
+ * RabbitMQ configuration for managing message queues and exchanges across multiple virtual hosts.
+ * <p>
+ * Configures connection factories, message converters, queues, and exchanges for both
+ * the default virtual host (used by internal and Python games) and the chess virtual host
+ * (used by external chess game integration via ACL).
+ */
 @Configuration
 @EnableRabbit
 public class RabbitMqConfig {

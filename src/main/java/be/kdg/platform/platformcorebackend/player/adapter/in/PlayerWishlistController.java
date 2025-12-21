@@ -36,6 +36,8 @@ import org.springframework.web.bind.annotation.*;
 @RequiredArgsConstructor
 public class PlayerWishlistController {
 
+    private static final String CLASS_NAME = PlayerWishlistController.class.getSimpleName();
+
     /**
      * UseCases
      */
@@ -63,13 +65,13 @@ public class PlayerWishlistController {
         PlayerId pid = extractPlayerIdOrForbidden(jwt);
         if (pid == null) return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
 
-        log.debug("[PlayerWishlistController] Request to fetch wishlist for authenticated player {}", pid.id());
+        log.debug("[{}] Request to fetch wishlist for authenticated player {}", CLASS_NAME, pid.id());
 
         PlayerWishlistView playerWishlistView = getGamesFromWishListUseCase.getGamesFromWishList(pid);
         PlayerWishlistViewResponse response = wishListGameMapper.toResponse(playerWishlistView);
 
-        log.debug("[PlayerWishlistController] Retrieved {} wishlist games for player {}",
-                response.games().size(), pid.id());
+        log.debug("[{}] Retrieved {} wishlist games for player {}",
+                CLASS_NAME, response.games().size(), pid.id());
 
         return ResponseEntity.ok(response);
     }
@@ -93,13 +95,13 @@ public class PlayerWishlistController {
 
         GameId gid = GameId.from(gameId);
 
-        log.debug("[PlayerWishlistController] Request to add game {} to wishlist for authenticated player {}",
-                gid.id(), pid.id());
+        log.debug("[{}] Request to add game {} to wishlist for authenticated player {}",
+                CLASS_NAME, gid.id(), pid.id());
 
         addGameToWishListUseCase.addGameToWishList(new AddGameToWishListCommand(pid, gid));
 
-        log.debug("[PlayerWishlistController] Successfully added game {} to wishlist for player {}",
-                gid.id(), pid.id());
+        log.debug("[{}] Successfully added game {} to wishlist for player {}",
+                CLASS_NAME, gid.id(), pid.id());
 
         return ResponseEntity.noContent().build();
     }
@@ -123,13 +125,13 @@ public class PlayerWishlistController {
 
         GameId gid = GameId.from(gameId);
 
-        log.debug("[PlayerWishlistController] Request to remove game {} from wishlist for authenticated player {}",
-                gid.id(), pid.id());
+        log.debug("[{}] Request to remove game {} from wishlist for authenticated player {}",
+                CLASS_NAME, gid.id(), pid.id());
 
         removeGameFromWishListUseCase.removeGameFromWishList(new RemoveGameFromWishListCommand(pid, gid));
 
-        log.debug("[PlayerWishlistController] Successfully removed game {} from wishlist for player {}",
-                gid.id(), pid.id());
+        log.debug("[{}] Successfully removed game {} from wishlist for player {}",
+                CLASS_NAME, gid.id(), pid.id());
 
         return ResponseEntity.noContent().build();
     }
@@ -145,7 +147,7 @@ public class PlayerWishlistController {
         String jwtPlayerId = jwt.getSubject();
 
         if (jwtPlayerId == null) {
-            log.warn("[PlayerWishlistController] Missing playerId claim in JWT");
+            log.warn("[{}] Missing playerId claim in JWT", CLASS_NAME);
             return null;
         }
 

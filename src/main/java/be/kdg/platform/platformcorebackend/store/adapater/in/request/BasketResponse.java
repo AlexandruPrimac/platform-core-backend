@@ -4,6 +4,9 @@ import java.math.BigDecimal;
 import java.util.List;
 import java.util.UUID;
 
+/**
+ * Response DTO representing a shopping basket with its items and total price.
+ */
 public record BasketResponse(
         UUID basketId,
         List<BasketItemResponse> items,

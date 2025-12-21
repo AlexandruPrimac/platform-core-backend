@@ -46,6 +46,9 @@ public class CreateGameSessionUseCaseImpl implements CreateGameSessionUseCase {
 
     private static final String CLASS_NAME = CreateGameSessionUseCaseImpl.class.getSimpleName();
 
+    /**
+     * Ports
+     */
     private final CreateGameSessionPort createGameSessionPort;
     private final UpdateGameSessionPort updateGameSessionPort;
     private final GameMessagePublisher gameMessagePublisher;

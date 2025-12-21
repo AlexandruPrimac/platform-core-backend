@@ -15,15 +15,26 @@ import java.util.UUID;
 /**
  * Implementation of the {@link GetDeveloperGamesUseCase}.
  */
-
 @Slf4j
 @Service
 @RequiredArgsConstructor
 public class GetDeveloperGamesUseCaseImpl implements GetDeveloperGamesUseCase {
 
-    public static final String CLASS_NAME = GetDeveloperGamesUseCaseImpl.class.getName();
+    private static final String CLASS_NAME = GetDeveloperGamesUseCaseImpl.class.getSimpleName();
+
+    /// Ports
     private final GameRegistryPort gameRegistryPort;
 
+    /**
+     * Retrieves all games registered by a specific developer.
+     * <p>
+     * This use case returns every {@link Game} associated with the given developer,
+     * independent of the game's lifecycle status. The operation is read-only and
+     * does not modify any state.
+     *
+     * @param developerUuid the unique identifier of the developer
+     * @return a list of games registered by the specified developer
+     */
     @Override
     @Transactional(readOnly = true)
     public List<Game> getGamesByDeveloper(UUID developerUuid) {

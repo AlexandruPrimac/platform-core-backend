@@ -5,9 +5,13 @@ import be.kdg.platform.platformcorebackend.player.domain.enums.gameSession.GameS
 
 import java.util.UUID;
 
+/**
+ * Response DTO for player info operations.
+ */
 public record PlayerInfoResponse(
         UUID playerId,
         GameSessionPlayerType type,
         GameSessionSide side,
         String playerUrl
-) {}
+) {
+}

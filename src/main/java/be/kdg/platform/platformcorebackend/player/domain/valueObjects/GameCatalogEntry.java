@@ -5,6 +5,9 @@ import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.GameId
 import java.math.BigDecimal;
 import java.util.Objects;
 
+/**
+ * Record representing game catalog entry.
+ */
 public record GameCatalogEntry(
         GameId id,
         String name,

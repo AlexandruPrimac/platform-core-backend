@@ -9,12 +9,18 @@ import lombok.Setter;
 import java.math.BigDecimal;
 import java.util.UUID;
 
+/**
+ * JPA entity representing a game in the Game Registry database.
+ * <p>
+ * Stores game metadata including developer information, status, and messaging configuration.
+ */
 @Entity
 @Table(name = "games", schema = "platform_core_game_registry")
 @Getter
 @Setter
 @NoArgsConstructor
 public class GameJpaEntity {
+
     @Id
     private UUID id;
 

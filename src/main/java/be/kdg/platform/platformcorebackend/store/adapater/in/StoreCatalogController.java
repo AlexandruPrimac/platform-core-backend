@@ -26,6 +26,8 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class StoreCatalogController {
 
+    private static final String CLASS_NAME = StoreCatalogController.class.getSimpleName();
+
     /// UseCase
     private final GetAllGamesUseCase getAllGamesUseCase;
     private final GetGameByIdUseCase getGameByIdUseCase;
@@ -37,11 +39,11 @@ public class StoreCatalogController {
      */
     @GetMapping
     public List<StoreCatalogResponse> getAllGames() {
-        log.info("Request received: fetch all catalog games");
+        log.info("[{}] Request received: fetch all catalog games", CLASS_NAME);
 
         List<StoreCatalogEntry> games = getAllGamesUseCase.handle();
 
-        log.debug("Fetched {} games from catalog", games.size());
+        log.debug("[{}] Fetched {} games from catalog", CLASS_NAME, games.size());
 
         return games.stream()
                 .map(StoreCatalogMapper.INSTANCE::toResponse)
@@ -56,13 +58,13 @@ public class StoreCatalogController {
      */
     @GetMapping("/{gameId}")
     public StoreCatalogResponse getGameById(@PathVariable UUID gameId) {
-        log.info("Request received: fetch game {}", gameId);
+        log.info("[{}] Request received: fetch game {}", CLASS_NAME, gameId);
 
         StoreCatalogEntry game = getGameByIdUseCase.handle(
                 GameId.from(gameId.toString())
         );
 
-        log.debug("Game {} retrieved: name='{}', price={}",
+        log.debug("[{}] Game {} retrieved: name='{}', price={}", CLASS_NAME,
                 gameId, game.name(), game.price());
 
         return StoreCatalogMapper.INSTANCE.toResponse(game);

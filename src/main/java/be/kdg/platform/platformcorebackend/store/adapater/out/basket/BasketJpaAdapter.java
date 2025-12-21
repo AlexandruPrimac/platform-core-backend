@@ -24,9 +24,10 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 public class BasketJpaAdapter implements CreateBasketPort, LoadBasketPort, UpdateBasketPort {
 
+    private static final String CLASS_NAME = BasketJpaAdapter.class.getSimpleName();
+
     /// Repositories
     private final BasketJpaRepository basketJpaRepository;
-    private final StoreCatalogJpaRepository catalogRepository;
 
     /**
      * Loads a basket from persistence and converts it into the domain model.
@@ -38,15 +39,15 @@ public class BasketJpaAdapter implements CreateBasketPort, LoadBasketPort, Updat
     @Override
     @Transactional
     public Basket load(BasketId id) {
-        log.info("Loading basket {}", id);
+        log.info("[{}] Loading basket {}",CLASS_NAME, id);
 
         Basket basket = basketJpaRepository.findById(id.id())
                 .map(entity -> {
-                    log.debug("Converting BasketJpaEntity {} to domain model", id);
+                    log.debug("[{}] Converting BasketJpaEntity {} to domain model",CLASS_NAME, id);
                     return toDomain(entity);
                 })
                 .orElseThrow(() -> {
-                    log.error("Basket {} not found", id);
+                    log.error("[{}] Basket {} not found",CLASS_NAME, id);
                     return new BasketNotFoundException(id);
                 });
 
@@ -64,7 +65,7 @@ public class BasketJpaAdapter implements CreateBasketPort, LoadBasketPort, Updat
     @Override
     @Transactional
     public void update(Basket basket) {
-        log.info("Updating basket {}", basket.getId());
+        log.info("[{}] Updating basket {}",CLASS_NAME, basket.getId());
 
         BasketJpaEntity entity = basketJpaRepository.findById(basket.getId().id())
                 .orElseThrow(() -> new BasketNotFoundException(basket.getId()));
@@ -79,14 +80,14 @@ public class BasketJpaAdapter implements CreateBasketPort, LoadBasketPort, Updat
      */
     @Override
     public void create(Basket basket) {
-        log.info("Creating new basket {}", basket.getId());
+        log.info("[{}] Creating new basket {}",CLASS_NAME, basket.getId());
 
         BasketJpaEntity entity = new BasketJpaEntity();
         entity.setId(basket.getId().id());
         toJpa(entity, basket);
         basketJpaRepository.save(entity);
 
-        log.info("Basket {} created successfully", basket.getId());
+        log.info("[{}] Basket {} created successfully",CLASS_NAME, basket.getId());
     }
 
     /**

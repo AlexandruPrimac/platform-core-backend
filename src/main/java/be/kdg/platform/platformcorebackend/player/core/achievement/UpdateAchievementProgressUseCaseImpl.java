@@ -15,11 +15,22 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
+/**
+ * Use case implementation for updating progress on cumulative achievements.
+ * <p>
+ * Tracks player progress toward cumulative achievement targets and automatically
+ * unlocks achievements when the target value is reached.
+ */
 @Service
 @RequiredArgsConstructor
 @Slf4j
 public class UpdateAchievementProgressUseCaseImpl implements UpdateAchievementProgressUseCase {
 
+    private static final String CLASS_NAME = UpdateAchievementProgressUseCaseImpl.class.getSimpleName();
+
+    /**
+     * Ports
+     */
     private final LoadAchievementCatalogPort loadAchievementCatalogPort;
     private final LoadPlayerAchievementPort loadPlayerAchievementPort;
     private final CreatePlayerAchievementPort createPlayerAchievementPort;
@@ -27,8 +38,8 @@ public class UpdateAchievementProgressUseCaseImpl implements UpdateAchievementPr
 
     @Override
     public void updateProgress(GameId gameId, String achievementKey, PlayerId playerId, int progress) {
-        log.info("Updating achievement progress: gameId={}, achievementKey={}, playerId={}, progress={}",
-                gameId.id(), achievementKey, playerId.id(), progress);
+        log.info("[{}] Updating achievement progress: gameId={}, achievementKey={}, playerId={}, progress={}",
+                CLASS_NAME, gameId.id(), achievementKey, playerId.id(), progress);
 
         AchievementCatalog catalog = loadAchievementCatalogPort.loadAchievement(gameId, achievementKey)
                 .orElseThrow(() -> new DomainException(
@@ -58,16 +69,16 @@ public class UpdateAchievementProgressUseCaseImpl implements UpdateAchievementPr
 
         if (isNew) {
             createPlayerAchievementPort.create(playerAchievement);
-            log.info("Achievement progress created: {} - progress: {}/{}",
-                    achievementKey, progress, catalog.getTargetValue());
+            log.info("[{}] Achievement progress created: {} - progress: {}/{}",
+                    CLASS_NAME, achievementKey, progress, catalog.getTargetValue());
         } else {
             updatePlayerAchievementPort.update(playerAchievement);
             if (!wasUnlocked && playerAchievement.isUnlocked()) {
-                log.info("CUMULATIVE achievement unlocked: {} - progress: {}/{}",
-                        achievementKey, progress, catalog.getTargetValue());
+                log.info("[{}] CUMULATIVE achievement unlocked: {} - progress: {}/{}",
+                        CLASS_NAME, achievementKey, progress, catalog.getTargetValue());
             } else {
-                log.info("Achievement progress updated: {} - progress: {}/{}",
-                        achievementKey, progress, catalog.getTargetValue());
+                log.info("[{}] Achievement progress updated: {} - progress: {}/{}",
+                        CLASS_NAME, achievementKey, progress, catalog.getTargetValue());
             }
         }
     }

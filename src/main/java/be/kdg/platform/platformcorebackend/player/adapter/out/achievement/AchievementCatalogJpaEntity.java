@@ -9,6 +9,9 @@ import lombok.Setter;
 
 import java.time.Instant;
 import java.util.UUID;
+/**
+ * JPA entity for achievement catalog.
+ */
 
 @Entity
 @Table(name = "achievement_catalog", schema = "platform_core_player")
@@ -16,6 +19,8 @@ import java.util.UUID;
 @Setter
 @NoArgsConstructor
 public class AchievementCatalogJpaEntity {
+
+    private static final String CLASS_NAME = AchievementCatalogJpaEntity.class.getSimpleName();
 
     @EmbeddedId
     private AchievementCatalogId id;

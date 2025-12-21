@@ -17,11 +17,20 @@ import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
+/**
+ * Use case implementation for retrieving all achievements for a player in a specific game.
+ * <p>
+ * Combines achievement catalog definitions with player progress to show
+ * both unlocked and locked achievements.
+ */
 @Slf4j
 @Service
 @RequiredArgsConstructor
-public class getAllAchievementsUseCaseImpl implements GetPlayerAchievementsUseCase {
+public class GetAllAchievementsUseCaseImpl implements GetPlayerAchievementsUseCase {
 
+    /**
+     * Ports
+     */
     private final LoadPlayerAchievementPort loadPlayerAchievementPort;
     private final LoadAchievementCatalogPort loadAchievementCatalogPort;
 

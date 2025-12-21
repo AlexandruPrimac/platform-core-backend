@@ -10,6 +10,9 @@ import org.mapstruct.factory.Mappers;
 
 import java.util.List;
 
+/**
+ * MapStruct mapper for converting Basket domain objects to response DTOs.
+ */
 @Mapper
 public interface BasketMapper {
 

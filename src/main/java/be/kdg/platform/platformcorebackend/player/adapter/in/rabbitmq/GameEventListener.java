@@ -39,15 +39,17 @@ public class GameEventListener {
 
     private static final String CLASS_NAME = GameEventListener.class.getSimpleName();
 
+    /// Ports
     private final LoadGameSessionPort loadGameSessionPort;
     private final UpdateGameSessionPort updateGameSessionPort;
-    private final SimpMessagingTemplate messagingTemplate;
 
+    /// UseCases
     private final FinishGameSessionUseCase finishGameSessionUseCase;
     private final UnlockAchievementUseCase unlockAchievementUseCase;
     private final UpdateAchievementProgressUseCase updateAchievementProgressUseCase;
     private final AchievementPayloadParser achievementPayloadParser;
 
+    private final SimpMessagingTemplate messagingTemplate;
 
     /**
      * Listens to the inbound queue for messages from Python games.

@@ -19,7 +19,7 @@ import java.util.List;
 
 /**
  * REST controller for managing game achievements.
- *
+ * <p>
  * Only users with role {@code developer} or {@code admin} are allowed
  * to create achievements for a game.
  */
@@ -29,8 +29,9 @@ import java.util.List;
 @RequiredArgsConstructor
 public class GameAchievementController {
 
-    public static final String CLASS_NAME = GameAchievementController.class.getName();
+    private static final String CLASS_NAME = GameAchievementController.class.getSimpleName();
 
+    /// UseCases
     private final CreateGameAchievementUseCaseImpl createGameAchievementUseCase;
 
     /**

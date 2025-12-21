@@ -14,10 +14,15 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
+/**
+ * Adapter for achievement catalog jpa persistence.
+ */
 
 @Repository
 @RequiredArgsConstructor
 public class AchievementCatalogJpaAdapter implements LoadAchievementCatalogPort, CreateAchievementCatalogPort {
+
+    private static final String CLASS_NAME = AchievementCatalogJpaAdapter.class.getSimpleName();
 
     private final AchievementCatalogJpaRepository jpaRepository;
 

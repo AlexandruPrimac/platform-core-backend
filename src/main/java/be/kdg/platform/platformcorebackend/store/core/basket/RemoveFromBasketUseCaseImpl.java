@@ -19,6 +19,8 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 public class RemoveFromBasketUseCaseImpl implements RemoveFromBasketUseCase {
 
+    private static final String CLASS_NAME = RemoveFromBasketUseCaseImpl.class.getSimpleName();
+
     /// Ports
     private final LoadBasketPort loadBasketPort;
     private final UpdateBasketPort updateBasketPort;
@@ -30,27 +32,27 @@ public class RemoveFromBasketUseCaseImpl implements RemoveFromBasketUseCase {
      */
     @Override
     public void handle(RemoveFromBasketCommand command) {
-        log.info("Starting remove-from-basket operation: basket={}, game={}",
-                command.basketId(), command.gameId());
+        log.info("[{}] Starting remove-from-basket operation: basket={}, game={}",
+                CLASS_NAME, command.basketId(), command.gameId());
 
         /// Load basket
         Basket basket = loadBasketPort.load(command.basketId());
-        log.debug("Loaded basket {} with {} items before removal",
-                command.basketId(), basket.getItems().size());
+        log.debug("[{}] Loaded basket {} with {} items before removal",
+                CLASS_NAME, command.basketId(), basket.getItems().size());
 
         /// Remove item
         basket.removeItem(command.gameId());
-        log.debug("Removed game {} from basket {}", command.gameId(), command.basketId());
+        log.debug("[{}] Removed game {} from basket {}", CLASS_NAME, command.gameId(), command.basketId());
 
         /// Recalculate total price
         basket.recalculateTotal();
-        log.debug("Recalculated total price for basket {}: {}",
-                command.basketId(), basket.getTotalPrice());
+        log.debug("[{}] Recalculated total price for basket {}: {}",
+                CLASS_NAME, command.basketId(), basket.getTotalPrice());
 
         /// Persist updated basket
         updateBasketPort.update(basket);
-        log.info("Basket {} updated successfully after removing game {}",
-                command.basketId(), command.gameId());
+        log.info("[{}] Basket {} updated successfully after removing game {}",
+                CLASS_NAME, command.basketId(), command.gameId());
     }
 }
 

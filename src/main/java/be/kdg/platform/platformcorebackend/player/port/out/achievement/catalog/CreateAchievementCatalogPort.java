@@ -5,6 +5,9 @@ import be.kdg.platform.platformcorebackend.player.port.in.achievement.UpsertAchi
 
 import java.util.List;
 
+/**
+ * Port interface for create achievement catalog operations.
+ */
 public interface CreateAchievementCatalogPort {
     AchievementCatalog create(AchievementCatalog achievementCatalog);
 

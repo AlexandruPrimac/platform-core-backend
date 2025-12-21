@@ -32,7 +32,7 @@ import org.springframework.stereotype.Component;
 @RequiredArgsConstructor
 public class LobbySocketPublisher {
 
-    public static final String CLASS_NAME = LobbySocketPublisher.class.getName();
+    private static final String CLASS_NAME = LobbySocketPublisher.class.getSimpleName();
     private static final String LOBBY_TOPIC_PREFIX = "/topic/lobbies/";
 
     private final SimpMessagingTemplate messagingTemplate;

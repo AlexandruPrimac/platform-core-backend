@@ -11,7 +11,9 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
-
+/**
+ * JPA entity for basket.
+ */
 @Entity
 @Table(name = "basket", schema = "platform_core_store")
 @Getter

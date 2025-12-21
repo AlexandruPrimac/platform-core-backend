@@ -44,13 +44,15 @@ import java.util.List;
 @RequiredArgsConstructor
 public class CreateGameAchievementUseCaseImpl implements CreateGameAchievementUseCase {
 
-    public static final String CLASS_NAME = CreateGameAchievementUseCaseImpl.class.getName();
+    private static final String CLASS_NAME = CreateGameAchievementUseCaseImpl.class.getSimpleName();
 
-    private final ApplicationEventPublisher eventPublisher;
-
+    /// Ports
     private final CreateGameAchievementPort createPort;
     private final LoadGameAchievementPort loadPort;
     private final UpdateGameAchievementPort updatePort;
+
+    /// Events
+    private final ApplicationEventPublisher eventPublisher;
 
     /**
      * Creates a single game achievement.

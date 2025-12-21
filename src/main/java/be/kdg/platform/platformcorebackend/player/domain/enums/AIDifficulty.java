@@ -3,6 +3,9 @@ package be.kdg.platform.platformcorebackend.player.domain.enums;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 
+/**
+ * Enumeration for ai difficulty.
+ */
 @Getter
 @AllArgsConstructor
 public enum AIDifficulty {

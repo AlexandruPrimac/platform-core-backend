@@ -4,6 +4,9 @@ import java.time.Instant;
 import java.util.Map;
 import java.util.UUID;
 
+/**
+ * Response DTO for player game stats operations.
+ */
 public record PlayerGameStatsResponse(
         UUID playerId,
         UUID gameId,

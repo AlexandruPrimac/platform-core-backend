@@ -15,19 +15,28 @@ import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
+/**
+ * Event listener for updating player game statistics when game sessions finish.
+ * <p>
+ * Processes GameSessionFinishedEvent to track wins, losses, playtime,
+ * and other statistics for human players.
+ */
 @Slf4j
 @Component
 @RequiredArgsConstructor
 public class GameStatsEventListener {
 
+    private static final String CLASS_NAME = GameStatsEventListener.class.getSimpleName();
+
+    /// Ports
     private final LoadPlayerGameStatsPort loadPort;
     private final UpdatePlayerGameStatsPort updatePort;
 
     @EventListener
     @Transactional
     public void onGameSessionFinished(GameSessionFinishedEvent event) {
-        log.info("Processing GameSessionFinishedEvent for match {} with {} total players (including AI)",
-                event.gameMatchId().id(), event.players().size());
+        log.info("[{}] Processing GameSessionFinishedEvent for match {} with {} total players (including AI)",
+                CLASS_NAME, event.gameMatchId().id(), event.players().size());
 
         // Update stats only for human players
         long humanPlayerCount = event.players().stream()
@@ -38,12 +47,12 @@ public class GameStatsEventListener {
             if (player.type() == GameSessionPlayerType.HUMAN) {
                 updatePlayerStats(event, player);
             } else {
-                log.debug("Skipping stats update for AI player on side {}", player.side());
+                log.debug("[{}] Skipping stats update for AI player on side {}", CLASS_NAME, player.side());
             }
         }
 
-        log.info("Successfully updated stats for {} human players in game {}",
-                humanPlayerCount, event.gameId().id());
+        log.info("[{}] Successfully updated stats for {} human players in game {}",
+                CLASS_NAME, humanPlayerCount, event.gameId().id());
     }
 
     private void updatePlayerStats(GameSessionFinishedEvent event, GameSessionPlayer player) {
@@ -73,8 +82,8 @@ public class GameStatsEventListener {
         // Save updated stats
         updatePort.update(stats);
 
-        log.debug("Updated stats for player {} in game {} (side: {}): {} games played, {} wins",
-                playerId.id(), event.gameId().id(), side, stats.getGamesPlayed(), stats.getWins());
+        log.debug("[{}] Updated stats for player {} in game {} (side: {}): {} games played, {} wins",
+                CLASS_NAME, playerId.id(), event.gameId().id(), side, stats.getGamesPlayed(), stats.getWins());
     }
 
 

@@ -33,6 +33,8 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 public class RemoveGameFromWishListUseCaseImpl implements RemoveGameFromWishListUseCase {
 
+    private static final String CLASS_NAME = RemoveGameFromWishListUseCaseImpl.class.getSimpleName();
+
     /**
      * Ports
      */
@@ -52,25 +54,25 @@ public class RemoveGameFromWishListUseCaseImpl implements RemoveGameFromWishList
         PlayerId playerId = command.playerId();
         GameId gameId = command.gameId();
 
-        log.debug("[RemoveGameFromWishListUseCaseImpl] Request to remove game {} from wishlist for player {}",
-                gameId.id(), playerId.id());
+        log.debug("[{}] Request to remove game {} from wishlist for player {}",
+                CLASS_NAME, gameId.id(), playerId.id());
 
         PlayerGameLibrary pgl = loadPlayerLibraryPort
                 .loadLibrary(playerId)
                 .orElseThrow(() -> {
-                    log.debug("[RemoveGameFromWishListUseCaseImpl] Player game library not found for player {}",
-                            playerId.id());
+                    log.debug("[{}] Player game library not found for player {}",
+                            CLASS_NAME, playerId.id());
                     return new DomainException("Player game library not found for player " + playerId.id());
                 });
 
-        log.debug("[RemoveGameFromWishListUseCaseImpl] Loaded game library for player {}", playerId.id());
+        log.debug("[{}] Loaded game library for player {}", CLASS_NAME, playerId.id());
 
         pgl.removeFromWishlist(gameId);
 
         updatePlayerLibraryPort.updateLibrary(pgl);
 
-        log.debug("[RemoveGameFromWishListUseCaseImpl] Game {} removed from wishlist for player {}",
-                gameId.id(), playerId.id());
+        log.debug("[{}] Game {} removed from wishlist for player {}",
+                CLASS_NAME, gameId.id(), playerId.id());
     }
 
 }

@@ -18,6 +18,8 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 public class GetGameByIdUseCaseImpl implements GetGameByIdUseCase {
 
+    private static final String CLASS_NAME = GetGameByIdUseCaseImpl.class.getSimpleName();
+
     /// Ports
     private final LoadStoreCatalogPort loadStoreCatalogPort;
 
@@ -30,16 +32,16 @@ public class GetGameByIdUseCaseImpl implements GetGameByIdUseCase {
      */
     @Override
     public StoreCatalogEntry handle(GameId gameId) {
-        log.info("Fetching game with id {}", gameId);
+        log.info("[{}] Fetching game with id {}", CLASS_NAME, gameId);
 
         return loadStoreCatalogPort.findById(gameId)
                 .map(entry -> {
-                    log.debug("Found game {} in catalog (name={}, price={})",
-                            gameId, entry.name(), entry.price());
+                    log.debug("[{}] Found game {} in catalog (name={}, price={})",
+                            CLASS_NAME, gameId, entry.name(), entry.price());
                     return entry;
                 })
                 .orElseThrow(() -> {
-                    log.error("Game not found: {}", gameId);
+                    log.error("[{}] Game not found: {}", CLASS_NAME, gameId);
                     return new GameNotFoundException("Game not found: " + gameId.id());
                 });
     }

@@ -7,6 +7,9 @@ import org.mapstruct.Mapping;
 
 import java.util.List;
 
+/**
+ * Mapper interface for player game stats conversions.
+ */
 @Mapper(componentModel = "spring")
 public interface PlayerGameStatsMapper {
 

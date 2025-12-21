@@ -5,6 +5,9 @@ import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.Player
 
 import java.util.List;
 
+/**
+ * Use case interface for get player achievements use operations.
+ */
 public interface GetPlayerAchievementsUseCase {
     List<GetPlayerAchievementsCommand> getAll(PlayerId playerId, GameId gameId);
 }

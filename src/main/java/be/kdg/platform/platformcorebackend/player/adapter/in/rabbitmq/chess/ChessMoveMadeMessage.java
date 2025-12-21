@@ -11,7 +11,7 @@ public record ChessMoveMadeMessage(
         String toSquare,
         String sanNotation,
         String fenAfterMove,
-        String player,         // WHITE | BLACK
+        String player,
         Integer moveNumber,
         String whitePlayer,
         String blackPlayer,

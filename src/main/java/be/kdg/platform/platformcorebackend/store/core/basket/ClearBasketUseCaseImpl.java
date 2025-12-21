@@ -19,6 +19,8 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 public class ClearBasketUseCaseImpl implements ClearBasketUseCase {
 
+    private static final String CLASS_NAME = ClearBasketUseCaseImpl.class.getSimpleName();
+
     /// Ports
     private final LoadBasketPort loadBasketPort;
     private final UpdateBasketPort updateBasketPort;
@@ -30,21 +32,21 @@ public class ClearBasketUseCaseImpl implements ClearBasketUseCase {
      */
     @Override
     public void handle(ClearBasketCommand command) {
-        log.info("Starting clear operation for basket {}", command.basketId());
+        log.info("[{}] Starting clear operation for basket {}", CLASS_NAME, command.basketId());
 
         Basket basket = loadBasketPort.load(command.basketId());
-        log.debug("Loaded basket {} with {} items before clearing",
-                command.basketId(), basket.getItems().size());
+        log.debug("[{}] Loaded basket {} with {} items before clearing",
+                CLASS_NAME, command.basketId(), basket.getItems().size());
 
         basket.clearAllItems();
-        log.debug("Basket {} items cleared", command.basketId());
+        log.debug("[{}] Basket {} items cleared", CLASS_NAME, command.basketId());
 
         basket.recalculateTotal();
-        log.debug("Basket {} total price recalculated to {}",
-                command.basketId(), basket.getTotalPrice());
+        log.debug("[{}] Basket {} total price recalculated to {}",
+                CLASS_NAME, command.basketId(), basket.getTotalPrice());
 
         updateBasketPort.update(basket);
-        log.info("Basket {} cleared and updated successfully", command.basketId());
+        log.info("[{}] Basket {} cleared and updated successfully", CLASS_NAME, command.basketId());
     }
 }
 

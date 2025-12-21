@@ -8,6 +8,9 @@ import org.springframework.data.repository.query.Param;
 import java.util.List;
 import java.util.UUID;
 
+/**
+ * Repository interface for achievement catalog jpa persistence.
+ */
 public interface AchievementCatalogJpaRepository extends JpaRepository<AchievementCatalogJpaEntity, AchievementCatalogId> {
 
     @Query("SELECT a FROM AchievementCatalogJpaEntity a WHERE a.id.gameId = :gameId")

@@ -25,6 +25,8 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 public class FavouriteGameUseCaseImpl implements FavouriteGameUseCase {
 
+    private static final String CLASS_NAME = FavouriteGameUseCaseImpl.class.getSimpleName();
+
     /**
      * Ports
      */
@@ -48,28 +50,30 @@ public class FavouriteGameUseCaseImpl implements FavouriteGameUseCase {
         PlayerId playerId = command.playerId();
         GameId gameId = command.gameId();
 
-        log.debug("[FavoriteGameUseCaseImpl] Request received to favourite game {} for player {}",
-                gameId.id(), playerId.id());
+        log.debug("[{}] Request received to favourite game {} for player {}",
+                CLASS_NAME, gameId.id(), playerId.id());
 
         PlayerGameLibrary pgl = loadPlayerLibraryPort
                 .loadLibrary(playerId)
                 .orElseThrow(() -> {
-                    log.debug("[FavoriteGameUseCaseImpl] Player game library not found for player {}",
-                            playerId.id());
-                    return new DomainException("Player game library not found for player " + playerId.id());
+                    log.debug("[{}] Player game library not found for player {}",
+                            CLASS_NAME, playerId.id());
+                    return new DomainException(
+                            "Player game library not found for player " + playerId.id()
+                    );
                 });
 
-        log.debug("[FavoriteGameUseCaseImpl] Player library loaded. Attempting to mark game {} as favourite",
-                gameId.id());
+        log.debug("[{}] Player library loaded. Attempting to mark game {} as favourite",
+                CLASS_NAME, gameId.id());
 
         pgl.markFavourite(gameId);
 
-        log.debug("[FavoriteGameUseCaseImpl] Game {} successfully marked as favourite for player {}",
-                gameId.id(), playerId.id());
+        log.debug("[{}] Game {} successfully marked as favourite for player {}",
+                CLASS_NAME, gameId.id(), playerId.id());
 
         updatePlayerLibraryPort.updateLibrary(pgl);
 
-        log.debug("[FavoriteGameUseCaseImpl] Player game library updated in persistence layer for player {}",
-                playerId.id());
+        log.debug("[{}] Player game library updated in persistence layer for player {}",
+                CLASS_NAME, playerId.id());
     }
 }

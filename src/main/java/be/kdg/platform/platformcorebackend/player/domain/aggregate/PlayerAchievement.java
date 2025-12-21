@@ -16,7 +16,7 @@ import java.time.Instant;
 @Getter
 public class PlayerAchievement {
 
-    public static final String CLASS_NAME = PlayerAchievement.class.getName();
+    private static final String CLASS_NAME = PlayerAchievement.class.getSimpleName();
 
     private final PlayerId playerId;
     private final GameId gameId;

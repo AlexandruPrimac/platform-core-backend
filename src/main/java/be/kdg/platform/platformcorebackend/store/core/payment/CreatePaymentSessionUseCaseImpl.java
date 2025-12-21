@@ -25,6 +25,8 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class CreatePaymentSessionUseCaseImpl implements CreatePaymentSessionUseCase {
 
+    private static final String CLASS_NAME = CreatePaymentSessionUseCaseImpl.class.getSimpleName();
+
     private final LoadBasketPort loadBasketPort;
     private final StripeService stripeService;
     private final SpringDomainEventPublisher eventPublisher;
@@ -32,7 +34,7 @@ public class CreatePaymentSessionUseCaseImpl implements CreatePaymentSessionUseC
     @Override
     @Transactional
     public String createPaymentSession(String basketId, String playerId) {
-        log.info("Creating payment session for basket: {} by player: {}", basketId, playerId);
+        log.info("[{}] Creating payment session for basket: {} by player: {}", CLASS_NAME, basketId, playerId);
 
         // Load basket using BasketId instead of GameId
         Basket basket = loadBasketPort.load(BasketId.from(basketId));
@@ -62,8 +64,8 @@ public class CreatePaymentSessionUseCaseImpl implements CreatePaymentSessionUseC
         PlayerGameBoughtEvent event = PlayerGameBoughtEvent.of(UUID.fromString(playerId), gameIds);
         eventPublisher.publish(event);
 
-        log.info("Published PlayerGameBoughtEvent for player {} with {} games", playerId, gameIds.size());
-        log.info("Payment session created for basket: {} by player: {}", basketId, playerId);
+        log.info("[{}] Published PlayerGameBoughtEvent for player {} with {} games", CLASS_NAME, playerId, gameIds.size());
+        log.info("[{}] Payment session created for basket: {} by player: {}", CLASS_NAME, basketId, playerId);
         return checkoutUrl;
     }
 }

@@ -11,6 +11,11 @@ import org.springframework.stereotype.Component;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * JPA adapter for game persistence in the Game Registry.
+ * <p>
+ * Implements the GameRegistryPort by mapping between domain and JPA entities.
+ */
 @Component
 @RequiredArgsConstructor
 public class GameRegistryJpaAdapter implements GameRegistryPort {
