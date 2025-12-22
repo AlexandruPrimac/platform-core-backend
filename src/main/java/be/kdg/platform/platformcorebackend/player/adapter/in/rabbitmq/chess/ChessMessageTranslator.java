@@ -1,9 +1,9 @@
 package be.kdg.platform.platformcorebackend.player.adapter.in.rabbitmq.chess;
 
-import be.kdg.platform.platformcorebackend.player.adapter.in.rabbitmq.chess.achievement.ChessAchievementAcquiredMessage;
-import be.kdg.platform.platformcorebackend.player.adapter.in.rabbitmq.chess.game.ChessGameCreatedMessage;
-import be.kdg.platform.platformcorebackend.player.adapter.in.rabbitmq.chess.game.ChessGameEndedMessage;
-import be.kdg.platform.platformcorebackend.player.adapter.in.rabbitmq.chess.game.ChessMoveMadeMessage;
+import be.kdg.platform.platformcorebackend.common.adapter.in.rabbitmq.chess.dto.ChessAchievementAcquiredMessage;
+import be.kdg.platform.platformcorebackend.common.adapter.in.rabbitmq.chess.dto.ChessGameCreatedMessage;
+import be.kdg.platform.platformcorebackend.common.adapter.in.rabbitmq.chess.dto.ChessGameEndedMessage;
+import be.kdg.platform.platformcorebackend.common.adapter.in.rabbitmq.chess.dto.ChessMoveMadeMessage;
 import be.kdg.platform.platformcorebackend.player.domain.valueObjects.game.GameMessage;
 import be.kdg.platform.platformcorebackend.player.domain.enums.GameMessageType;
 import lombok.extern.slf4j.Slf4j;
@@ -24,6 +24,8 @@ import java.util.UUID;
 @Component
 public class ChessMessageTranslator {
 
+    private static final String CLASS_NAME = ChessMessageTranslator.class.getSimpleName();
+
     @Value("${platform.chess.game-id}")
     private String platformGameId;
 
@@ -33,10 +35,9 @@ public class ChessMessageTranslator {
      */
     public Optional<GameMessage> translateGameCreated(ChessGameCreatedMessage chess) {
         try {
-            // Use HashMap to allow null values
             Map<String, Object> payload = new HashMap<>();
             payload.put("chessGameId", chess.gameId());
-            payload.put("matchId", chess.gameId()); // Chess gameId is actually the platform matchId
+            payload.put("matchId", chess.gameId());
             payload.put("whitePlayer", chess.whitePlayer());
             payload.put("blackPlayer", chess.blackPlayer());
             payload.put("fen", chess.currentFen());
@@ -44,13 +45,13 @@ public class ChessMessageTranslator {
 
             return Optional.of(GameMessage.builder()
                     .gameId(UUID.fromString(platformGameId))
-                    .playerId(null) // System event, no specific player
+                    .playerId(null)
                     .type(GameMessageType.GAME_READY)
                     .timestamp(parseTimestamp(chess.timestamp()))
                     .payload(payload)
                     .build());
         } catch (Exception e) {
-            log.error("Failed to translate game.created message: {}", e.getMessage(), e);
+            log.error("[{}] Failed to translate game.created message: {}", CLASS_NAME, e.getMessage(), e);
             return Optional.empty();
         }
     }
@@ -62,10 +63,9 @@ public class ChessMessageTranslator {
         try {
             UUID winnerId = extractWinnerId(chess);
 
-            // Use HashMap to allow null values (Map.of() doesn't allow nulls)
             Map<String, Object> payload = new HashMap<>();
             payload.put("chessGameId", chess.gameId());
-            payload.put("matchId", chess.gameId()); // Chess gameId is actually the platform matchId
+            payload.put("matchId", chess.gameId());
             payload.put("outcome", determineOutcome(chess.winner()));
             payload.put("winner", chess.winner());
             payload.put("endReason", chess.endReason());
@@ -82,18 +82,16 @@ public class ChessMessageTranslator {
                     .payload(payload)
                     .build());
         } catch (Exception e) {
-            log.error("Failed to translate game.ended message: {}", e.getMessage(), e);
+            log.error("[{}] Failed to translate game.ended message: {}", CLASS_NAME, e.getMessage(), e);
             return Optional.empty();
         }
     }
 
     /**
      * Translates move.made message to TELEMETRY_EVENT.
-     * Moves are telemetry for the platform.
      */
     public Optional<GameMessage> translateMoveMade(ChessMoveMadeMessage chess) {
         try {
-            // Use HashMap to allow null values
             Map<String, Object> payload = new HashMap<>();
             payload.put("chessGameId", chess.gameId());
             payload.put("from", chess.fromSquare());
@@ -107,32 +105,29 @@ public class ChessMessageTranslator {
 
             return Optional.of(GameMessage.builder()
                     .gameId(UUID.fromString(platformGameId))
-                    .playerId(null) // Player UUID not available in move message
+                    .playerId(null)
                     .type(GameMessageType.TELEMETRY_EVENT)
                     .timestamp(parseTimestamp(chess.timestamp()))
                     .payload(payload)
                     .build());
         } catch (Exception e) {
-            log.error("Failed to translate move.made message: {}", e.getMessage(), e);
+            log.error("[{}] Failed to translate move.made message: {}", CLASS_NAME, e.getMessage(), e);
             return Optional.empty();
         }
     }
 
     /**
      * Translates achievement.acquired message to ACHIEVEMENT_UNLOCKED.
-     * Only translates if playerId is present and valid UUID.
      */
     public Optional<GameMessage> translateAchievementAcquired(ChessAchievementAcquiredMessage chess) {
-        // Only translate if playerId is present and valid UUID
         if (chess.playerId() == null || chess.playerId().isBlank()) {
-            log.debug("Skipping achievement.acquired - no playerId");
+            log.debug("[{}] Skipping achievement.acquired - no playerId", CLASS_NAME);
             return Optional.empty();
         }
 
         try {
             UUID playerId = UUID.fromString(chess.playerId());
 
-            // Use HashMap to allow null values
             Map<String, Object> payload = new HashMap<>();
             payload.put("chessGameId", chess.gameId());
             payload.put("achievementId", chess.achievementType());
@@ -148,17 +143,14 @@ public class ChessMessageTranslator {
                     .payload(payload)
                     .build());
         } catch (IllegalArgumentException e) {
-            log.warn("Invalid playerId UUID in achievement.acquired: {}", chess.playerId());
+            log.warn("[{}] Invalid playerId UUID in achievement.acquired: {}", CLASS_NAME, chess.playerId());
             return Optional.empty();
         } catch (Exception e) {
-            log.error("Failed to translate achievement.acquired message: {}", e.getMessage(), e);
+            log.error("[{}] Failed to translate achievement.acquired message: {}", CLASS_NAME, e.getMessage(), e);
             return Optional.empty();
         }
     }
 
-    /**
-     * Determines the outcome for the platform based on chess winner.
-     */
     private String determineOutcome(String winner) {
         return switch (winner) {
             case "WHITE", "BLACK" -> "WIN";
@@ -167,35 +159,21 @@ public class ChessMessageTranslator {
         };
     }
 
-    /**
-     * Extracts winner player ID from chess message.
-     * For V1, returns null since chess doesn't include platform player UUIDs.
-     */
     private UUID extractWinnerId(ChessGameEndedMessage chess) {
-        // Future enhancement: Map chess player names to platform UUIDs
         return null;
     }
 
-    /**
-     * Parses timestamp with nanosecond precision.
-     * Chess game sends timestamps with up to 9 decimal places (nanoseconds),
-     * but Java's Instant.parse() only supports up to 6 (microseconds).
-     * Also handles missing 'Z' timezone indicator.
-     */
     private Instant parseTimestamp(String timestamp) {
         String processedTimestamp = timestamp;
 
-        // Ensure timestamp ends with 'Z' for UTC
         if (!processedTimestamp.endsWith("Z")) {
             processedTimestamp = processedTimestamp + "Z";
         }
 
-        // If timestamp has more than 6 decimal places, truncate to 6
         if (processedTimestamp.contains(".")) {
             int dotIndex = processedTimestamp.indexOf('.');
             int endIndex = processedTimestamp.length();
 
-            // Find the end of decimal digits (before 'Z' or other non-digit)
             for (int i = dotIndex + 1; i < processedTimestamp.length(); i++) {
                 if (!Character.isDigit(processedTimestamp.charAt(i))) {
                     endIndex = i;
@@ -205,9 +183,8 @@ public class ChessMessageTranslator {
 
             int decimalPlaces = endIndex - dotIndex - 1;
             if (decimalPlaces > 6) {
-                // Truncate to 6 decimal places
-                processedTimestamp = processedTimestamp.substring(0, dotIndex + 7) +
-                        processedTimestamp.substring(endIndex);
+                processedTimestamp = processedTimestamp.substring(0, dotIndex + 7)
+                        + processedTimestamp.substring(endIndex);
             }
         }
 

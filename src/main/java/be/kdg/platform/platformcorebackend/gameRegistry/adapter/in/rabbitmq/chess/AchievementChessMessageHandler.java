@@ -1,40 +1,50 @@
-package be.kdg.platform.platformcorebackend.player.adapter.in.rabbitmq.chess.achievement;
+package be.kdg.platform.platformcorebackend.gameRegistry.adapter.in.rabbitmq.chess;
 
+import be.kdg.platform.platformcorebackend.common.adapter.in.rabbitmq.chess.ChessMessageHandler;
+import be.kdg.platform.platformcorebackend.common.adapter.in.rabbitmq.chess.dto.*;
 import be.kdg.platform.platformcorebackend.gameRegistry.domain.aggregate.GameAchievement;
 import be.kdg.platform.platformcorebackend.gameRegistry.domain.enums.AchievementType;
 import be.kdg.platform.platformcorebackend.gameRegistry.domain.valueObjects.GameId;
 import be.kdg.platform.platformcorebackend.gameRegistry.port.in.achievement.BulkCreateGameAchievementsCommand;
 import be.kdg.platform.platformcorebackend.gameRegistry.port.in.achievement.CreateGameAchievementCommand;
 import be.kdg.platform.platformcorebackend.gameRegistry.port.in.achievement.CreateGameAchievementUseCase;
-import be.kdg.platform.platformcorebackend.player.adapter.in.rabbitmq.chess.game.ChessGameRegisteredMessage;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 /**
- * Synchronizes chess game achievements to platform's achievement catalog.
- * Listens to game.registered message and automatically creates achievements.
+ * GameRegistry bounded context handler for chess game messages.
+ * Handles achievement catalog synchronization when chess game registers.
+ * <p>
+ * This handler is responsible for maintaining the game achievement catalog
+ * in the gameRegistry bounded context.
  */
 @Slf4j
 @Component
 @RequiredArgsConstructor
-public class ChessAchievementSyncService {
+public class AchievementChessMessageHandler implements ChessMessageHandler {
+
+    private static final Set<String> HANDLED_ROUTING_KEYS = Set.of(
+            "game.registered"
+    );
 
     private final CreateGameAchievementUseCase createGameAchievementUseCase;
 
     @Value("${platform.chess.game-id}")
     private String platformGameId;
 
-    /**
-     * Syncs achievements from chess game registration message.
-     *
-     * @param message Chess game registered message containing achievement definitions
-     */
-    public void syncAchievements(ChessGameRegisteredMessage message) {
+    @Override
+    public boolean canHandle(String routingKey) {
+        return HANDLED_ROUTING_KEYS.contains(routingKey);
+    }
+
+    @Override
+    public void handleGameRegistered(ChessGameRegisteredMessage message) {
         log.info("Syncing {} achievements from chess game registration",
                 message.availableAchievements().size());
 
@@ -63,7 +73,6 @@ public class ChessAchievementSyncService {
             log.info("Successfully synced {} chess achievements", created.size());
         } catch (Exception e) {
             log.error("Failed to sync chess achievements: {}", e.getMessage(), e);
-            // For V1, just log the error. Future: implement retry logic or alerting
         }
     }
 

@@ -119,7 +119,7 @@ public class RabbitMqConfig {
 
     /**
      * Connection factory for the chess virtual host.
-     * Used by ExternalGameAclListener for chess game events.
+     * Used by ChessGameAclListener for chess game events.
      * Uses chess-specific credentials (chess/chesspass).
      */
     @Bean
@@ -135,7 +135,7 @@ public class RabbitMqConfig {
 
     /**
      * Listener container factory for chess virtual host.
-     * Used by ExternalGameAclListener.
+     * Used by ChessGameAclListener.
      * Does NOT use message conversion since listener handles raw Message objects.
      */
     @Bean
@@ -143,7 +143,7 @@ public class RabbitMqConfig {
             @Qualifier("chessConnectionFactory") ConnectionFactory connectionFactory) {
         SimpleRabbitListenerContainerFactory factory = new SimpleRabbitListenerContainerFactory();
         factory.setConnectionFactory(connectionFactory);
-        // Do NOT set a message converter - ExternalGameAclListener handles raw Message objects
+        // Do NOT set a message converter - ChessGameAclListener handles raw Message objects
         // and deserializes manually to avoid TypeId header conflicts
         return factory;
     }
@@ -187,7 +187,7 @@ public class RabbitMqConfig {
     /**
      * Chess message converter without type inference.
      * Ignores __TypeId__ header to avoid deserialization errors from external chess messages.
-     * The ExternalGameAclListener handles raw Message objects and deserializes manually.
+     * The ChessGameAclListener handles raw Message objects and deserializes manually.
      */
     @Bean
     public MessageConverter chessMessageConverter() {
