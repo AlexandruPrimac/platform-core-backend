@@ -1,7 +1,6 @@
 package be.kdg.platform.platformcorebackend.store.adapater.out.basket;
 
 import be.kdg.platform.platformcorebackend.store.adapater.out.basketItem.BasketItemJpaEntity;
-import be.kdg.platform.platformcorebackend.store.adapater.out.catalog.StoreCatalogJpaEntity;
 import be.kdg.platform.platformcorebackend.store.adapater.out.catalog.StoreCatalogJpaRepository;
 import be.kdg.platform.platformcorebackend.store.domain.aggregate.Basket;
 import be.kdg.platform.platformcorebackend.store.domain.entities.BasketItem;
@@ -25,9 +24,10 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 public class BasketJpaAdapter implements CreateBasketPort, LoadBasketPort, UpdateBasketPort {
 
+    private static final String CLASS_NAME = BasketJpaAdapter.class.getSimpleName();
+
     /// Repositories
     private final BasketJpaRepository basketJpaRepository;
-    private final StoreCatalogJpaRepository catalogRepository;
 
     /**
      * Loads a basket from persistence and converts it into the domain model.
@@ -39,15 +39,15 @@ public class BasketJpaAdapter implements CreateBasketPort, LoadBasketPort, Updat
     @Override
     @Transactional
     public Basket load(BasketId id) {
-        log.info("Loading basket {}", id);
+        log.info("[{}] Loading basket {}",CLASS_NAME, id);
 
         Basket basket = basketJpaRepository.findById(id.id())
                 .map(entity -> {
-                    log.debug("Converting BasketJpaEntity {} to domain model", id);
+                    log.debug("[{}] Converting BasketJpaEntity {} to domain model",CLASS_NAME, id);
                     return toDomain(entity);
                 })
                 .orElseThrow(() -> {
-                    log.error("Basket {} not found", id);
+                    log.error("[{}] Basket {} not found",CLASS_NAME, id);
                     return new BasketNotFoundException(id);
                 });
 
@@ -65,14 +65,12 @@ public class BasketJpaAdapter implements CreateBasketPort, LoadBasketPort, Updat
     @Override
     @Transactional
     public void update(Basket basket) {
-        log.info("Updating basket {}", basket.getId());
+        log.info("[{}] Updating basket {}",CLASS_NAME, basket.getId());
 
-        BasketJpaEntity entity = toJpa(basket);
-        log.debug("Converted domain basket {} to JPA entity, saving...", basket.getId());
+        BasketJpaEntity entity = basketJpaRepository.findById(basket.getId().id())
+                .orElseThrow(() -> new BasketNotFoundException(basket.getId()));
 
-        basketJpaRepository.save(entity);
-
-        log.info("Basket {} updated successfully", basket.getId());
+        toJpa(entity, basket);
     }
 
     /**
@@ -82,12 +80,14 @@ public class BasketJpaAdapter implements CreateBasketPort, LoadBasketPort, Updat
      */
     @Override
     public void create(Basket basket) {
-        log.info("Creating new basket {}", basket.getId());
+        log.info("[{}] Creating new basket {}",CLASS_NAME, basket.getId());
 
-        BasketJpaEntity entity = toJpa(basket);
+        BasketJpaEntity entity = new BasketJpaEntity();
+        entity.setId(basket.getId().id());
+        toJpa(entity, basket);
         basketJpaRepository.save(entity);
 
-        log.info("Basket {} created successfully", basket.getId());
+        log.info("[{}] Basket {} created successfully",CLASS_NAME, basket.getId());
     }
 
     /**
@@ -97,9 +97,10 @@ public class BasketJpaAdapter implements CreateBasketPort, LoadBasketPort, Updat
         Basket basket = new Basket(new BasketId(entity.getId()));
         entity.getItems().forEach(i -> {
             BasketItem item = new BasketItem(
-                    new GameId(i.getGame().getGameId()),
+                    new GameId(i.getGameId()),
                     i.getName(),
-                    i.getPrice()
+                    i.getPrice(),
+                    i.getIconUrl()
             );
             basket.addItem(item);
         });
@@ -109,25 +110,24 @@ public class BasketJpaAdapter implements CreateBasketPort, LoadBasketPort, Updat
 
     /**
      * Converts a domain {@link Basket} into a {@link BasketJpaEntity}.
-     * Also resolves catalog references for each item.
      */
-    private BasketJpaEntity toJpa(Basket basket) {
-        BasketJpaEntity entity = new BasketJpaEntity();
-        entity.setId(basket.getId().id());
+    private void toJpa(BasketJpaEntity entity, Basket basket) {
         entity.setStatus(basket.getStatus());
         entity.setTotalPrice(basket.getTotalPrice().amount());
 
-        basket.getItems().forEach(item -> {
-            StoreCatalogJpaEntity gameEntity = catalogRepository.findById(item.getGameId().id())
-                    .orElseThrow(() -> {
-                        log.error("Catalog entry missing for game {}", item.getGameId());
-                        return new RuntimeException("Game not found: " + item.getGameId());
-                    });
+        entity.getItems().forEach(i -> i.setBasket(null));
+        entity.getItems().clear();
 
-            entity.getItems().add(new BasketItemJpaEntity(item, gameEntity, entity));
-        });
+        for (BasketItem item : basket.getItems()) {
+            BasketItemJpaEntity itemEntity = new BasketItemJpaEntity();
+            itemEntity.setGameId(item.getGameId().id());
+            itemEntity.setName(item.getName());
+            itemEntity.setPrice(item.getPrice());
+            itemEntity.setIconUrl(item.getIconUrl());
+            itemEntity.setBasket(entity);
 
-        return entity;
+            entity.getItems().add(itemEntity);
+        }
     }
 }
 

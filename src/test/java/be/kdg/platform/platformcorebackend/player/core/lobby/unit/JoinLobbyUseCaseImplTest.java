@@ -4,8 +4,8 @@ import be.kdg.platform.platformcorebackend.player.adapter.out.lobby.LobbySocketP
 import be.kdg.platform.platformcorebackend.player.adapter.out.lobby.dto.LobbyEvent;
 import be.kdg.platform.platformcorebackend.player.core.lobby.JoinLobbyUseCaseImpl;
 import be.kdg.platform.platformcorebackend.player.domain.aggregate.Lobby;
-import be.kdg.platform.platformcorebackend.player.domain.enums.LobbyMode;
-import be.kdg.platform.platformcorebackend.player.domain.enums.LobbyStatus;
+import be.kdg.platform.platformcorebackend.player.domain.enums.lobby.LobbyMode;
+import be.kdg.platform.platformcorebackend.player.domain.enums.lobby.LobbyStatus;
 import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.GameId;
 import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.LobbyId;
 import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.PlayerId;
@@ -16,7 +16,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;

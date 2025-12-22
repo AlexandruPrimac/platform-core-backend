@@ -6,8 +6,12 @@ import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.Player
 
 import java.util.UUID;
 
+/**
+ * Use case interface for join lobby use operations.
+ */
 public interface JoinLobbyUseCase {
     Lobby joinLobby(LobbyId lobbyId, PlayerId playerId);
+
     Lobby joinLobbyByInviteCode(String inviteCode, PlayerId playerId);
 }
 

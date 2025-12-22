@@ -1,6 +1,6 @@
 package be.kdg.platform.platformcorebackend.player.adapter.out.gameStats;
 
-import be.kdg.platform.platformcorebackend.player.domain.aggregate.PlayerGameStats;
+import be.kdg.platform.platformcorebackend.player.domain.valueObjects.player.PlayerGameStats;
 import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.GameId;
 import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.PlayerId;
 import be.kdg.platform.platformcorebackend.player.port.out.gameStats.LoadPlayerGameStatsPort;
@@ -11,10 +11,15 @@ import org.springframework.stereotype.Component;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
+/**
+ * Adapter for player game stats jpa persistence.
+ */
 
 @Component
 @RequiredArgsConstructor
 public class PlayerGameStatsJpaAdapter implements LoadPlayerGameStatsPort, UpdatePlayerGameStatsPort {
+
+    private static final String CLASS_NAME = PlayerGameStatsJpaAdapter.class.getSimpleName();
 
     private final PlayerGameStatsRepository repository;
     private final PlayerGameStatsMapper mapper;

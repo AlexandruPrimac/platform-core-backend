@@ -24,6 +24,8 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public class AddToBasketUseCaseImpl implements AddToBasketUseCase {
 
+    private static final String CLASS_NAME = AddToBasketUseCaseImpl.class.getSimpleName();
+
     /// Ports
     private final LoadBasketPort loadBasketPort;
     private final UpdateBasketPort updateBasketPort;
@@ -36,36 +38,36 @@ public class AddToBasketUseCaseImpl implements AddToBasketUseCase {
      */
     @Override
     public void handle(AddToBasketCommand command) {
-        log.info("Starting add-to-basket operation: basket={}, game={}",
-                command.basketId(), command.gameId());
+        log.info("[{}] Starting add-to-basket operation: basket={}, game={}",
+                CLASS_NAME, command.basketId(), command.gameId());
 
         /// Load basket
         Basket basket = loadBasketPort.load(command.basketId());
-        log.debug("Loaded basket {} containing {} items",
-                command.basketId(), basket.getItems().size());
+        log.debug("[{}] Loaded basket {} containing {} items",
+                CLASS_NAME, command.basketId(), basket.getItems().size());
 
         /// Lookup game in catalog
         Optional<StoreCatalogEntry> gameOpt = loadStoreCatalogPort.findById(command.gameId());
         if (gameOpt.isEmpty()) {
-            log.error("Game {} not found in catalog", command.gameId());
+            log.error("[{}] Game {} not found in catalog", CLASS_NAME, command.gameId());
             throw new IllegalArgumentException("Game not found in catalog: " + command.gameId());
         }
 
         StoreCatalogEntry game = gameOpt.get();
-        log.debug("Found catalog entry for game {} (name={}, price={})",
-                command.gameId(), game.name(), game.price());
+        log.debug("[{}] Found catalog entry for game {} (name={}, price={})",
+                CLASS_NAME, command.gameId(), game.name(), game.price());
 
         /// Create basket item using catalog data
-        BasketItem item = new BasketItem(game.id(), game.name(), game.price());
+        BasketItem item = new BasketItem(game.id(), game.name(), game.price(), game.iconUrl());
 
         /// Add item to basket
         basket.addItem(item);
-        log.debug("Item '{}' added to basket {}. New total items: {}",
-                game.name(), command.basketId(), basket.getItems().size());
+        log.debug("[{}] Item '{}' added to basket {}. New total items: {}",
+                CLASS_NAME, game.name(), command.basketId(), basket.getItems().size());
 
         /// Save basket
         updateBasketPort.update(basket);
-        log.info("Basket {} updated successfully after adding game {}",
-                command.basketId(), command.gameId());
+        log.info("[{}] Basket {} updated successfully after adding game {}",
+                CLASS_NAME, command.basketId(), command.gameId());
     }
 }

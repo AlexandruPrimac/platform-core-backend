@@ -1,5 +1,8 @@
 package be.kdg.platform.platformcorebackend.player.domain.enums;
 
+/**
+ * Enumeration for game message type.
+ */
 public enum GameMessageType {
     GAME_SETUP,
     GAME_STARTED,

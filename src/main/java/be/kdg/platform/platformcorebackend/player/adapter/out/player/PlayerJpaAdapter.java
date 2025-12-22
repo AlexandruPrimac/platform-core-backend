@@ -1,18 +1,19 @@
 package be.kdg.platform.platformcorebackend.player.adapter.out.player;
 
 import be.kdg.platform.platformcorebackend.player.domain.aggregate.Player;
-import be.kdg.platform.platformcorebackend.player.domain.valueObjects.PlayerInfo;
+import be.kdg.platform.platformcorebackend.player.domain.valueObjects.player.PlayerInfo;
 import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.PlayerId;
 import be.kdg.platform.platformcorebackend.player.port.out.player.CreatePlayerPort;
 import be.kdg.platform.platformcorebackend.player.port.out.player.LoadPlayerPort;
 import be.kdg.platform.platformcorebackend.player.port.out.player.UpdatePlayerPort;
 import jakarta.transaction.Transactional;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
-import java.util.logging.Logger;
 
 /**
  * Adapter that connects the Player domain model to the database using JPA.
@@ -22,16 +23,14 @@ import java.util.logging.Logger;
  *  - LoadPlayerPort
  *  - UpdatePlayerPort
  */
+@Slf4j
 @Service
+@RequiredArgsConstructor
 public class PlayerJpaAdapter implements CreatePlayerPort, LoadPlayerPort, UpdatePlayerPort {
 
-    private static final Logger log = Logger.getLogger(PlayerJpaAdapter.class.getName());
+    private static final String CLASS_NAME = PlayerJpaAdapter.class.getSimpleName();
 
     private final PlayerJpaRepository playerJpaRepository;
-
-    public PlayerJpaAdapter(PlayerJpaRepository playerJpaRepository) {
-        this.playerJpaRepository = playerJpaRepository;
-    }
 
     @Override
     @Transactional
@@ -42,7 +41,7 @@ public class PlayerJpaAdapter implements CreatePlayerPort, LoadPlayerPort, Updat
         entity.setUpdatedAt(null);
 
         playerJpaRepository.save(entity);
-        log.info("[PlayerBC] Stored player {" + player.getId() + "} in the database.");
+        log.info("[{}] Stored player {{}} in the database.", CLASS_NAME, player.getId());
 
         return player;
     }
@@ -85,7 +84,7 @@ public class PlayerJpaAdapter implements CreatePlayerPort, LoadPlayerPort, Updat
         entity.setUpdatedAt(LocalDateTime.now());
 
         playerJpaRepository.save(entity);
-        log.info("[PlayerBC] Updated player {" + player.getId() + "} in the database.");
+        log.info("[{}] Updated player {{}} in the database.", CLASS_NAME, player.getId());
     }
 
     // ============================

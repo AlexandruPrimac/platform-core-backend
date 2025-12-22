@@ -1,12 +1,19 @@
 package be.kdg.platform.platformcorebackend.player.adapter.out.friend;
 
 import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
 
 import java.time.LocalDateTime;
 import java.util.UUID;
 
+/**
+ * JPA entity for friendship.
+ */
 @Entity
 @Table(name = "friendships", schema = "platform_core_player")
+@Getter
+@Setter
 public class FriendshipJpaEntity {
 
     @Id
@@ -26,41 +33,5 @@ public class FriendshipJpaEntity {
     private LocalDateTime createdAt;
 
     public FriendshipJpaEntity() {
-    }
-
-    public Long getId() {
-        return id;
-    }
-
-    public UUID getRequesterId() {
-        return requesterId;
-    }
-
-    public void setRequesterId(UUID requesterId) {
-        this.requesterId = requesterId;
-    }
-
-    public UUID getAddresseeId() {
-        return addresseeId;
-    }
-
-    public void setAddresseeId(UUID addresseeId) {
-        this.addresseeId = addresseeId;
-    }
-
-    public String getStatus() {
-        return status;
-    }
-
-    public void setStatus(String status) {
-        this.status = status;
-    }
-
-    public LocalDateTime getCreatedAt() {
-        return createdAt;
-    }
-
-    public void setCreatedAt(LocalDateTime createdAt) {
-        this.createdAt = createdAt;
     }
 }

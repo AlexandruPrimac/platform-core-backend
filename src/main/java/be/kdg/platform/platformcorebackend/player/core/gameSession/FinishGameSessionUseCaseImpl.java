@@ -14,10 +14,19 @@ import org.springframework.stereotype.Service;
 
 import java.util.UUID;
 
+/**
+ * Use case implementation for finishing a game session.
+ * <p>
+ * Records the game outcome, updates session status, and publishes
+ * an event for stats tracking and achievement processing.
+ */
 @Service
 @RequiredArgsConstructor
 public class FinishGameSessionUseCaseImpl implements FinishGameSessionUseCase {
 
+    /**
+     * Ports
+     */
     private final LoadGameSessionPort loadPort;
     private final UpdateGameSessionPort updatePort;
     private final ApplicationEventPublisher eventPublisher;

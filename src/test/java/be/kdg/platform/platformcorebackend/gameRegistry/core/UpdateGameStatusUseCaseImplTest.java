@@ -1,12 +1,13 @@
 package be.kdg.platform.platformcorebackend.gameRegistry.core;
 
 import be.kdg.platform.platformcorebackend.common.events.SpringDomainEventPublisher;
+import be.kdg.platform.platformcorebackend.gameRegistry.core.games.UpdateGameStatusUseCaseImpl;
 import be.kdg.platform.platformcorebackend.gameRegistry.domain.aggregate.Game;
 import be.kdg.platform.platformcorebackend.gameRegistry.domain.enums.GameStatus;
 import be.kdg.platform.platformcorebackend.gameRegistry.domain.valueObjects.DeveloperId;
 import be.kdg.platform.platformcorebackend.gameRegistry.domain.valueObjects.GameId;
-import be.kdg.platform.platformcorebackend.gameRegistry.port.in.UpdateGameStatusCommand;
-import be.kdg.platform.platformcorebackend.gameRegistry.port.out.GameRegistryPort;
+import be.kdg.platform.platformcorebackend.gameRegistry.port.in.game.update.UpdateGameStatusCommand;
+import be.kdg.platform.platformcorebackend.gameRegistry.port.out.game.LoadGameRegistryPort;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
@@ -27,7 +28,7 @@ import static org.mockito.Mockito.when;
 class UpdateGameStatusUseCaseImplTest {
 
     @Mock
-    private GameRegistryPort gameRegistryPort;
+    private LoadGameRegistryPort gameRegistryPort;
 
     @Mock
     private SpringDomainEventPublisher eventPublisher;
@@ -58,7 +59,9 @@ class UpdateGameStatusUseCaseImplTest {
                 BigDecimal.TEN,
                 GameStatus.ACTIVE,
                 "in",
-                "out"
+                "out",
+                false,
+                "http://localhost:8080"
         );
 
         when(gameRegistryPort.loadById(gameId)).thenReturn(Optional.of(mockGame));

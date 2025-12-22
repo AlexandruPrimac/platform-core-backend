@@ -15,18 +15,21 @@ public class BasketItem {
     private final GameId gameId;
     private final String name;
     private final BigDecimal price;
+    private final String iconUrl;
 
     /**
      * Creates a new basket item instance.
      *
-     * @param gameId the unique game identifier
-     * @param name the display name of the game
-     * @param price the unit price of the game
+     * @param gameId  the unique game identifier
+     * @param name    the display name of the game
+     * @param price   the unit price of the game
+     * @param iconUrl the game icon/picture
      */
-    public BasketItem(GameId gameId, String name, BigDecimal price) {
+    public BasketItem(GameId gameId, String name, BigDecimal price, String iconUrl) {
         this.gameId = gameId;
         this.name = name;
         this.price = price;
+        this.iconUrl = iconUrl;
     }
 
     /**
@@ -37,7 +40,7 @@ public class BasketItem {
      * @param price the unit price
      * @return a new {@link BasketItem} instance
      */
-    public static BasketItem create(GameId gameId, String name, BigDecimal price) {
-        return new BasketItem(gameId, name, price);
+    public static BasketItem create(GameId gameId, String name, BigDecimal price, String iconUrl) {
+        return new BasketItem(gameId, name, price, iconUrl);
     }
 }

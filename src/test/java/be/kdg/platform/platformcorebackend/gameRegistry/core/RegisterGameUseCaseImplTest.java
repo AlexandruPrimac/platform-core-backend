@@ -1,9 +1,10 @@
 package be.kdg.platform.platformcorebackend.gameRegistry.core;
 
+import be.kdg.platform.platformcorebackend.gameRegistry.core.games.RegisterGameUseCaseImpl;
 import be.kdg.platform.platformcorebackend.gameRegistry.domain.aggregate.Game;
 import be.kdg.platform.platformcorebackend.gameRegistry.domain.enums.GameStatus;
-import be.kdg.platform.platformcorebackend.gameRegistry.port.in.RegisterGameCommand;
-import be.kdg.platform.platformcorebackend.gameRegistry.port.out.GameRegistryPort;
+import be.kdg.platform.platformcorebackend.gameRegistry.port.in.game.register.RegisterGameCommand;
+import be.kdg.platform.platformcorebackend.gameRegistry.port.out.game.LoadGameRegistryPort;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
@@ -23,7 +24,7 @@ import static org.mockito.Mockito.when;
 class RegisterGameUseCaseImplTest {
 
     @Mock
-    private GameRegistryPort gameRegistryPort;
+    private LoadGameRegistryPort gameRegistryPort;
 
     @InjectMocks
     private RegisterGameUseCaseImpl registerGameUseCase;
@@ -41,7 +42,9 @@ class RegisterGameUseCaseImplTest {
                 "http://icon.png",
                 BigDecimal.TEN,
                 "game.connect4.in",
-                "game.connect4.out"
+                "game.connect4.out",
+                false,
+                "http://localhost:8080"
         );
 
         // Mock the save to return the same game object passed to it

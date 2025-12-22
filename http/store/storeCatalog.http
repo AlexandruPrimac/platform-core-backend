@@ -1,12 +1,11 @@
-
 ### Get all games from catalog
-GET http://localhost:8080/api/store/games
+GET http://localhost:6969/api/store/games
 Accept: application/json
 
 ### Get specific game by ID
-GET http://localhost:8080/api/store/games/22222222-2222-2222-2222-222222222222
+GET http://localhost:6969/api/store/games/22222222-2222-2222-2222-222222222222
 Accept: application/json
 
 ### Get non-existent game (should return 404)
-GET http://localhost:8080/api/store/games/99999999-9999-9999-9999-999999999999
+GET http://localhost:6969/api/store/games/99999999-9999-9999-9999-999999999999
 Accept: application/json

@@ -21,29 +21,10 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public class StoreCatalogJpaAdapter implements LoadStoreCatalogPort {
 
+    private static final String CLASS_NAME = StoreCatalogJpaAdapter.class.getSimpleName();
+
     /// Repositories
     private final StoreCatalogJpaRepository jpaRepository;
-
-    /**
-     * Loads all catalog entries from persistence.
-     *
-     * @return list of all {@link StoreCatalogEntry} items
-     */
-    @Override
-    public List<StoreCatalogEntry> findAll() {
-        log.info("Loading all store catalog entries");
-
-        List<StoreCatalogEntry> entries = jpaRepository.findAll()
-                .stream()
-                .map(entity -> {
-                    log.debug("Converting StoreCatalogJpaEntity {} to domain object", entity.getGameId());
-                    return toDomain(entity);
-                })
-                .toList();
-
-        log.info("Loaded {} catalog entries", entries.size());
-        return entries;
-    }
 
     /**
      * Loads a single catalog entry by its game ID.
@@ -53,11 +34,11 @@ public class StoreCatalogJpaAdapter implements LoadStoreCatalogPort {
      */
     @Override
     public Optional<StoreCatalogEntry> findById(GameId id) {
-        log.info("Looking up catalog entry for game {}", id);
+        log.info("[{}] Looking up catalog entry for game {}",CLASS_NAME, id);
 
         return jpaRepository.findById(id.id())
                 .map(entity -> {
-                    log.debug("Catalog entry found for game {}, converting to domain model", id);
+                    log.debug("[{}] Catalog entry found for game {}, converting to domain model",CLASS_NAME, id);
                     return toDomain(entity);
                 });
     }
@@ -66,7 +47,7 @@ public class StoreCatalogJpaAdapter implements LoadStoreCatalogPort {
      */
     @Override
     public List<StoreCatalogEntry> findAllActive() {
-        log.info("Loading ACTIVE store catalog entries");
+        log.info("[{}] Loading ACTIVE store catalog entries", CLASS_NAME);
 
         List<StoreCatalogEntry> entries = jpaRepository.findByActiveTrue()
                 .stream()
@@ -77,7 +58,7 @@ public class StoreCatalogJpaAdapter implements LoadStoreCatalogPort {
                 })
                 .toList();
 
-        log.info("Loaded {} ACTIVE catalog entries", entries.size());
+        log.info("[{}] Loaded {} ACTIVE catalog entries", CLASS_NAME, entries.size());
         return entries;
     }
 

@@ -15,6 +15,12 @@ import org.springframework.web.reactive.function.client.WebClient;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Adapter implementation for Keycloak Admin REST API operations.
+ * <p>
+ * Manages user realm roles by interacting with Keycloak using the Admin API.
+ * Authenticates using client credentials and performs role management operations.
+ */
 @Slf4j
 @Component
 @RequiredArgsConstructor

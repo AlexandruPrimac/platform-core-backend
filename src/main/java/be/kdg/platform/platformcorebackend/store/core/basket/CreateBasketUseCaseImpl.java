@@ -17,6 +17,8 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 public class CreateBasketUseCaseImpl implements CreateBasketUseCase {
 
+    private static final String CLASS_NAME = CreateBasketUseCaseImpl.class.getSimpleName();
+
     /// Ports
     private final CreateBasketPort createBasketPort;
 
@@ -27,18 +29,19 @@ public class CreateBasketUseCaseImpl implements CreateBasketUseCase {
      */
     @Override
     public Basket handle() {
-        log.info("Starting basket creation process");
+        log.info("[{}] Starting basket creation process", CLASS_NAME);
 
         BasketId basketId = BasketId.create();
-        log.debug("Generated new BasketId: {}", basketId);
+        log.debug("[{}] Generated new BasketId: {}", CLASS_NAME, basketId);
 
         Basket basket = new Basket(basketId);
-        log.debug("Basket instance created (status: {}, items: {})",
+        log.debug("[{}] Basket instance created (status: {}, items: {})",
+                CLASS_NAME,
                 basket.getStatus(),
                 basket.getItems().size());
 
         createBasketPort.create(basket);
-        log.info("Basket {} persisted successfully", basketId);
+        log.info("[{}] Basket {} persisted successfully", CLASS_NAME, basketId);
 
         return basket;
     }

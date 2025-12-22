@@ -10,6 +10,9 @@ import lombok.Setter;
 
 import java.math.BigDecimal;
 import java.util.UUID;
+/**
+ * JPA entity for store catalog.
+ */
 
 @Entity
 @Table(name = "store_catalog", schema = "platform_core_store")

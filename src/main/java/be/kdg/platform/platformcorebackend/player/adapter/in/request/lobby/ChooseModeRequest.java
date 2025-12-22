@@ -1,9 +1,11 @@
 package be.kdg.platform.platformcorebackend.player.adapter.in.request.lobby;
 
-import be.kdg.platform.platformcorebackend.player.domain.enums.LobbyMode;
+import be.kdg.platform.platformcorebackend.player.domain.enums.lobby.LobbyMode;
 
-import java.util.UUID;
-
+/**
+ * Request DTO for choose mode operations.
+ */
 public record ChooseModeRequest(
         LobbyMode mode
-) {}
+) {
+}

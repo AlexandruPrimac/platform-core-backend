@@ -1,8 +1,8 @@
 package be.kdg.platform.platformcorebackend.player.adapter.out.lobby;
 
 import be.kdg.platform.platformcorebackend.player.domain.enums.AIDifficulty;
-import be.kdg.platform.platformcorebackend.player.domain.enums.LobbyMode;
-import be.kdg.platform.platformcorebackend.player.domain.enums.LobbyStatus;
+import be.kdg.platform.platformcorebackend.player.domain.enums.lobby.LobbyMode;
+import be.kdg.platform.platformcorebackend.player.domain.enums.lobby.LobbyStatus;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -10,6 +10,9 @@ import lombok.Setter;
 import java.time.Instant;
 import java.util.UUID;
 
+/**
+ * JPA entity for lobby.
+ */
 @Entity
 @Table(name = "lobbies", schema = "platform_core_player")
 @Getter

@@ -1,25 +1,36 @@
 package be.kdg.platform.platformcorebackend.player.core.achievement;
 
 import be.kdg.platform.platformcorebackend.common.domain.exceptions.DomainException;
-import be.kdg.platform.platformcorebackend.player.domain.aggregate.AchievementCatalog;
+import be.kdg.platform.platformcorebackend.player.domain.valueObjects.game.AchievementCatalog;
 import be.kdg.platform.platformcorebackend.player.domain.aggregate.PlayerAchievement;
 import be.kdg.platform.platformcorebackend.player.domain.enums.AchievementType;
 import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.GameId;
 import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.PlayerId;
 import be.kdg.platform.platformcorebackend.player.port.in.achievement.UnlockAchievementUseCase;
-import be.kdg.platform.platformcorebackend.player.port.out.achievement.CreatePlayerAchievementPort;
-import be.kdg.platform.platformcorebackend.player.port.out.achievement.LoadAchievementCatalogPort;
-import be.kdg.platform.platformcorebackend.player.port.out.achievement.LoadPlayerAchievementPort;
-import be.kdg.platform.platformcorebackend.player.port.out.achievement.UpdatePlayerAchievementPort;
+import be.kdg.platform.platformcorebackend.player.port.out.achievement.player.CreatePlayerAchievementPort;
+import be.kdg.platform.platformcorebackend.player.port.out.achievement.catalog.LoadAchievementCatalogPort;
+import be.kdg.platform.platformcorebackend.player.port.out.achievement.player.LoadPlayerAchievementPort;
+import be.kdg.platform.platformcorebackend.player.port.out.achievement.player.UpdatePlayerAchievementPort;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
+/**
+ * Use case implementation for unlocking binary achievements for players.
+ * <p>
+ * Validates achievement type and player progress, then marks the achievement
+ * as unlocked in the player's achievement records.
+ */
 @Service
 @RequiredArgsConstructor
 @Slf4j
 public class UnlockAchievementUseCaseImpl implements UnlockAchievementUseCase {
 
+    private static final String CLASS_NAME = UnlockAchievementUseCaseImpl.class.getSimpleName();
+
+    /**
+     * Ports
+     */
     private final LoadAchievementCatalogPort loadAchievementCatalogPort;
     private final LoadPlayerAchievementPort loadPlayerAchievementPort;
     private final CreatePlayerAchievementPort createPlayerAchievementPort;
@@ -27,8 +38,8 @@ public class UnlockAchievementUseCaseImpl implements UnlockAchievementUseCase {
 
     @Override
     public void unlockAchievement(GameId gameId, String achievementKey, PlayerId playerId) {
-        log.info("Unlocking achievement: gameId={}, achievementKey={}, playerId={}",
-                gameId.id(), achievementKey, playerId.id());
+        log.info("[{}] Unlocking achievement: gameId={}, achievementKey={}, playerId={}",
+                CLASS_NAME, gameId.id(), achievementKey, playerId.id());
 
         AchievementCatalog catalog = loadAchievementCatalogPort.loadAchievement(gameId, achievementKey)
                 .orElseThrow(() -> new DomainException(
@@ -49,14 +60,14 @@ public class UnlockAchievementUseCaseImpl implements UnlockAchievementUseCase {
         playerAchievement.unlock();
 
         if (wasUnlocked) {
-            log.debug("Achievement was already unlocked: {}", achievementKey);
+            log.debug("[{}] Achievement was already unlocked: {}", CLASS_NAME, achievementKey);
         } else {
             if (playerAchievement.getCompletedAt() != null && !wasUnlocked) {
                 createPlayerAchievementPort.create(playerAchievement);
-                log.info("Achievement unlocked successfully: {}", achievementKey);
+                log.info("[{}] Achievement unlocked successfully: {}", CLASS_NAME, achievementKey);
             } else {
                 updatePlayerAchievementPort.update(playerAchievement);
-                log.info("Achievement updated successfully: {}", achievementKey);
+                log.info("[{}] Achievement updated successfully: {}", CLASS_NAME, achievementKey);
             }
         }
     }

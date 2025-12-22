@@ -1,10 +1,13 @@
 package be.kdg.platform.platformcorebackend.player.port.in.gameStats;
 
-import be.kdg.platform.platformcorebackend.player.domain.aggregate.PlayerGameStats;
+import be.kdg.platform.platformcorebackend.player.domain.valueObjects.player.PlayerGameStats;
 import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.PlayerId;
 
 import java.util.List;
 
+/**
+ * Use case interface for get player game stats use operations.
+ */
 public interface GetPlayerGameStatsUseCase {
 
     /**

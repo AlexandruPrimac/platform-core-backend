@@ -11,6 +11,9 @@ import org.hibernate.type.SqlTypes;
 import java.time.Instant;
 import java.util.UUID;
 
+/**
+ * JPA entity for game session.
+ */
 @Getter
 @Setter
 @Entity

@@ -3,10 +3,9 @@ package be.kdg.platform.platformcorebackend.common.events;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Component;
 
-import java.util.List;
-
 /**
  * Spring implementation of DomainEventPublisher that integrates with Spring Modulith.
+ * <p>
  * Uses Spring's ApplicationEventPublisher to publish events which are then
  * automatically handled by Spring Modulith for cross-module communication.
  */
@@ -17,11 +16,6 @@ public class SpringDomainEventPublisher implements DomainEventPublisher {
 
     public SpringDomainEventPublisher(ApplicationEventPublisher applicationEventPublisher) {
         this.applicationEventPublisher = applicationEventPublisher;
-    }
-
-    @Override
-    public void publishAll(List<? extends DomainEvent> events) {
-        events.forEach(applicationEventPublisher::publishEvent);
     }
 
     /**

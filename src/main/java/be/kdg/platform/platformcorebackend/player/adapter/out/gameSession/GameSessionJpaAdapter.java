@@ -11,12 +11,12 @@ import org.springframework.stereotype.Repository;
 
 import java.util.Optional;
 
+/**
+ * Adapter for game session jpa persistence.
+ */
 @Repository
 @RequiredArgsConstructor
-public class GameSessionJpaAdapter implements
-        LoadGameSessionPort,
-        CreateGameSessionPort,
-        UpdateGameSessionPort {
+public class GameSessionJpaAdapter implements LoadGameSessionPort, CreateGameSessionPort, UpdateGameSessionPort {
 
     private final GameSessionJpaRepository jpaRepository;
     private final GameSessionMapper mapper;

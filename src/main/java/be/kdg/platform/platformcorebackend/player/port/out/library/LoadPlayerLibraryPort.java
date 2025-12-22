@@ -5,6 +5,9 @@ import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.Player
 
 import java.util.Optional;
 
+/**
+ * Port interface for load player library operations.
+ */
 public interface LoadPlayerLibraryPort {
     Optional<PlayerGameLibrary> loadLibrary(PlayerId playerId);
 }

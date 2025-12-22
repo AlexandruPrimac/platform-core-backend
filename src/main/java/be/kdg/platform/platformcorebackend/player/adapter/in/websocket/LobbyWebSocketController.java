@@ -2,15 +2,13 @@ package be.kdg.platform.platformcorebackend.player.adapter.in.websocket;
 
 import be.kdg.platform.platformcorebackend.player.adapter.out.lobby.LobbySocketPublisher;
 import be.kdg.platform.platformcorebackend.player.domain.aggregate.Lobby;
-import be.kdg.platform.platformcorebackend.player.domain.enums.LobbyMode;
+import be.kdg.platform.platformcorebackend.player.domain.enums.lobby.LobbyMode;
 import be.kdg.platform.platformcorebackend.player.adapter.out.lobby.dto.LobbyEvent;
-import be.kdg.platform.platformcorebackend.player.domain.enums.LobbyStatus;
-import be.kdg.platform.platformcorebackend.player.domain.enums.gameSession.GameSessionMode;
-import be.kdg.platform.platformcorebackend.player.domain.valueObjects.CreateGameSessionResult;
+import be.kdg.platform.platformcorebackend.player.domain.valueObjects.gameSession.CreateGameSessionResult;
 import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.LobbyId;
 import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.PlayerId;
-import be.kdg.platform.platformcorebackend.player.port.in.gameSession.CreateGameSessionCommand;
-import be.kdg.platform.platformcorebackend.player.port.in.gameSession.CreateGameSessionUseCase;
+import be.kdg.platform.platformcorebackend.player.port.in.gameSession.createGameSession.CreateGameSessionCommand;
+import be.kdg.platform.platformcorebackend.player.port.in.gameSession.createGameSession.CreateGameSessionUseCase;
 import be.kdg.platform.platformcorebackend.player.port.in.lobby.ChooseAIDifficultyUseCase;
 import be.kdg.platform.platformcorebackend.player.port.in.lobby.ChooseLobbyModeUseCase;
 import be.kdg.platform.platformcorebackend.player.port.in.lobby.GetLobbyUseCase;
@@ -22,7 +20,6 @@ import org.springframework.messaging.handler.annotation.MessageMapping;
 import org.springframework.stereotype.Controller;
 
 import java.security.Principal;
-import java.util.UUID;
 
 /**
  * Handles inbound WebSocket commands for lobbies.
@@ -57,7 +54,7 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class LobbyWebSocketController {
 
-    public static final String CLASS_NAME = LobbyWebSocketController.class.getName();
+    private static final String CLASS_NAME = LobbyWebSocketController.class.getSimpleName();
 
     private final ChooseLobbyModeUseCase chooseLobbyModeUseCase;
     private final ChooseAIDifficultyUseCase chooseAIDifficultyUseCase;

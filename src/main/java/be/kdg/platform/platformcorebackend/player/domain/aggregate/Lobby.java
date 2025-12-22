@@ -1,10 +1,9 @@
 package be.kdg.platform.platformcorebackend.player.domain.aggregate;
 
 import be.kdg.platform.platformcorebackend.player.domain.enums.AIDifficulty;
-import be.kdg.platform.platformcorebackend.player.domain.enums.LobbyMode;
-import be.kdg.platform.platformcorebackend.player.domain.enums.LobbyStatus;
+import be.kdg.platform.platformcorebackend.player.domain.enums.lobby.LobbyMode;
+import be.kdg.platform.platformcorebackend.player.domain.enums.lobby.LobbyStatus;
 import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.GameId;
-import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.GameMatchId;
 import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.LobbyId;
 import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.PlayerId;
 import lombok.Getter;
@@ -14,9 +13,19 @@ import java.security.SecureRandom;
 import java.time.Instant;
 import java.util.UUID;
 
+/**
+ * Domain class for lobby.
+ * <p>
+ * Manages players gathering before a game starts
+ * <p>
+ * Has its own lifecycle independent from GameSession
+ * <p>
+ * Controls membership and lobby state
+ */
 @Slf4j
 @Getter
 public class Lobby {
+
 
     private static final String CLASS_NAME = Lobby.class.getSimpleName();
 

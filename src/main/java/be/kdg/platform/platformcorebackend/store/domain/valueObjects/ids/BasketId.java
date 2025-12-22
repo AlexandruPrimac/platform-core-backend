@@ -3,6 +3,9 @@ package be.kdg.platform.platformcorebackend.store.domain.valueObjects.ids;
 import java.util.Objects;
 import java.util.UUID;
 
+/**
+ * Value object representing a basket identifier.
+ */
 public record BasketId(UUID id) {
 
     public BasketId {

@@ -18,14 +18,16 @@ import java.util.List;
 @RequiredArgsConstructor
 public class GetAllGamesUseCaseImpl implements GetAllGamesUseCase {
 
+    private static final String CLASS_NAME = GetAllGamesUseCaseImpl.class.getSimpleName();
+
     /// Ports
     private final LoadStoreCatalogPort loadStoreCatalogPort;
 
     @Override
     public List<StoreCatalogEntry> handle() {
-        log.info("Fetching all games from store catalog");
+        log.info("[{}] Fetching all games from store catalog", CLASS_NAME);
         List<StoreCatalogEntry> games = loadStoreCatalogPort.findAllActive();
-        log.info("Found {} games in catalog", games.size());
+        log.info("[{}] Found {} games in catalog", CLASS_NAME, games.size());
         return games;
     }
 }

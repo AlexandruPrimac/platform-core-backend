@@ -1,6 +1,6 @@
 package be.kdg.platform.platformcorebackend.player.domain.events;
 
-import be.kdg.platform.platformcorebackend.player.domain.valueObjects.GameSessionPlayer;
+import be.kdg.platform.platformcorebackend.player.domain.valueObjects.gameSession.GameSessionPlayer;
 import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.GameId;
 import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.GameMatchId;
 import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.PlayerId;

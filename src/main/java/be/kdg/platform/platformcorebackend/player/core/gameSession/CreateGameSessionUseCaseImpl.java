@@ -4,18 +4,19 @@ import be.kdg.platform.platformcorebackend.player.adapter.out.lobby.dto.LobbyEve
 import be.kdg.platform.platformcorebackend.player.domain.aggregate.*;
 import be.kdg.platform.platformcorebackend.player.domain.enums.AIDifficulty;
 import be.kdg.platform.platformcorebackend.player.domain.enums.GameMessageType;
-import be.kdg.platform.platformcorebackend.player.domain.enums.LobbyStatus;
+import be.kdg.platform.platformcorebackend.player.domain.enums.lobby.LobbyStatus;
 import be.kdg.platform.platformcorebackend.player.domain.enums.gameSession.GameSessionMode;
 import be.kdg.platform.platformcorebackend.player.domain.enums.gameSession.GameSessionPlayerType;
 import be.kdg.platform.platformcorebackend.player.domain.enums.gameSession.GameSessionSide;
-import be.kdg.platform.platformcorebackend.player.domain.valueObjects.CreateGameSessionResult;
-import be.kdg.platform.platformcorebackend.player.domain.valueObjects.GameSessionPlayer;
+import be.kdg.platform.platformcorebackend.player.domain.valueObjects.gameSession.CreateGameSessionResult;
+import be.kdg.platform.platformcorebackend.player.domain.valueObjects.game.GameMessage;
+import be.kdg.platform.platformcorebackend.player.domain.valueObjects.gameSession.GameSessionPlayer;
+import be.kdg.platform.platformcorebackend.player.domain.valueObjects.player.PlayerGameStats;
 import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.GameId;
 import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.GameMatchId;
-import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.LobbyId;
 import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.PlayerId;
-import be.kdg.platform.platformcorebackend.player.port.in.gameSession.CreateGameSessionCommand;
-import be.kdg.platform.platformcorebackend.player.port.in.gameSession.CreateGameSessionUseCase;
+import be.kdg.platform.platformcorebackend.player.port.in.gameSession.createGameSession.CreateGameSessionCommand;
+import be.kdg.platform.platformcorebackend.player.port.in.gameSession.createGameSession.CreateGameSessionUseCase;
 import be.kdg.platform.platformcorebackend.player.port.out.gameSession.CreateGameSessionPort;
 import be.kdg.platform.platformcorebackend.player.port.out.gameSession.UpdateGameSessionPort;
 import be.kdg.platform.platformcorebackend.player.port.out.gameStats.LoadPlayerGameStatsPort;
@@ -46,6 +47,9 @@ public class CreateGameSessionUseCaseImpl implements CreateGameSessionUseCase {
 
     private static final String CLASS_NAME = CreateGameSessionUseCaseImpl.class.getSimpleName();
 
+    /**
+     * Ports
+     */
     private final CreateGameSessionPort createGameSessionPort;
     private final UpdateGameSessionPort updateGameSessionPort;
     private final GameMessagePublisher gameMessagePublisher;

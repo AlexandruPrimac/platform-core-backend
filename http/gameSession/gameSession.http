@@ -3,7 +3,7 @@
 @playerId2 = 11111111-1111-1111-1111-111111111111
 @gameId = 11111111-1111-1111-1111-111111111111
 
-POST http://localhost:8080/api/game-sessions
+POST http://localhost:6969/api/game-sessions
 Content-Type: application/json
 Authorization: Bearer {{accessToken}}
 
@@ -19,7 +19,7 @@ Authorization: Bearer {{accessToken}}
 @gameSession = 1116ee22-deef-46dd-9a66-4fcd595c04d2
 
 ### Test Game Session Finish Callback
-POST http://localhost:8080/api/game-sessions/{{gameSession}}/finish
+POST http://localhost:6969/api/game-sessions/{{gameSession}}/finish
 Content-Type: application/json
 
 {

@@ -3,8 +3,8 @@ package be.kdg.platform.platformcorebackend.player.domain.aggregate;
 import be.kdg.platform.platformcorebackend.common.domain.exceptions.DomainException;
 import be.kdg.platform.platformcorebackend.player.domain.enums.gameSession.GameSessionMode;
 import be.kdg.platform.platformcorebackend.player.domain.enums.gameSession.GameSessionState;
-import be.kdg.platform.platformcorebackend.player.domain.valueObjects.GameSessionPlayer;
-import be.kdg.platform.platformcorebackend.player.domain.valueObjects.GameSessionResult;
+import be.kdg.platform.platformcorebackend.player.domain.valueObjects.gameSession.GameSessionPlayer;
+import be.kdg.platform.platformcorebackend.player.domain.valueObjects.gameSession.GameSessionResult;
 import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.GameId;
 import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.GameMatchId;
 import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.PlayerId;
@@ -15,11 +15,20 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Domain class for game session.
+ * <p>
+ * Represents a single match/session
+ * <p>
+ * Has its own lifecycle and identity
+ * <p>
+ * Contains session-specific logic, results, and players
+ */
 @Slf4j
 @Getter
 public class GameSession {
 
-    public static final String CLASS_NAME = GameSession.class.getName();
+    private static final String CLASS_NAME = GameSession.class.getSimpleName();
 
     private final GameMatchId gameMatchId;
     private final GameId gameId;
@@ -128,9 +137,23 @@ public class GameSession {
     }
 
 
-    public boolean isCreated() { return state == GameSessionState.CREATED; }
-    public boolean isStarted() { return state == GameSessionState.STARTED; }
-    public boolean isReady() { return state == GameSessionState.GAME_READY; }
-    public boolean isFinished() { return state == GameSessionState.FINISHED; }
-    public boolean isFailed() { return state == GameSessionState.FAILED; }
+    public boolean isCreated() {
+        return state == GameSessionState.CREATED;
+    }
+
+    public boolean isStarted() {
+        return state == GameSessionState.STARTED;
+    }
+
+    public boolean isReady() {
+        return state == GameSessionState.GAME_READY;
+    }
+
+    public boolean isFinished() {
+        return state == GameSessionState.FINISHED;
+    }
+
+    public boolean isFailed() {
+        return state == GameSessionState.FAILED;
+    }
 }

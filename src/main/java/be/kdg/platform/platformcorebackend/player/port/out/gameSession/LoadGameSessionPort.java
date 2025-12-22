@@ -6,6 +6,9 @@ import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.GameMa
 import java.util.Optional;
 import java.util.UUID;
 
+/**
+ * Port interface for load game session operations.
+ */
 public interface LoadGameSessionPort {
     Optional<GameSession> loadById(GameMatchId matchId);
 }

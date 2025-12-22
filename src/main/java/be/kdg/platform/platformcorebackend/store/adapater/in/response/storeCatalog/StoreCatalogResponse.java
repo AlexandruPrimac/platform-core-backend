@@ -2,6 +2,9 @@ package be.kdg.platform.platformcorebackend.store.adapater.in.response.storeCata
 
 import java.math.BigDecimal;
 
+/**
+ * Response DTO representing a game in the store catalog.
+ */
 public record StoreCatalogResponse(
         String id,
         String developerId,

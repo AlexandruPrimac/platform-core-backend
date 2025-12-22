@@ -1,0 +1,91 @@
+### Chess Game Integration Testing
+### This file contains HTTP requests to test the chess game ACL integration
+
+### Variables
+@platformBaseUrl = http://localhost:6969
+@chessBaseUrl = http://localhost:8080
+@chessGameId = 8496c496-a884-48ed-9bb3-7c3aa50fb8ca
+@registrationId = {{chessGameId}}
+@chessMatchId = b5831f42-9b1b-4c76-88ed-2700712047ac
+@jwt = eyJhbGciOiJSUzI1NiIsInR5cCIgOiAiSldUIiwia2lkIiA6ICJZcWlkcW9BZEo5Y3lxb1g2azZWTmJTOHdza1d2T2UwTmhsTTFNNldaLTBvIn0.eyJleHAiOjE3NjYwNjIxMTUsImlhdCI6MTc2NjA2MTgxNSwianRpIjoib25ydHJvOjExMWI1YjkyLTZlZTktMGQwMi1hMWZhLTE5YjIyZmIwMzhmYiIsImlzcyI6Imh0dHA6Ly9sb2NhbGhvc3Q6ODE4MC9yZWFsbXMvcGxhdGZvcm0tY29yZSIsInN1YiI6IjE2OTRmYzY1LWI0ZWEtNGVhNy04ZTVhLTY1ZDRkYmI4ZGIyOCIsInR5cCI6IkJlYXJlciIsImF6cCI6ImJhY2tlbmQtY2xpZW50Iiwic2lkIjoiZjA1ZTY3YTctMWZiMS00Mjk1LWJkOTAtMDk1OTE5NmMyMThhIiwiYWNyIjoiMSIsImFsbG93ZWQtb3JpZ2lucyI6WyJodHRwOi8vbG9jYWxob3N0OjgwODAiXSwicmVhbG1fYWNjZXNzIjp7InJvbGVzIjpbImRldmVsb3BlciJdfSwic2NvcGUiOiJlbWFpbCBwcm9maWxlIiwiZW1haWxfdmVyaWZpZWQiOmZhbHNlLCJuYW1lIjoiZGV2IGRldiIsInByZWZlcnJlZF91c2VybmFtZSI6ImRldkBleGFtcGxlLmNvbSIsImdpdmVuX25hbWUiOiJkZXYiLCJmYW1pbHlfbmFtZSI6ImRldiIsImVtYWlsIjoiZGV2QGV4YW1wbGUuY29tIn0.lzLq83JVQJqfJYiNzhQX4PeyDR56pdHy-zJoNpP9eQsMjKCro5xiufA4t8N5hoNvC6uHPv8KMVwSzMDTj6EoRvJbQeXhWeEDLFn73tucxHDCEJ1ax6XENMu0r_gQt06r0Xu8RT4NwNDLJ0rLApv0eM24qDfMtBu1-iEcQh8RRLHhETXEFTWwiqQKAxsDjThPt9PD8aph3wo8S6VKIINfIv9cctefR7l7pI2KSEnVc_Ek5ciZu3Y7CFgap60qJ4lAo_ZDhM6exInIdpL8naTIH7BJ5DCgS8pAIyGB7KkCVSwzO3u_9GJ_nHzdRglLAHogM4uQVwNFcWc8kTB965fQAQ
+
+### ===========================================
+### PREREQUISITE: Pre-Register Chess Game (ONE-TIME SETUP)
+### ===========================================
+
+### IMPORTANT: The chess game is hardcoded with UUID: 8496c496-a884-48ed-9bb3-7c3aa50fb8ca
+###
+### The platform AUTO-GENERATES game IDs, so you CANNOT register via API with a specific UUID.
+### You must run the SQL script FIRST: chess-game-setup.sql
+### This manually inserts the chess game with the correct UUID.
+###
+### Replace YOUR_DEVELOPER_UUID_HERE in the SQL with your developer UUID from the JWT (sub claim):
+### Developer UUID: 1694fc65-b4ea-4ea7-8e5a-65d4dbb8db28 (from your JWT)
+
+### ===========================================
+### STEP 1: Verify Chess Game Exists in Platform
+### ===========================================
+
+### Check if chess game is pre-registered (requires admin role or use /active endpoint)
+GET {{platformBaseUrl}}/api/game-registry/games
+Authorization: Bearer {{jwt}}
+
+### OR check active games (public endpoint)
+# GET {{platformBaseUrl}}/api/game-registry/active
+
+### Expected: You should see a game with:
+### - ID: 8496c496-a884-48ed-9bb3-7c3aa50fb8ca
+### - Name: Chess Game
+### - Status: ACTIVE
+
+### ===========================================
+### STEP 2: Trigger Chess Game Registration
+### ===========================================
+
+### Trigger chess game to register with platform and send achievements
+### This will cause chess to send game.registered message with achievement definitions
+POST {{chessBaseUrl}}/api/platform/register/{{registrationId}}
+Content-Type: application/json
+
+{
+  "frontendUrl": "http://localhost:3333"
+}
+
+### ===========================================
+### Create a Chess Game (Test game.created)
+### ===========================================
+
+### Create a new chess game
+### Chess backend requires player UUIDs AND names in the request body
+### This will trigger game.created message → ACL translates to GAME_READY
+POST {{chessBaseUrl}}/api/games/{{chessMatchId}}
+Content-Type: application/json
+
+{
+  "whitePlayerId": "d1b23809-7247-4de7-bd53-909d8f0641f9",
+  "whitePlayerName": "Tanguy",
+  "blackPlayerId": "52046061-008a-45b8-8e2e-72c85a5aab1e",
+  "blackPlayerName": "Thomas"
+}
+
+### ===========================================
+### Update Player Names (Test game.player.names.updated)
+### ===========================================
+
+### Update player names in the chess game
+PUT {{chessBaseUrl}}/api/games/{{chessMatchId}}
+Content-Type: application/json
+
+{
+  "whitePlayerName": "Alice",
+  "blackPlayerName": "Bob"
+}
+
+### End game in checkmate
+PATCH {{chessBaseUrl}}/api/games/{{chessMatchId}}/mate
+Content-Type: application/json
+
+### OR end game in draw
+PATCH {{chessBaseUrl}}/api/games/{{chessMatchId}}/draw
+Content-Type: application/json
+

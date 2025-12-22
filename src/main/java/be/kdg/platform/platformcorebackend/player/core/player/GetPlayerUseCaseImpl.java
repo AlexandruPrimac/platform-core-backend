@@ -12,22 +12,30 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.UUID;
 
+/**
+ * Use case implementation for retrieving a player by their ID.
+ */
 @Slf4j
 @Service
 @RequiredArgsConstructor
 public class GetPlayerUseCaseImpl implements GetPlayerUseCase {
 
+    private static final String CLASS_NAME = GetPlayerUseCaseImpl.class.getSimpleName();
+
+    /**
+     * Ports
+     */
     private final LoadPlayerPort loadPlayerPort;
 
     @Override
     @Transactional
     public Player getPlayerById(UUID playerId) {
-        log.debug("[GetPlayerByIdUseCase] Fetching player with ID: {}", playerId);
+        log.debug("[{}] Fetching player with ID: {}", CLASS_NAME, playerId);
 
         Player player = loadPlayerPort.findById(new PlayerId(playerId))
                 .orElseThrow(() -> new PlayerNotFoundException(playerId.toString()));
 
-        log.debug("[GetPlayerByIdUseCase] Successfully retrieved player {}", playerId);
+        log.debug("[{}] Successfully retrieved player {}", CLASS_NAME, playerId);
         return player;
     }
 }

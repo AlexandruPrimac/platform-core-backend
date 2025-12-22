@@ -32,7 +32,7 @@ import org.springframework.web.socket.config.annotation.WebSocketMessageBrokerCo
  * Example client connection:
  * </p>
  * <pre>{@code
- * const socket = new SockJS('http://localhost:8080/ws');
+ * const socket = new SockJS('http://localhost:6969/ws');
  * const stompClient = Stomp.over(socket);
  * stompClient.connect(headers, () => {
  *   stompClient.subscribe('/topic/lobbies/123', callback);
@@ -44,8 +44,6 @@ import org.springframework.web.socket.config.annotation.WebSocketMessageBrokerCo
 @EnableWebSocketMessageBroker
 @RequiredArgsConstructor
 public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
-
-    public static final String CLASS_NAME = WebSocketConfig.class.getName();
 
     private final JwtStompChannelInterceptor jwtStompChannelInterceptor;
 

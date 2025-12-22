@@ -10,7 +10,9 @@ import lombok.Setter;
 
 import java.math.BigDecimal;
 import java.util.UUID;
-
+/**
+ * JPA entity for basket item.
+ */
 @Entity
 @Table(name = "basket_item", schema = "platform_core_store")
 @Getter
@@ -18,13 +20,11 @@ import java.util.UUID;
 public class BasketItemJpaEntity {
 
     @Id
-    @GeneratedValue
+    @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
-    // Link to the game catalog
-    @ManyToOne(fetch = FetchType.EAGER, optional = false)
-    @JoinColumn(name = "game_id", nullable = false)
-    private StoreCatalogJpaEntity game;
+    @Column(name = "game_id", nullable = false)
+    private UUID gameId;
 
     @Column(nullable = false)
     private String name;
@@ -32,29 +32,14 @@ public class BasketItemJpaEntity {
     @Column(nullable = false)
     private BigDecimal price;
 
+    @Column(nullable = false)
+    private String iconUrl;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "basket_id", nullable = false)
     private BasketJpaEntity basket;
 
-    /// JPA no-args constructor
-    protected BasketItemJpaEntity() {}
-
-    /// Constructor from catalog + basket
-    public BasketItemJpaEntity(StoreCatalogJpaEntity game, BasketJpaEntity basket) {
-        this.game = game;
-        this.basket = basket;
-        this.name = game.getName();
-        this.price = game.getPrice();
-    }
-
-    /// Optional: convenience constructor from domain
-    public BasketItemJpaEntity(BasketItem item, StoreCatalogJpaEntity game, BasketJpaEntity basket) {
-        this.game = game;
-        this.basket = basket;
-        this.name = game.getName();
-        this.price = game.getPrice();
-    }
-
-    public BasketItemJpaEntity(BasketItem i, BasketJpaEntity entity) {
+    public BasketItemJpaEntity() {
+        // JPA only
     }
 }

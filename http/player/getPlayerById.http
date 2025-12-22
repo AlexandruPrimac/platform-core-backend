@@ -2,7 +2,7 @@
 
 ### Get Player By Id
 
-GET http://localhost:8080/api/players/dd0e1870-743b-403f-8a89-a8c97ea9a133
+GET http://localhost:6969/api/players/dd0e1870-743b-403f-8a89-a8c97ea9a133
 Content-Type: application/json
 Accept: application/json
 Authorization: Bearer {{accessToken}}

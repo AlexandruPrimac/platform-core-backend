@@ -5,6 +5,9 @@ import be.kdg.platform.platformcorebackend.player.domain.enums.gameSession.GameS
 import java.util.List;
 import java.util.UUID;
 
+/**
+ * Response DTO for create game session operations.
+ */
 public record CreateGameSessionResponse(
         UUID sessionId,
         UUID gameId,

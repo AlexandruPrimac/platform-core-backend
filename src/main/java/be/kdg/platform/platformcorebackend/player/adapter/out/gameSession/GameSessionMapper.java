@@ -2,8 +2,8 @@ package be.kdg.platform.platformcorebackend.player.adapter.out.gameSession;
 
 import be.kdg.platform.platformcorebackend.player.domain.aggregate.GameSession;
 import be.kdg.platform.platformcorebackend.player.domain.enums.gameSession.GameSessionState;
-import be.kdg.platform.platformcorebackend.player.domain.valueObjects.GameSessionPlayer;
-import be.kdg.platform.platformcorebackend.player.domain.valueObjects.GameSessionResult;
+import be.kdg.platform.platformcorebackend.player.domain.valueObjects.gameSession.GameSessionPlayer;
+import be.kdg.platform.platformcorebackend.player.domain.valueObjects.gameSession.GameSessionResult;
 import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.GameId;
 import be.kdg.platform.platformcorebackend.player.domain.valueObjects.ids.GameMatchId;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -12,6 +12,9 @@ import org.springframework.stereotype.Component;
 
 import java.util.List;
 
+/**
+ * Mapper for game session conversions.
+ */
 @Component
 @RequiredArgsConstructor
 public class GameSessionMapper {

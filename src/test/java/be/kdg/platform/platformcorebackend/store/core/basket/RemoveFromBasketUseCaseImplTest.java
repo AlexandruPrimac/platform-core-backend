@@ -41,7 +41,7 @@ class RemoveFromBasketUseCaseImplTest {
         RemoveFromBasketCommand command = new RemoveFromBasketCommand(basketId, gameId);
 
         Basket basket = new Basket(basketId);
-        basket.addItem(new BasketItem(gameId, "Chess", new BigDecimal("9.99")));
+        basket.addItem(new BasketItem(gameId, "Chess", new BigDecimal("9.99"), "test.png"));
 
         when(loadBasketPort.load(basketId)).thenReturn(basket);
 

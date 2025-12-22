@@ -34,6 +34,9 @@ public class ChooseAIDifficultyUseCaseImpl implements ChooseAIDifficultyUseCase 
 
     private static final String CLASS_NAME = ChooseAIDifficultyUseCaseImpl.class.getSimpleName();
 
+    /**
+     * Ports
+     */
     private final LoadLobbyPort loadLobbyPort;
     private final UpdateLobbyPort updateLobbyPort;
 

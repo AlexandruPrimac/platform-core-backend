@@ -6,6 +6,9 @@ import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.factory.Mappers;
 
+/**
+ * MapStruct mapper for converting store catalog entries to response DTOs.
+ */
 @Mapper
 public interface StoreCatalogMapper {
     StoreCatalogMapper INSTANCE = Mappers.getMapper(StoreCatalogMapper.class);

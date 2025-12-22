@@ -65,6 +65,7 @@ services:
     environment:
       RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER}
       RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD}
+      RABBITMQ_LOOPBACK_USERS: "none"
     ports:
       - "${RABBITMQ_PORT_AMQP}:5672"
       - "${RABBITMQ_PORT_HTTP}:15672"

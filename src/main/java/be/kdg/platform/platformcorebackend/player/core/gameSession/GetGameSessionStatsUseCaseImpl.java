@@ -9,10 +9,18 @@ import org.springframework.stereotype.Service;
 
 import java.util.UUID;
 
+/**
+ * Use case implementation for retrieving game session statistics.
+ * <p>
+ * Returns the complete game session including player stats and outcomes.
+ */
 @Service
 @RequiredArgsConstructor
 public class GetGameSessionStatsUseCaseImpl implements GetGameSessionStatsUseCase {
 
+    /**
+     * Ports
+     */
     private final LoadGameSessionPort loadPort;
 
     @Override

@@ -9,6 +9,9 @@ import org.springframework.amqp.core.Queue;
 import org.springframework.stereotype.Service;
 
 import java.util.UUID;
+/**
+ * Adapter for game message queue rabbit mq persistence.
+ */
 
 @Slf4j
 @Service

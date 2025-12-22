@@ -1,7 +1,7 @@
 package be.kdg.platform.platformcorebackend.player.adapter.in.websocket;
 
 import be.kdg.platform.platformcorebackend.player.domain.enums.AIDifficulty;
-import be.kdg.platform.platformcorebackend.player.domain.enums.LobbyMode;
+import be.kdg.platform.platformcorebackend.player.domain.enums.lobby.LobbyMode;
 
 /**
  * Represents messages sent from the frontend to the lobby WebSocket endpoint.
