@@ -1,6 +1,7 @@
 {
   "vhosts": [
-    { "name": "/chess" }
+    { "name": "/" },
+    { "name": "chess" }
   ],
   "users": [
     {
@@ -34,7 +35,7 @@
     {
       "name": "gameExchange",
       "vhost": "chess",
-      "type": "direct",
+      "type": "topic",
       "durable": true,
       "auto_delete": false,
       "internal": false,
@@ -56,7 +57,7 @@
       "vhost": "chess",
       "destination": "chess.to-platform",
       "destination_type": "queue",
-      "routing_key": "chess.to-platform",
+      "routing_key": "#",
       "arguments": {}
     }
   ]

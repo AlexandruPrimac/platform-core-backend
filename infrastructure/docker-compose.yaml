@@ -59,6 +59,7 @@ services:
 
       # Keycloak - Use JWK Set URI only (cloud Keycloak)
       SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: https://lemur-11.cloud-iam.com/auth/realms/integration-5/protocol/openid-connect/certs
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: https://lemur-11.cloud-iam.com/auth/realms/integration-5
       KEYCLOAK_ADMIN_SERVER_URL: https://lemur-11.cloud-iam.com/auth
       KEYCLOAK_ADMIN_REALM: ${KEYCLOAK_REALM_CLOUD}
       KEYCLOAK_ADMIN_CLIENT_ID: ${KEYCLOAK_ADMIN_CLIENT_ID_CLOUD}
