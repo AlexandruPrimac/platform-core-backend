@@ -1,4 +1,4 @@
-package be.kdg.platform.platformcorebackend.player.adapter.in.rabbitmq.chess.achievement;
+package be.kdg.platform.platformcorebackend.common.adapter.in.rabbitmq.chess.dto;
 
 /**
  * Chess achievement acquired message.

@@ -1,4 +1,4 @@
-package be.kdg.platform.platformcorebackend.player.adapter.in.rabbitmq.chess.game;
+package be.kdg.platform.platformcorebackend.common.adapter.in.rabbitmq.chess.dto;
 
 /**
  * Chess game created message.
