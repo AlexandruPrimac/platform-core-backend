@@ -1,0 +1,63 @@
+{
+  "vhosts": [
+    { "name": "/chess" }
+  ],
+  "users": [
+    {
+      "name": "chess",
+      "password": "chesspass",
+      "tags": ""
+    },
+    {
+      "name": "platform",
+      "password": "platformpass",
+      "tags": "administrator"
+    }
+  ],
+  "permissions": [
+    {
+      "user": "chess",
+      "vhost": "chess",
+      "configure": ".*",
+      "write": ".*",
+      "read": ".*"
+    },
+    {
+      "user": "platform",
+      "vhost": "/",
+      "configure": ".*",
+      "write": ".*",
+      "read": ".*"
+    }
+  ],
+  "exchanges": [
+    {
+      "name": "gameExchange",
+      "vhost": "chess",
+      "type": "direct",
+      "durable": true,
+      "auto_delete": false,
+      "internal": false,
+      "arguments": {}
+    }
+  ],
+  "queues": [
+    {
+      "name": "chess.to-platform",
+      "vhost": "chess",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {}
+    }
+  ],
+  "bindings": [
+    {
+      "source": "gameExchange",
+      "vhost": "chess",
+      "destination": "chess.to-platform",
+      "destination_type": "queue",
+      "routing_key": "chess.to-platform",
+      "arguments": {}
+    }
+  ]
+}
