@@ -77,7 +77,7 @@ public class CreatePlayerUseCaseImpl implements CreatePlayerUseCase {
             keycloakAdminClient.addRealmRoleToUser(command.playerId().toString(), "player");
             keycloakAdminClient.removeRealmRoleToUser(command.playerId().toString(), "no_role");
             keycloakAdminClient.removeRealmRoleToUser(command.playerId().toString(), "default-roles-keepdishesgoing");
-            keycloakAdminClient.removeRealmRoleToUser(command.playerId().toString(), "default-roles-default-roles-integration-5");
+            keycloakAdminClient.removeRealmRoleToUser(command.playerId().toString(), "default-roles-integration-5");
         } catch (Exception e) {
 
             log.debug("[KC] Client Id: {}", props.getClientId());
