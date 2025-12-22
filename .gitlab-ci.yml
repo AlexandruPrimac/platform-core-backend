@@ -1,5 +1,4 @@
 stages:
-  - compile
   - test
   - package
   - docker-build
@@ -7,14 +6,6 @@ stages:
 variables:
   DEFAULT_IMAGE_NAME: eclipse-temurin:21-jdk-alpine
 
-# --------------------------
-#  COMPILE
-# --------------------------
-compile-job:
-  stage: compile
-  image: $DEFAULT_IMAGE_NAME
-  script:
-    - ./gradlew clean compileJava
 
 # --------------------------
 #  TEST (Testcontainers)
