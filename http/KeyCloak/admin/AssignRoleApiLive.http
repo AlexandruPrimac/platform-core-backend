@@ -1,0 +1,44 @@
+@kcUrl = https://lemur-11.cloud-iam.com/auth
+@realm = integration-5
+@adminClientId = backend-admin
+@adminSecret = zh97KfHDasvGkfAh40IyFMW9ttdR0r6l
+
+### 1) Get admin access token (client_credentials)
+POST {{kcUrl}}/realms/{{realm}}/protocol/openid-connect/token
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=client_credentials&
+client_id={{adminClientId}}&
+client_secret={{adminSecret}}
+
+### 2) List all realm roles (uses token from step 1)
+GET {{kcUrl}}/admin/realms/{{realm}}/roles
+Authorization: Bearer {{adminToken}}
+
+### 3) Add player role to user
+@roleName = player
+@userId = c6e32183-8086-4a18-93fa-efc19402798d
+@roleId = 190a7914-3de2-4b7c-8f3f-e604f53c4337
+
+POST {{kcUrl}}/admin/realms/{{realm}}/users/{{userId}}/role-mappings/realm
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+[
+  {
+    "id": "{{roleId}}",
+    "name": "{{roleName}}"
+  }
+]
+
+### 4) Remove player role from user
+DELETE {{kcUrl}}/admin/realms/{{realm}}/users/{{userId}}/role-mappings/realm
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+[
+  {
+    "id": "{{roleId}}",
+    "name": "{{roleName}}"
+  }
+]
