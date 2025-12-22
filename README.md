@@ -56,6 +56,8 @@ This codebase is organized as a modular monolith using Spring Modulith. The modu
 - When a game is disabled: publishes `GameDisabledStoreEvent`.
 - When achievements are created/updated: publishes `GameAchievementsCreatedEvent`.
 
+---
+
 ## 2. Player
 
 Owns the player profile and player-centric features:
@@ -96,6 +98,8 @@ Owns the player profile and player-centric features:
 - **External chess game (ACL)**: consumes raw messages from the `chess` vhost and translates them into internal
   `GameMessage` events.
 
+---
+
 ## 3. Store
 
 Owns storefront and purchase flow:
@@ -121,6 +125,8 @@ Owns storefront and purchase flow:
 - On successful payment webhook (`checkout.session.completed`): publishes `PlayerGameBoughtEvent` so the Player module
   can update a player’s library.
 
+---
+
 ## 4. Security
 
 OAuth2 resource-server security configuration + role/authority mapping from Keycloak.
@@ -135,7 +141,9 @@ OAuth2 resource-server security configuration + role/authority mapping from Keyc
 - Uses a custom JWT decoder that accepts multiple valid issuers (to support both `localhost` and docker-internal
   Keycloak hostnames).
 
-- **`be.kdg.platform.platformcorebackend.common`** (OPEN module)
+---
+
+## 5. Common(OPEN module)
 
 Shared cross-cutting utilities and infrastructure (events, RabbitMQ config, WebSocket config, etc.).
 
@@ -232,6 +240,8 @@ This runs PostgreSQL + Keycloak + RabbitMQ in Docker, and the backend via Gradle
 
 The application runs on port **6969** and uses the `dev` profile by default (`spring.profiles.active=dev`).
 
+---
+
 ## Run the full Docker stack (live profile)
 
 This uses prebuilt images configured in `infrastructure/.env` (backend + frontend images), and runs the backend with
@@ -261,6 +271,8 @@ The live stack uses:
 
 - `infrastructure/init-scripts/sql-live/01-init-schemas.sql` (adds an extra `telemetry` schema)
 
+---
+
 ## External game integration (Chess)
 
 There is an external chess game stack under `infrastructure/external-game/`.
@@ -273,6 +285,7 @@ To run the chess stack, follow:
 
 - `infrastructure/external-game/README.md`
 
+---
 ## Tests
 
  ```bash
