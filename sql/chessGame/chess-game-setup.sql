@@ -59,6 +59,33 @@ INSERT INTO platform_core_store.store_catalog (
          )
 ON CONFLICT (game_id) DO NOTHING;  -- Prevent duplicate inserts
 
+
+INSERT INTO platform_core_player.game_catalog (
+    game_id,
+    name,
+    description,
+    genre,
+    icon_url,
+    price,
+    inbound_channel,
+    outbound_channel,
+    external_acl,
+    host_url
+) VALUES (
+             '8496c496-a884-48ed-9bb3-7c3aa50fb8ca'::uuid,  -- Chess game UUID
+             'Chess Game',
+             'Classic chess game with achievements and real-time gameplay. Includes move validation, check and checkmate detection, and unlockable achievements.',
+             'Strategy',
+             'https://cdn-icons-png.flaticon.com/512/3367/3367697.png',
+             0.00,
+             'chess.from-platform',   -- Platform → Chess
+             'chess.to-platform',     -- Chess → Platform
+             true,
+             'http://localhost:3333'
+         )
+ON CONFLICT (game_id) DO NOTHING;
+
+
 -- Verify the insertion
 SELECT game_id, name, price, genre, active
 FROM platform_core_store.store_catalog

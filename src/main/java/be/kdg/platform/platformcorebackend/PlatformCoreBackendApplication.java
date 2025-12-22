@@ -12,8 +12,6 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 @SpringBootApplication
 public class PlatformCoreBackendApplication {
 
-    private static final String CLASS_NAME = PlatformCoreBackendApplication.class.getSimpleName();
-
 	public static void main(String[] args) {
 		SpringApplication.run(PlatformCoreBackendApplication.class, args);
 	}

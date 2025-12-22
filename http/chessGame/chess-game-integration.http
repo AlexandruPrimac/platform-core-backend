@@ -62,9 +62,9 @@ POST {{chessBaseUrl}}/api/games/{{chessMatchId}}
 Content-Type: application/json
 
 {
-  "whitePlayerId": "d1b23809-7247-4de7-bd53-909d8f0641f9",
+  "whitePlayerId": "53772bb2-1df0-44e7-b0a0-1c9fa1abe6e3",
   "whitePlayerName": "Tanguy",
-  "blackPlayerId": "52046061-008a-45b8-8e2e-72c85a5aab1e",
+  "blackPlayerId": "00000000-0000-0000-0000-000000000000",
   "blackPlayerName": "Thomas"
 }
 

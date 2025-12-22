@@ -1,17 +1,28 @@
 name: kdg
 
 services:
-  app_chessgame_front:
-    image: registry.gitlab.com/kdg-ti/integration-5/chessgame/front:latest
+  app_chessgame_gateway:
+    image: nginx:alpine
     ports:
       - "3333:80"
+    networks:
+      - kdg-backend
+      - backend-dev
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - app_chessgame_front
+      - app_chessgame_back
+
+  app_chessgame_front:
+    image: registry.gitlab.com/kdg-ti/integration-5/chessgame/front:latest
     networks:
       - kdg-backend
       - backend-dev
     depends_on:
       - app_chessgame_back
     environment:
-      - VITE_API_URL=http://localhost:8081
+      - VITE_API_URL=http://localhost:8080
 
   app_chessgame_back:
     image: registry.gitlab.com/kdg-ti/integration-5/chessgame/back:latest
