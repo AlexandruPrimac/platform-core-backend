@@ -63,8 +63,8 @@ services:
     image: rabbitmq:3.13-management
     restart: no
     environment:
-      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER}
-      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD}
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
       RABBITMQ_LOOPBACK_USERS: "none"
     ports:
       - "${RABBITMQ_PORT_AMQP}:5672"
