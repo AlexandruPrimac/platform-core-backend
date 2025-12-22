@@ -1,5 +1,4 @@
 stages:
-  - compile
   - test
   - package
   - docker-build
@@ -12,14 +11,6 @@ cache:
   paths:
     - .gradle/wrapper
     - .gradle/caches
-# --------------------------
-#  COMPILE
-# --------------------------
-compile-job:
-  stage: compile
-  image: $DEFAULT_IMAGE_NAME
-  script:
-    - ./gradlew clean compileJava
 
 # --------------------------
 #  TEST (Testcontainers)
